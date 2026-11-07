@@ -68,6 +68,8 @@ class StockService
             }
             $produit->save();
 
+            app(NotificationService::class)->stockModifie($produit, $avant, $apres);
+
             return $mouvement;
         });
     }

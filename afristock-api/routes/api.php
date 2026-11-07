@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DetteController;
 use App\Http\Controllers\Api\V1\EmployeController;
 use App\Http\Controllers\Api\V1\MotDePasseController;
+use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\ParametreController;
 use App\Http\Controllers\Api\V1\ProduitController;
 use App\Http\Controllers\Api\V1\RapportController;
@@ -74,6 +75,12 @@ Route::prefix('v1')->group(function () {
 
         // Tableau de bord (Sprint 5)
         Route::get('/dashboard', [DashboardController::class, 'show'])->middleware('permission:ventes.voir,rapports.voir');
+
+        // Notifications de l'utilisateur connecté (Sprint 5c)
+        Route::get('/notifications', [NotificationController::class, 'index']);
+        Route::get('/notifications/compteur', [NotificationController::class, 'compteur']);
+        Route::post('/notifications/lues', [NotificationController::class, 'toutesLues']);
+        Route::post('/notifications/{id}/lue', [NotificationController::class, 'lue'])->whereNumber('id');
 
         // Rapports et exports (Sprint 5)
         Route::middleware('permission:rapports.voir')->prefix('rapports')->group(function () {

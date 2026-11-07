@@ -1,0 +1,90 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Dette;
+use App\Models\NotificationApp;
+use App\Models\Produit;
+use App\Models\User;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+
+/**
+ * Crée les notifications (NOT-01) : stock bas, rupture, dette échue.
+ * Chaque destinataire reçoit sa propre ligne ; le texte est écrit par l'application dans sa langue.
+ */
+class NotificationService
+{
+    /** Une dette est « échue » quand sa vente date de plus de ce nombre de jours. */
+    public const DELAI_DETTE_JOURS = 30;
+
+    /** Appelé après chaque mouvement de stock : on ne notifie qu'au franchissement d'un seuil. */
+    public function stockModifie(Produit $produit, float $avant, float $apres): void
+    {
+        $donnees = ['produit_id' => $produit->id, 'produit' => $produit->nom, 'stock' => $apres, 'unite' => $produit->unite, 'seuil' => (float) $produit->seuil_alerte];
+
+        if ($apres <= 0 && $avant > 0) {
+            $this->envoyer($produit->entreprise_id, ['produits.voir', 'produits.gerer', 'stock.gerer'], NotificationApp::RUPTURE, 'rupture:'.Str::uuid(), $donnees);
+        } elseif ($apres > 0 && $produit->seuil_alerte > 0 && $apres <= $produit->seuil_alerte && $avant > $produit->seuil_alerte) {
+            $this->envoyer($produit->entreprise_id, ['produits.voir', 'produits.gerer', 'stock.gerer'], NotificationApp::STOCK_BAS, 'stock_bas:'.Str::uuid(), $donnees);
+        }
+    }
+
+    /** Parcourt les dettes ouvertes de toutes les entreprises (tâche quotidienne). Retourne le nombre de notifications créées. */
+    public function dettesEchues(?int $delaiJours = null): int
+    {
+        $limite = now()->subDays($delaiJours ?? self::DELAI_DETTE_JOURS);
+        $creees = 0;
+
+        Dette::query()->withoutGlobalScopes()->where('statut', Dette::OUVERTE)
+            ->whereHas('vente', fn ($q) => $q->withoutGlobalScopes()->where('date', '<=', $limite))
+            ->with(['client' => fn ($q) => $q->withoutGlobalScopes(), 'vente' => fn ($q) => $q->withoutGlobalScopes()])
+            ->orderBy('id')
+            ->each(function (Dette $dette) use (&$creees) {
+                $creees += $this->envoyer($dette->entreprise_id, ['dettes.gerer', 'clients.voir'], NotificationApp::DETTE_ECHUE, 'dette:'.$dette->id, [
+                    'client_id' => $dette->client_id,
+                    'client' => $dette->client->nom,
+                    'numero' => $dette->vente->numero,
+                    'montant' => $dette->reste_a_payer,
+                    'jours' => (int) $dette->vente->date->startOfDay()->diffInDays(today()),
+                ]);
+            });
+
+        return $creees;
+    }
+
+    /** Supprime les notifications de plus de 90 jours. */
+    public function purger(): int
+    {
+        return NotificationApp::query()->withoutGlobalScopes()->where('created_at', '<', now()->subDays(90))->delete();
+    }
+
+    /**
+     * Notifie les utilisateurs actifs de l'entreprise qui ont au moins une des permissions.
+     * Retourne le nombre de notifications réellement créées (une clé déjà vue n'est jamais recréée).
+     *
+     * @param  list<string>  $permissions
+     */
+    private function envoyer(int $entrepriseId, array $permissions, string $type, string $cle, array $donnees): int
+    {
+        $creees = 0;
+
+        foreach ($this->destinataires($entrepriseId, $permissions) as $user) {
+            $nouvelle = NotificationApp::query()->withoutGlobalScopes()->firstOrCreate(
+                ['user_id' => $user->id, 'cle' => $cle],
+                ['entreprise_id' => $entrepriseId, 'type' => $type, 'donnees' => $donnees],
+            );
+            $creees += $nouvelle->wasRecentlyCreated ? 1 : 0;
+        }
+
+        return $creees;
+    }
+
+    /** @return Collection<int, User> */
+    private function destinataires(int $entrepriseId, array $permissions): Collection
+    {
+        return User::query()->where('entreprise_id', $entrepriseId)->where('statut', 'actif')->with('role')->get()
+            ->filter(fn (User $u) => collect($permissions)->contains(fn ($p) => $u->aPermission($p)))
+            ->values();
+    }
+}

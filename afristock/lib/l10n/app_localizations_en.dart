@@ -774,6 +774,67 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navVentes => 'Sales';
 
   @override
+  String get notifALinstant => 'Just now';
+
+  @override
+  String get notifAucune => 'No notifications';
+
+  @override
+  String get notifAucuneAide =>
+      'Stock-outs, low stock and overdue debts will appear here.';
+
+  @override
+  String notifDetteEchue(
+    String client,
+    String montant,
+    String numero,
+    int jours,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      jours,
+      locale: localeName,
+      other: '$jours days',
+      one: '1 day',
+    );
+    return '$client still owes $montant (invoice $numero) for $_temp0.';
+  }
+
+  @override
+  String notifIlYaH(int n) {
+    return '$n h ago';
+  }
+
+  @override
+  String notifIlYaMin(int n) {
+    return '$n min ago';
+  }
+
+  @override
+  String notifRupture(String produit) {
+    return '$produit is out of stock.';
+  }
+
+  @override
+  String notifStockBas(String produit, String stock) {
+    return '$produit: only $stock left.';
+  }
+
+  @override
+  String get notifTitre => 'Notifications';
+
+  @override
+  String get notifTitreDette => 'Overdue debt';
+
+  @override
+  String get notifTitreRupture => 'Out of stock';
+
+  @override
+  String get notifTitreStockBas => 'Low stock';
+
+  @override
+  String get notifToutLu => 'Mark all as read';
+
+  @override
   String get parametresEnregistres => 'Settings saved.';
 
   @override

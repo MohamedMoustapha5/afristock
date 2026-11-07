@@ -9,6 +9,8 @@ import '../auth/session.dart';
 import '../clients/clients_repository.dart';
 import '../dashboard/dashboard_repository.dart';
 import '../dashboard/dashboard_section.dart';
+import '../notifications/notifications_page.dart';
+import '../notifications/notifications_repository.dart';
 import '../stock/stock_providers.dart';
 import 'widgets/alertes_card.dart';
 import 'widgets/dettes_card.dart';
@@ -42,6 +44,7 @@ class HomePage extends ConsumerWidget {
           ref.invalidate(alertesProvider);
           ref.invalidate(dashboardProvider);
           ref.invalidate(resumeDettesProvider);
+          actualiserNotifications(ref);
         },
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -186,6 +189,7 @@ class _EnTete extends ConsumerWidget {
                 Row(
                   children: [
                     const Expanded(child: LogoAfriStock(taille: 20, surFondSombre: true)),
+                    const ClocheNotifications(),
                     const SelecteurLangue(surFondSombre: true),
                     IconButton(
                       key: const Key('bouton-deconnexion'),

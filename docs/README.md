@@ -24,6 +24,7 @@ Une fiche par fonctionnalité (rôle, API, règles, écrans, limites, tests), mi
 | Tableau de bord | [Indicateurs, courbe, meilleurs produits](fonctionnalites/DAS-tableau-de-bord.md) |
 | Rapports | [Rapports et exports PDF / Excel](fonctionnalites/RAP-rapports-et-exports.md) |
 | Langues | [Français et anglais](fonctionnalites/I18N-langues.md) |
+| Notifications | [Stock bas, rupture, dette échue](fonctionnalites/NOT-notifications.md) |
 | Transverse | [Isolation des entreprises et session](fonctionnalites/TRANSVERSE-isolation-et-session.md) |
 
 ## Tests manuels (à faire par vous)
@@ -34,6 +35,7 @@ Une fiche par fonctionnalité (rôle, API, règles, écrans, limites, tests), mi
 | 1-2 | [Équipe, Paramètres, filtre par catégorie](tests/TEST-RELIQUATS.md) | à faire |
 | 3 | [Ventes, paiements, facture, annulation](tests/TEST-SPRINT-3.md) | à faire |
 | 4 | [Clients, dettes, remboursements](tests/TEST-SPRINT-4.md) | validé |
-| 5a | [Tableau de bord](tests/TEST-SPRINT-5A.md) | à faire |
-| 5b | [Rapports et exports](tests/TEST-SPRINT-5B.md) | à faire |
-| 5b+ | [Langues et mot de passe oublié](tests/TEST-LANGUES-MDP.md) | à faire |
+| 5a | [Tableau de bord](tests/TEST-SPRINT-5A.md) | validé |
+| 5b | [Rapports et exports](tests/TEST-SPRINT-5B.md) | validé |
+| 5b+ | [Langues et mot de passe oublié](tests/TEST-LANGUES-MDP.md) | validé |
+| 5c | [Notifications](tests/TEST-SPRINT-5C.md) | à faire |

@@ -2,7 +2,12 @@
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+// Notifications : dettes échues chaque matin (heure du Cameroun), purge des anciennes notifications chaque nuit.
+Schedule::command('afristock:dettes-echues')->dailyAt('08:00')->timezone('Africa/Douala');
+Schedule::command('afristock:purger-notifications')->dailyAt('03:00')->timezone('Africa/Douala');

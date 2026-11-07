@@ -13,10 +13,10 @@ Une exigence est **complète** quand elle existe dans l'API **et** dans l'applic
 | 2 | Stock | Produits, catégories, mouvements de stock, alertes | **terminé** (reliquats ci-dessous) | à faire → [TEST-SPRINT-2](tests/TEST-SPRINT-2.md) |
 | 3 | Ventes | Ventes, paiements, factures PDF, annulations | **terminé** (reliquats ci-dessous) | à faire → [TEST-SPRINT-3](tests/TEST-SPRINT-3.md) |
 | 4 | Clients | Clients, dettes, remboursements | **terminé** | validé → [TEST-SPRINT-4](tests/TEST-SPRINT-4.md) |
-| 5 | Pilotage | Tableau de bord (5a), rapports et exports (5b), notifications (5c) | **en cours** | 5a, 5b à faire → [5A](tests/TEST-SPRINT-5A.md), [5B](tests/TEST-SPRINT-5B.md) |
+| 5 | Pilotage | Tableau de bord (5a), rapports et exports (5b), notifications (5c) | **terminé** (push : reliquat) | 5a, 5b validés → [5A](tests/TEST-SPRINT-5A.md), [5B](tests/TEST-SPRINT-5B.md) ; 5c à faire → [5C](tests/TEST-SPRINT-5C.md) |
 | 6 | Finalisation | Hors-ligne et synchronisation, console d'administration, abonnements, durcissement | à faire | — |
 
-**Exigences prioritaires (« M ») du MVP : 38 au total.** Complètes : **28** · partielles (il manque un détail précis, listé plus bas) : **4** · pas commencées : **6**.
+**Exigences prioritaires (« M ») du MVP : 38 au total.** Complètes : **29** · partielles (il manque un détail précis, listé plus bas) : **4** · pas commencées : **5**.
 Les 4 partielles : STK-01 (photo du produit), PAR-01 et VEN-04 (logo de l'entreprise), VEN-06 (période et détail par vendeur dans l'application).
 
 Méthode à chaque sprint : migrations + API + écrans → tests automatiques (je les lance) → documentation → **vous testez** avec le scénario fourni → on valide avant de continuer.
@@ -86,12 +86,14 @@ Méthode à chaque sprint : migrations + API + écrans → tests automatiques (j
 - [x] **DAS-02** Courbe du chiffre d'affaires (7 / 30 jours) avec variation
 - [x] **RAP-01** Rapport des ventes · **RAP-02** Rapport de stock · **RAP-03** Dettes et encaissements → [fiche](fonctionnalites/RAP-rapports-et-exports.md)
 - [x] **RAP-04** Export PDF et Excel
-- [ ] **Test manuel 5b par vous** → [TEST-SPRINT-5B](tests/TEST-SPRINT-5B.md)
-- [ ] **Test manuel 5b par vous** → [TEST-SPRINT-5B](tests/TEST-SPRINT-5B.md)
-- [ ] **NOT-01** Notifications push (stock bas, rupture, dette échue)
+- [x] **Test manuel 5b par vous** → [TEST-SPRINT-5B](tests/TEST-SPRINT-5B.md)
+- [x] **Test manuel 5b par vous** → [TEST-SPRINT-5B](tests/TEST-SPRINT-5B.md)
+- [x] **NOT-01** Notifications dans l'application (stock bas, rupture, dette échue) → [fiche](fonctionnalites/NOT-notifications.md)
+  - [ ] Notifications push du téléphone *(attend un projet Firebase)*
+- [ ] **Test manuel 5c par vous** → [TEST-SPRINT-5C](tests/TEST-SPRINT-5C.md)
 - [x] (S) DAS-03 alertes de stock (Sprint 2) et DAS-04 meilleurs produits
 - [ ] (S) RAP-05 marges, RAP-06 clôture de caisse
-- [ ] **Test manuel 5a par vous** → [TEST-SPRINT-5A](tests/TEST-SPRINT-5A.md)
+- [x] **Test manuel 5a par vous** → [TEST-SPRINT-5A](tests/TEST-SPRINT-5A.md)
 
 ## Sprint 6 — Hors-ligne, administration, durcissement
 - [ ] **VEN-12 / NOT-02** Mode hors-ligne : base locale (Drift), file d'attente, indicateur de synchronisation
@@ -110,6 +112,7 @@ Méthode à chaque sprint : migrations + API + écrans → tests automatiques (j
 | Photo du produit et logo de l'entreprise (même chantier : envoi et stockage de fichiers) | STK-01, PAR-01, VEN-04 | début du Sprint 4 ou du Sprint 5 |
 | Encaissements par période et par vendeur dans l'application | VEN-06 | Sprint 5 (rapports) |
 | Remise par ligne et paiement en plusieurs modes dans l'écran de vente (l'API les gère) | VEN-01, VEN-02 | à décider selon vos retours de test |
+| Notifications push du téléphone (Firebase) | NOT-01 | dès que le projet Firebase existe |
 | Journal d'activité consultable | UTI-05 (S) | Sprint 5 ou 6 |
 
 *Réglés le 7 novembre 2026 : mot de passe oublié (par e-mail), application en français et anglais. Réglés le 6 novembre 2026 : écran Équipe (UTI-04), écran Paramètres (PAR-01 à 03), filtre par catégorie (STK-06).*

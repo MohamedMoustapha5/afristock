@@ -462,6 +462,66 @@
     "navProduits": "Produits",
     "navReglages": "Réglages",
     "navVentes": "Ventes",
+    "notifALinstant": "À l'instant",
+    "notifAucune": "Aucune notification",
+    "notifAucuneAide": "Les ruptures, les stocks bas et les dettes échues apparaîtront ici.",
+    "notifDetteEchue": "{client} doit encore {montant} (facture {numero}) depuis {jours, plural, =1{1 jour} other{{jours} jours}}.",
+    "@notifDetteEchue": {
+        "placeholders": {
+            "client": {
+                "type": "String"
+            },
+            "montant": {
+                "type": "String"
+            },
+            "numero": {
+                "type": "String"
+            },
+            "jours": {
+                "type": "int"
+            }
+        }
+    },
+    "notifIlYaH": "Il y a {n} h",
+    "@notifIlYaH": {
+        "placeholders": {
+            "n": {
+                "type": "int"
+            }
+        }
+    },
+    "notifIlYaMin": "Il y a {n} min",
+    "@notifIlYaMin": {
+        "placeholders": {
+            "n": {
+                "type": "int"
+            }
+        }
+    },
+    "notifRupture": "{produit} est en rupture de stock.",
+    "@notifRupture": {
+        "placeholders": {
+            "produit": {
+                "type": "String"
+            }
+        }
+    },
+    "notifStockBas": "{produit} : il n'en reste que {stock}.",
+    "@notifStockBas": {
+        "placeholders": {
+            "produit": {
+                "type": "String"
+            },
+            "stock": {
+                "type": "String"
+            }
+        }
+    },
+    "notifTitre": "Notifications",
+    "notifTitreDette": "Dette échue",
+    "notifTitreRupture": "Rupture de stock",
+    "notifTitreStockBas": "Stock bas",
+    "notifToutLu": "Tout marquer comme lu",
     "parametresEnregistres": "Paramètres enregistrés.",
     "parametresMentions": "Mentions légales de la facture",
     "parametresMentionsAide": "Ex. « Merci de votre confiance ».",

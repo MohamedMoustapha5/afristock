@@ -1418,6 +1418,89 @@ abstract class AppLocalizations {
   /// **'Ventes'**
   String get navVentes;
 
+  /// No description provided for @notifALinstant.
+  ///
+  /// In fr, this message translates to:
+  /// **'À l\'instant'**
+  String get notifALinstant;
+
+  /// No description provided for @notifAucune.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune notification'**
+  String get notifAucune;
+
+  /// No description provided for @notifAucuneAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les ruptures, les stocks bas et les dettes échues apparaîtront ici.'**
+  String get notifAucuneAide;
+
+  /// No description provided for @notifDetteEchue.
+  ///
+  /// In fr, this message translates to:
+  /// **'{client} doit encore {montant} (facture {numero}) depuis {jours, plural, =1{1 jour} other{{jours} jours}}.'**
+  String notifDetteEchue(
+    String client,
+    String montant,
+    String numero,
+    int jours,
+  );
+
+  /// No description provided for @notifIlYaH.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il y a {n} h'**
+  String notifIlYaH(int n);
+
+  /// No description provided for @notifIlYaMin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il y a {n} min'**
+  String notifIlYaMin(int n);
+
+  /// No description provided for @notifRupture.
+  ///
+  /// In fr, this message translates to:
+  /// **'{produit} est en rupture de stock.'**
+  String notifRupture(String produit);
+
+  /// No description provided for @notifStockBas.
+  ///
+  /// In fr, this message translates to:
+  /// **'{produit} : il n\'en reste que {stock}.'**
+  String notifStockBas(String produit, String stock);
+
+  /// No description provided for @notifTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications'**
+  String get notifTitre;
+
+  /// No description provided for @notifTitreDette.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dette échue'**
+  String get notifTitreDette;
+
+  /// No description provided for @notifTitreRupture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rupture de stock'**
+  String get notifTitreRupture;
+
+  /// No description provided for @notifTitreStockBas.
+  ///
+  /// In fr, this message translates to:
+  /// **'Stock bas'**
+  String get notifTitreStockBas;
+
+  /// No description provided for @notifToutLu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout marquer comme lu'**
+  String get notifToutLu;
+
   /// No description provided for @parametresEnregistres.
   ///
   /// In fr, this message translates to:

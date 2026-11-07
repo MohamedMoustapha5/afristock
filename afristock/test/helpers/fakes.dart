@@ -1,3 +1,5 @@
+import 'package:afristock/features/notifications/notifications_models.dart';
+import 'package:afristock/features/notifications/notifications_repository.dart';
 import 'package:afristock/core/langue.dart';
 import 'dart:typed_data';
 
@@ -633,6 +635,43 @@ class FakeDashboardRepository implements DashboardRepository {
   }
 }
 
+/// Notifications en mémoire : marquer comme lu met à jour la liste et le compteur.
+class FakeNotificationsRepository implements NotificationsRepository {
+  FakeNotificationsRepository({List<NotificationItem>? items, this.erreur}) : items = items ?? [];
+
+  List<NotificationItem> items;
+  ApiException? erreur;
+  final List<String> appels = [];
+
+  int get _nonLues => items.where((n) => !n.lue).length;
+
+  @override
+  Future<PageNotifications> liste() async {
+    appels.add('liste');
+    if (erreur != null) throw erreur!;
+    return PageNotifications(List.of(items), nonLues: _nonLues);
+  }
+
+  @override
+  Future<int> compteur() async {
+    appels.add('compteur');
+    return _nonLues;
+  }
+
+  @override
+  Future<int> marquerLue(int id) async {
+    appels.add('lue $id');
+    items = [for (final n in items) n.id == id ? n.marquee() : n];
+    return _nonLues;
+  }
+
+  @override
+  Future<void> toutesLues() async {
+    appels.add('toutes');
+    items = [for (final n in items) n.marquee()];
+  }
+}
+
 /// Rapports en mémoire ; enregistre les périodes demandées et les exports.
 class FakeRapportsRepository implements RapportsRepository {
   FakeRapportsRepository({this.erreur});
@@ -724,6 +763,7 @@ Future<void> lancerApp(
   FakeClientsRepository? clients,
   FakeDashboardRepository? dashboard,
   FakeRapportsRepository? rapports,
+  FakeNotificationsRepository? notifications,
   Future<void> Function(Uint8List, String)? partage,
   Future<void> Function(Uint8List, String, String)? partageFichier,
   Locale langue = const Locale('fr'),
@@ -753,6 +793,8 @@ Future<void> lancerApp(
       preferencesLangueProvider.overrideWithValue(preferencesLangue ?? PreferencesLangueMemoire()),
       dashboardRepositoryProvider.overrideWithValue(dashboard ?? FakeDashboardRepository()),
       rapportsRepositoryProvider.overrideWithValue(rapports ?? FakeRapportsRepository()),
+      notificationsRepositoryProvider.overrideWithValue(notifications ?? FakeNotificationsRepository()),
+      intervalleNotificationsProvider.overrideWithValue(null),
       partageFichierProvider.overrideWithValue(partageFichier ?? (octets, nom, mime) async {}),
       partagePdfProvider.overrideWithValue(partage ?? (octets, nom) async {}),
       tokenStorageProvider.overrideWithValue(MemoryTokenStorage(connecte ? 'jeton' : null)),

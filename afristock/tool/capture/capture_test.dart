@@ -10,6 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:afristock/features/notifications/notifications_models.dart';
+
 import '../../test/helpers/fakes.dart';
 
 const _sortie = String.fromEnvironment('CAPTURE_DIR');
@@ -67,6 +69,7 @@ Future<void> _taille(WidgetTester t, double l, double h, {double dpr = 2}) async
 void main() {
   tableauDeBordCaptures();
   languesCaptures();
+  notificationsCaptures();
   setUpAll(() async {
     expect(_sortie, isNotEmpty, reason: 'définir --dart-define=CAPTURE_DIR=...');
     Directory(_sortie).createSync(recursive: true);
@@ -284,5 +287,25 @@ void languesCaptures() {
     await _taille(t, 390, 1500);
     await lancerApp(t, session: sessionRole('proprietaire', entreprise: 'Boutique Démo Mama Ngo'), stock: _depot(), largeur: 390, configurerVue: false, langue: const Locale('en'));
     await _photo(t, '33-accueil-en');
+  });
+}
+
+void notificationsCaptures() {
+  testWidgets('40 notifications', (t) async {
+    await _taille(t, 390, 700);
+    final maintenant = DateTime.now();
+    final depot = FakeNotificationsRepository(items: [
+      NotificationItem(id: 3, type: TypeNotification.detteEchue, lue: false, date: maintenant.subtract(const Duration(days: 2)),
+          donnees: {'client_id': 7, 'client': 'Chantier Bonabéri', 'numero': 'FAC-00003', 'montant': 22000, 'jours': 40}),
+      NotificationItem(id: 2, type: TypeNotification.rupture, lue: false, date: maintenant.subtract(const Duration(minutes: 5)),
+          donnees: {'produit_id': 4, 'produit': "Jus d'ananas 1L", 'stock': 0, 'unite': 'bouteille'}),
+      NotificationItem(id: 1, type: TypeNotification.stockBas, lue: true, date: maintenant.subtract(const Duration(hours: 3)),
+          donnees: {'produit_id': 2, 'produit': 'Farine de blé 50kg', 'stock': 4, 'unite': 'sac'}),
+    ]);
+    await lancerApp(t, session: sessionRole('proprietaire', entreprise: 'Boutique Démo Mama Ngo'), stock: _depot(), largeur: 390, configurerVue: false, notifications: depot);
+    await _photo(t, '40-accueil-cloche');
+    await t.tap(find.byKey(const Key('cloche-notifications')));
+    await t.pumpAndSettle();
+    await _photo(t, '41-notifications');
   });
 }

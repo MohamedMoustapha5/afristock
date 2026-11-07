@@ -1,3 +1,4 @@
+import '../notifications/notifications_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'models.dart';
@@ -93,6 +94,7 @@ final mouvementsProvider = FutureProvider.autoDispose.family<Resultats<Mouvement
 void actualiserStock(WidgetRef ref, {int? produitId}) {
   ref.invalidate(produitsProvider);
   ref.invalidate(alertesProvider);
+  ref.invalidate(compteurNotificationsProvider); // un mouvement de stock peut créer une alerte
   if (produitId != null) {
     ref.invalidate(produitProvider(produitId));
     ref.invalidate(mouvementsProvider(produitId));

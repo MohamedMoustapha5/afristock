@@ -780,6 +780,67 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navVentes => 'Ventes';
 
   @override
+  String get notifALinstant => 'À l\'instant';
+
+  @override
+  String get notifAucune => 'Aucune notification';
+
+  @override
+  String get notifAucuneAide =>
+      'Les ruptures, les stocks bas et les dettes échues apparaîtront ici.';
+
+  @override
+  String notifDetteEchue(
+    String client,
+    String montant,
+    String numero,
+    int jours,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      jours,
+      locale: localeName,
+      other: '$jours jours',
+      one: '1 jour',
+    );
+    return '$client doit encore $montant (facture $numero) depuis $_temp0.';
+  }
+
+  @override
+  String notifIlYaH(int n) {
+    return 'Il y a $n h';
+  }
+
+  @override
+  String notifIlYaMin(int n) {
+    return 'Il y a $n min';
+  }
+
+  @override
+  String notifRupture(String produit) {
+    return '$produit est en rupture de stock.';
+  }
+
+  @override
+  String notifStockBas(String produit, String stock) {
+    return '$produit : il n\'en reste que $stock.';
+  }
+
+  @override
+  String get notifTitre => 'Notifications';
+
+  @override
+  String get notifTitreDette => 'Dette échue';
+
+  @override
+  String get notifTitreRupture => 'Rupture de stock';
+
+  @override
+  String get notifTitreStockBas => 'Stock bas';
+
+  @override
+  String get notifToutLu => 'Tout marquer comme lu';
+
+  @override
   String get parametresEnregistres => 'Paramètres enregistrés.';
 
   @override
