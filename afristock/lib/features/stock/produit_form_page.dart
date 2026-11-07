@@ -9,6 +9,7 @@ import '../auth/widgets/auth_scaffold.dart' show MessageErreur;
 import 'models.dart';
 import 'stock_providers.dart';
 import 'stock_repository.dart';
+import '../../core/langue.dart';
 
 const _unites = ['pièce', 'kg', 'g', 'litre', 'sac', 'carton', 'paquet', 'bouteille', 'mètre'];
 
@@ -93,8 +94,8 @@ class _ProduitFormPageState extends ConsumerState<ProduitFormPage> {
   }
 
   String? _montant(String? v, {required bool obligatoire, String? cle}) {
-    if (v == null || v.trim().isEmpty) return obligatoire ? 'Obligatoire' : null;
-    if (parseMontant(v) == null) return 'Montant entier en FCFA';
+    if (v == null || v.trim().isEmpty) return obligatoire ? context.t.communObligatoire : null;
+    if (parseMontant(v) == null) return context.t.montantEntierFcfa;
     return cle == null ? null : _erreursChamps[cle];
   }
 
@@ -104,7 +105,7 @@ class _ProduitFormPageState extends ConsumerState<ProduitFormPage> {
     final unites = {..._unites, _unite}.toList();
 
     return Scaffold(
-      appBar: AppBar(title: Text(_modification ? 'Modifier le produit' : 'Nouveau produit')),
+      appBar: AppBar(title: Text(_modification ? context.t.produitModifier : context.t.produitNouveau)),
       body: SafeArea(
         child: ContenuCentre(
          child: Form(
@@ -112,29 +113,29 @@ class _ProduitFormPageState extends ConsumerState<ProduitFormPage> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(Espace.l, Espace.xs, Espace.l, Espace.xxl),
             children: [
-              const SectionTitre('Informations'),
+              SectionTitre(context.t.produitSectionInfos),
               TextFormField(
                 key: const Key('champ-nom'),
                 controller: _nom,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(labelText: 'Nom du produit'),
+                decoration: InputDecoration(labelText: context.t.produitChampNom),
                 validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Obligatoire' : _erreursChamps['nom'],
+                    (v == null || v.trim().isEmpty) ? context.t.communObligatoire : _erreursChamps['nom'],
               ),
               const SizedBox(height: 14),
               TextFormField(
                 key: const Key('champ-reference'),
                 controller: _reference,
-                decoration: const InputDecoration(labelText: 'Référence (facultatif)'),
+                decoration: InputDecoration(labelText: context.t.produitChampReference),
                 validator: (_) => _erreursChamps['reference'],
               ),
               const SizedBox(height: 14),
               DropdownButtonFormField<int?>(
                 key: const Key('champ-categorie'),
                 initialValue: categories.any((c) => c.id == _categorieId) ? _categorieId : null,
-                decoration: const InputDecoration(labelText: 'Catégorie'),
+                decoration: InputDecoration(labelText: context.t.categorieBouton),
                 items: [
-                  const DropdownMenuItem<int?>(value: null, child: Text('Aucune')),
+                  DropdownMenuItem<int?>(value: null, child: Text(context.t.communAucune)),
                   for (final c in categories) DropdownMenuItem<int?>(value: c.id, child: Text(c.nom)),
                 ],
                 onChanged: (v) => setState(() => _categorieId = v),
@@ -143,12 +144,12 @@ class _ProduitFormPageState extends ConsumerState<ProduitFormPage> {
               DropdownButtonFormField<String>(
                 key: const Key('champ-unite'),
                 initialValue: _unite,
-                decoration: const InputDecoration(labelText: 'Unité de vente'),
-                items: [for (final u in unites) DropdownMenuItem(value: u, child: Text(u))],
+                decoration: InputDecoration(labelText: context.t.produitChampUnite),
+                items: [for (final u in unites) DropdownMenuItem(value: u, child: Text(libelleUnite(context, u)))],
                 onChanged: (v) => setState(() => _unite = v ?? _unite),
               ),
               const SizedBox(height: Espace.l),
-              const SectionTitre('Prix'),
+              SectionTitre(context.t.produitSectionPrix),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -157,7 +158,7 @@ class _ProduitFormPageState extends ConsumerState<ProduitFormPage> {
                       key: const Key('champ-prix-achat'),
                       controller: _prixAchat,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: "Prix d'achat", suffixText: 'FCFA'),
+                      decoration: InputDecoration(labelText: context.t.produitPrixAchat, suffixText: 'FCFA'),
                       validator: (v) => _montant(v, obligatoire: false, cle: 'prix_achat'),
                     ),
                   ),
@@ -167,26 +168,26 @@ class _ProduitFormPageState extends ConsumerState<ProduitFormPage> {
                       key: const Key('champ-prix-vente'),
                       controller: _prixVente,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Prix de vente', suffixText: 'FCFA'),
+                      decoration: InputDecoration(labelText: context.t.produitPrixVente, suffixText: 'FCFA'),
                       validator: (v) => _montant(v, obligatoire: true, cle: 'prix_vente'),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: Espace.l),
-              const SectionTitre('Stock'),
+              SectionTitre(context.t.produitSectionStock),
               TextFormField(
                 key: const Key('champ-seuil'),
                 controller: _seuil,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: "Seuil d'alerte (facultatif)",
-                  helperText: 'Alerte quand le stock descend à ce niveau. Vide = réglage par défaut.',
+                decoration: InputDecoration(
+                  labelText: context.t.produitSeuilChamp,
+                  helperText: context.t.produitSeuilAide,
                 ),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return null;
                   final n = parseNombre(v);
-                  return (n == null || n < 0) ? 'Nombre positif' : _erreursChamps['seuil_alerte'];
+                  return (n == null || n < 0) ? context.t.erreurNombrePositif : _erreursChamps['seuil_alerte'];
                 },
               ),
               if (!_modification) ...[
@@ -195,11 +196,11 @@ class _ProduitFormPageState extends ConsumerState<ProduitFormPage> {
                   key: const Key('champ-stock-initial'),
                   controller: _stockInitial,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Stock de départ (facultatif)'),
+                  decoration: InputDecoration(labelText: context.t.produitStockDepart),
                   validator: (v) {
                     if (v == null || v.trim().isEmpty) return null;
                     final n = parseNombre(v);
-                    return (n == null || n < 0) ? 'Nombre positif' : _erreursChamps['stock_initial'];
+                    return (n == null || n < 0) ? context.t.erreurNombrePositif : _erreursChamps['stock_initial'];
                   },
                 ),
               ],
@@ -210,7 +211,7 @@ class _ProduitFormPageState extends ConsumerState<ProduitFormPage> {
                 onPressed: _enCours ? null : _enregistrer,
                 child: _enCours
                     ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
-                    : Text(_modification ? 'Enregistrer' : 'Créer le produit'),
+                    : Text(_modification ? context.t.communEnregistrer : context.t.produitCreer),
               ),
             ],
           ),

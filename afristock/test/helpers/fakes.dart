@@ -1,3 +1,4 @@
+import 'package:afristock/core/langue.dart';
 import 'dart:typed_data';
 
 import 'package:afristock/app.dart';
@@ -65,6 +66,21 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> logout() async {}
+
+  final List<String> appelsMotDePasse = [];
+  ApiException? erreurCode;
+
+  @override
+  Future<String> demanderCode(String identifiant) async {
+    appelsMotDePasse.add('demande $identifiant');
+    return 'Si un compte est associé à cet identifiant, un code de réinitialisation vient d\'être envoyé à son adresse e-mail.';
+  }
+
+  @override
+  Future<void> reinitialiserMotDePasse({required String identifiant, required String code, required String password}) async {
+    appelsMotDePasse.add('reinit $identifiant $code $password');
+    if (erreurCode != null) throw erreurCode!;
+  }
 }
 
 Produit unProduit(
@@ -630,7 +646,7 @@ class FakeRapportsRepository implements RapportsRepository {
 
   @override
   Future<RapportVentes> ventes(PeriodeRapport p) async {
-    appels.add('ventes ${p.libelle}');
+    appels.add('ventes ${p.code}');
     _verifie();
     return const RapportVentes(
       nombreVentes: 3, chiffreAffaires: 67500, tva: 10900, remises: 1000, panierMoyen: 22500, ventesAnnulees: 1,
@@ -655,7 +671,7 @@ class FakeRapportsRepository implements RapportsRepository {
 
   @override
   Future<RapportDettes> dettes(PeriodeRapport p) async {
-    appels.add('dettes ${p.libelle}');
+    appels.add('dettes ${p.code}');
     _verifie();
     return const RapportDettes(
       totalDu: 22000,
@@ -666,7 +682,7 @@ class FakeRapportsRepository implements RapportsRepository {
 
   @override
   Future<Uint8List> exporter(TypeRapport type, FormatExport format, PeriodeRapport p) async {
-    appels.add('export ${type.code} ${format.code} ${p.libelle}');
+    appels.add('export ${type.code} ${format.code} ${p.code}');
     _verifie();
     return Uint8List.fromList([1, 2, 3]);
   }
@@ -710,6 +726,8 @@ Future<void> lancerApp(
   FakeRapportsRepository? rapports,
   Future<void> Function(Uint8List, String)? partage,
   Future<void> Function(Uint8List, String, String)? partageFichier,
+  Locale langue = const Locale('fr'),
+  PreferencesLangue? preferencesLangue,
 }) async {
   final depotClients = clients ?? FakeClientsRepository();
   final depotVentes = ventes ?? FakeVentesRepository();
@@ -731,6 +749,8 @@ Future<void> lancerApp(
       parametresRepositoryProvider.overrideWithValue(parametres ?? FakeParametresRepository()),
       ventesRepositoryProvider.overrideWithValue(depotVentes),
       clientsRepositoryProvider.overrideWithValue(depotClients),
+      langueInitialeProvider.overrideWithValue(langue),
+      preferencesLangueProvider.overrideWithValue(preferencesLangue ?? PreferencesLangueMemoire()),
       dashboardRepositoryProvider.overrideWithValue(dashboard ?? FakeDashboardRepository()),
       rapportsRepositoryProvider.overrideWithValue(rapports ?? FakeRapportsRepository()),
       partageFichierProvider.overrideWithValue(partageFichier ?? (octets, nom, mime) async {}),

@@ -42,11 +42,11 @@ class RemboursementService
 
             $totalDu = (int) $dettes->sum('reste_a_payer');
             if ($totalDu === 0) {
-                throw ValidationException::withMessages(['montant' => "{$client->nom} n'a aucune dette à rembourser."]);
+                throw ValidationException::withMessages(['montant' => __(':client n\'a aucune dette à rembourser.', ['client' => $client->nom])]);
             }
             if ($montant > $totalDu) {
                 throw ValidationException::withMessages([
-                    'montant' => 'Le montant dépasse la dette du client ('.number_format($totalDu, 0, ',', ' ').' FCFA).',
+                    'montant' => __('Le montant dépasse la dette du client (:montant FCFA).', ['montant' => number_format($totalDu, 0, ',', ' ')]),
                 ]);
             }
 

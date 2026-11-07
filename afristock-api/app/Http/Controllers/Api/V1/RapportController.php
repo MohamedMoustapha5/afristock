@@ -43,10 +43,10 @@ class RapportController extends Controller
         $au = Carbon::parse($request->query('au', today()))->endOfDay();
 
         if ($au->lt($du)) {
-            throw ValidationException::withMessages(['au' => 'La date de fin doit être après la date de début.']);
+            throw ValidationException::withMessages(['au' => __('La date de fin doit être après la date de début.')]);
         }
         if ($du->diffInDays($au) > 366) {
-            throw ValidationException::withMessages(['au' => 'La période ne peut pas dépasser un an.']);
+            throw ValidationException::withMessages(['au' => __('La période ne peut pas dépasser un an.')]);
         }
 
         return [$du, $au];
@@ -62,7 +62,7 @@ class RapportController extends Controller
         }
 
         // L'export est une permission distincte de la consultation.
-        abort_unless($request->user()->aPermission('rapports.exporter'), 403, "Vous n'avez pas le droit d'exporter les rapports.");
+        abort_unless($request->user()->aPermission('rapports.exporter'), 403, __("Vous n'avez pas le droit d'exporter les rapports."));
 
         $entreprise = $request->user()->entreprise->nom;
         $fichier = $nom.'-'.now()->format('Ymd');

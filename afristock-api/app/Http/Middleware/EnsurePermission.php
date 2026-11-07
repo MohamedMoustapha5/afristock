@@ -18,6 +18,6 @@ class EnsurePermission
             }
         }
 
-        return response()->json(['message' => 'Action non autorisée pour votre rôle.', 'code' => 'permission_refusee'], 403);
+        return response()->json(['message' => __('Action non autorisée pour votre rôle.'), 'code' => 'permission_refusee'], 403);
     }
 }

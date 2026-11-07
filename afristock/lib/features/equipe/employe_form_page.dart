@@ -5,6 +5,7 @@ import '../../core/api_client.dart';
 import '../auth/widgets/auth_scaffold.dart' show MessageErreur;
 import 'equipe_models.dart';
 import 'equipe_repository.dart';
+import '../../core/langue.dart';
 
 /// Création (`employe == null`) ou modification d'un employé.
 /// Le propriétaire n'est modifiable que pour son nom et son mot de passe.
@@ -87,7 +88,7 @@ class _EmployeFormPageState extends ConsumerState<EmployeFormPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_modification ? 'Modifier ${widget.employe!.nom}' : 'Nouvel employé')),
+      appBar: AppBar(title: Text(_modification ? context.t.equipeModifierNom(widget.employe!.nom) : context.t.equipeNouvelEmploye)),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -98,8 +99,8 @@ class _EmployeFormPageState extends ConsumerState<EmployeFormPage> {
                 key: const Key('champ-nom-employe'),
                 controller: _nom,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(labelText: 'Nom'),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Obligatoire' : _erreursChamps['nom'],
+                decoration: InputDecoration(labelText: context.t.communNom),
+                validator: (v) => (v == null || v.trim().isEmpty) ? context.t.communObligatoire : _erreursChamps['nom'],
               ),
               if (!_modification) ...[
                 const SizedBox(height: 14),
@@ -107,18 +108,18 @@ class _EmployeFormPageState extends ConsumerState<EmployeFormPage> {
                   key: const Key('champ-identifiant-employe'),
                   controller: _identifiant,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    labelText: 'E-mail ou téléphone',
-                    helperText: "Servira d'identifiant de connexion.",
+                  decoration: InputDecoration(
+                    labelText: context.t.champIdentifiant,
+                    helperText: context.t.equipeIdentifiantAide,
                   ),
                   validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Obligatoire'
+                      ? context.t.communObligatoire
                       : _erreursChamps['email'] ?? _erreursChamps['telephone'],
                 ),
               ] else if (widget.employe!.contact.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: Text('Identifiant : ${widget.employe!.contact}', style: TextStyle(color: Colors.grey.shade700)),
+                  child: Text(context.t.equipeIdentifiantLigne(widget.employe!.contact), style: TextStyle(color: Colors.grey.shade700)),
                 ),
               const SizedBox(height: 14),
               TextFormField(
@@ -126,7 +127,7 @@ class _EmployeFormPageState extends ConsumerState<EmployeFormPage> {
                 controller: _password,
                 obscureText: _masque,
                 decoration: InputDecoration(
-                  labelText: _modification ? 'Nouveau mot de passe (facultatif)' : 'Mot de passe (8 caractères minimum)',
+                  labelText: _modification ? context.t.equipeNouveauMdp : context.t.champMotDePasse8,
                   suffixIcon: IconButton(
                     icon: Icon(_masque ? Icons.visibility : Icons.visibility_off),
                     onPressed: () => setState(() => _masque = !_masque),
@@ -134,7 +135,7 @@ class _EmployeFormPageState extends ConsumerState<EmployeFormPage> {
                 ),
                 validator: (v) {
                   if (_modification && (v == null || v.isEmpty)) return null;
-                  if (v == null || v.length < 8) return 'Au moins 8 caractères';
+                  if (v == null || v.length < 8) return context.t.erreurMotDePasse8;
                   return _erreursChamps['password'];
                 },
               ),
@@ -143,22 +144,22 @@ class _EmployeFormPageState extends ConsumerState<EmployeFormPage> {
                 DropdownButtonFormField<String>(
                   key: const Key('champ-role-employe'),
                   initialValue: _role,
-                  decoration: const InputDecoration(labelText: 'Rôle'),
-                  items: [for (final (code, nom) in rolesAttribuables) DropdownMenuItem(value: code, child: Text(nom))],
+                  decoration: InputDecoration(labelText: context.t.equipeRole),
+                  items: [for (final (code, nom) in rolesAttribuables) DropdownMenuItem(value: code, child: Text(libelleRole(context, code, nom)))],
                   onChanged: (v) => setState(() => _role = v ?? _role),
                 ),
               ] else
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: Text('Rôle : ${widget.employe!.roleNom} (non modifiable)', style: TextStyle(color: Colors.grey.shade700)),
+                  child: Text(context.t.equipeRoleFixe(libelleRole(context, widget.employe!.roleCode, widget.employe!.roleNom)), style: TextStyle(color: Colors.grey.shade700)),
                 ),
               if (_modification && !_proprietaire) ...[
                 const SizedBox(height: 8),
                 SwitchListTile(
                   key: const Key('interrupteur-actif'),
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Compte actif'),
-                  subtitle: Text(_actif ? "Peut se connecter" : "Ne peut plus se connecter"),
+                  title: Text(context.t.equipeCompteActif),
+                  subtitle: Text(_actif ? context.t.equipePeutSeConnecter : context.t.equipeNePeutPlus),
                   value: _actif,
                   onChanged: (v) => setState(() => _actif = v),
                 ),
@@ -170,7 +171,7 @@ class _EmployeFormPageState extends ConsumerState<EmployeFormPage> {
                 onPressed: _enCours ? null : _enregistrer,
                 child: _enCours
                     ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
-                    : Text(_modification ? 'Enregistrer' : "Créer l'employé"),
+                    : Text(_modification ? context.t.communEnregistrer : context.t.equipeCreer),
               ),
             ],
           ),

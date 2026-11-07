@@ -17,6 +17,13 @@ abstract class AuthRepository {
   Future<Session> me();
 
   Future<void> logout();
+
+  /// Demande un code de réinitialisation (envoyé par e-mail). Renvoie le message du serveur,
+  /// identique que le compte existe ou non.
+  Future<String> demanderCode(String identifiant);
+
+  /// Change le mot de passe avec le code reçu ; toutes les sessions ouvertes sont fermées.
+  Future<void> reinitialiserMotDePasse({required String identifiant, required String code, required String password});
 }
 
 class ApiAuthRepository implements AuthRepository {
@@ -71,6 +78,21 @@ class ApiAuthRepository implements AuthRepository {
 
   @override
   Future<void> logout() => _appel(() => _dio.post('/auth/logout'));
+
+  @override
+  Future<String> demanderCode(String identifiant) => _appel(() async {
+        final r = await _dio.post('/auth/mot-de-passe-oublie', data: {'identifiant': identifiant.trim()});
+        return (r.data as Map<String, dynamic>)['message'] as String;
+      });
+
+  @override
+  Future<void> reinitialiserMotDePasse({required String identifiant, required String code, required String password}) =>
+      _appel(() => _dio.post('/auth/reinitialiser-mot-de-passe', data: {
+            'identifiant': identifiant.trim(),
+            'code': code.trim(),
+            'password': password,
+            'password_confirmation': password,
+          }));
 }
 
 final authRepositoryProvider =

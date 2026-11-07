@@ -12,6 +12,7 @@ import 'client_form_page.dart';
 import 'clients_models.dart';
 import 'clients_repository.dart';
 import 'remboursement_sheet.dart';
+import '../../core/langue.dart';
 
 /// Fiche d'un client : ce qu'il doit, ce qu'il a payé, tout ce qu'il a acheté (CLI-02 à CLI-04).
 class ClientFichePage extends ConsumerWidget {
@@ -27,12 +28,12 @@ class ClientFichePage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(fiche.valueOrNull?.client.nom ?? 'Client', maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: Text(fiche.valueOrNull?.client.nom ?? context.t.clientTitreDefaut, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
           if (peutModifier && fiche.hasValue)
             IconButton(
               key: const Key('bouton-modifier-client'),
-              tooltip: 'Modifier',
+              tooltip: context.t.communModifier,
               icon: const Icon(Icons.edit_outlined),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => ClientFormPage(client: fiche.value!.client)),
@@ -44,7 +45,7 @@ class ClientFichePage extends ConsumerWidget {
       body: fiche.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => EtatErreur(
-          message: e is ApiException ? e.message : 'Chargement impossible.',
+          message: e is ApiException ? e.message : context.t.communChargementImpossible,
           onRetry: () => ref.invalidate(ficheClientProvider(id)),
         ),
         data: (f) => ContenuCentre(
@@ -72,8 +73,8 @@ class _Contenu extends ConsumerWidget {
     if (r == null || !context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(r.soldeClient == 0
-          ? 'Remboursement de ${formatFcfa(r.montant)} enregistré. Le client ne doit plus rien.'
-          : 'Remboursement de ${formatFcfa(r.montant)} enregistré. Reste dû : ${formatFcfa(r.soldeClient)}.'),
+          ? context.t.remboursementEnregistreSolde(formatFcfa(r.montant))
+          : context.t.remboursementEnregistreReste(formatFcfa(r.montant), formatFcfa(r.soldeClient))),
     ));
   }
 
@@ -117,10 +118,10 @@ class _Contenu extends ConsumerWidget {
                   ],
                 ),
                 const Divider(height: Espace.xl),
-                Text(doit ? 'Doit encore' : 'Situation', style: texte.bodyMedium?.copyWith(color: Couleurs.texteSecondaire)),
+                Text(doit ? context.t.ficheDoitEncore : context.t.ficheSituation, style: texte.bodyMedium?.copyWith(color: Couleurs.texteSecondaire)),
                 const SizedBox(height: Espace.xs),
                 Text(
-                  doit ? formatFcfa(c.soldeDette) : 'À jour',
+                  doit ? formatFcfa(c.soldeDette) : context.t.ficheAJour,
                   key: const Key('solde-client'),
                   style: texte.headlineMedium?.copyWith(color: doit ? Couleurs.attention : Couleurs.succes),
                 ),
@@ -130,7 +131,7 @@ class _Contenu extends ConsumerWidget {
                     key: const Key('bouton-rembourser'),
                     onPressed: () => _rembourser(context, ref),
                     icon: const Icon(Icons.payments_outlined),
-                    label: const Text('Encaisser un remboursement'),
+                    label: Text(context.t.ficheEncaisserRemboursement),
                   ),
                 ],
               ],
@@ -140,14 +141,14 @@ class _Contenu extends ConsumerWidget {
         const SizedBox(height: Espace.m),
         Row(
           children: [
-            Expanded(child: _Stat('Achats', '${fiche.nombreVentes}', Icons.shopping_bag_outlined)),
+            Expanded(child: _Stat(context.t.ficheAchats, '${fiche.nombreVentes}', Icons.shopping_bag_outlined)),
             const SizedBox(width: Espace.m),
-            Expanded(child: _Stat('Total acheté', formatFcfa(fiche.totalAchats), Icons.receipt_long_outlined)),
+            Expanded(child: _Stat(context.t.ficheTotalAchete, formatFcfa(fiche.totalAchats), Icons.receipt_long_outlined)),
           ],
         ),
         if (fiche.dettes.isNotEmpty) ...[
           const SizedBox(height: Espace.l),
-          const SectionTitre('Dettes à régler'),
+          SectionTitre(context.t.ficheDettesARegler),
           for (final d in fiche.dettes) ...[
             _CarteDette(d, onTap: () => context.push('/ventes/${d.venteId}')),
             const SizedBox(height: Espace.s),
@@ -155,7 +156,7 @@ class _Contenu extends ConsumerWidget {
         ],
         if (fiche.remboursements.isNotEmpty) ...[
           const SizedBox(height: Espace.l),
-          const SectionTitre('Remboursements reçus'),
+          SectionTitre(context.t.ficheRemboursementsRecus),
           Card(
             child: Column(
               children: [
@@ -166,12 +167,12 @@ class _Contenu extends ConsumerWidget {
           ),
         ],
         const SizedBox(height: Espace.l),
-        const SectionTitre('Historique des achats'),
+        SectionTitre(context.t.ficheHistoriqueAchats),
         achats.when(
           loading: () => const Padding(padding: EdgeInsets.all(Espace.l), child: Center(child: CircularProgressIndicator())),
-          error: (e, _) => Text(e is ApiException ? e.message : 'Historique indisponible.'),
+          error: (e, _) => Text(e is ApiException ? e.message : context.t.historiqueIndisponible),
           data: (page) => page.items.isEmpty
-              ? const Card(child: Padding(padding: EdgeInsets.all(Espace.l), child: Text('Aucun achat pour le moment.')))
+              ? Card(child: Padding(padding: const EdgeInsets.all(Espace.l), child: Text(context.t.ficheAucunAchat)))
               : Card(
                   child: Column(
                     children: [
@@ -250,7 +251,7 @@ class _CarteDette extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                '${formatDateHeure(dette.date.toLocal()).split(' ').first} · sur ${formatFcfa(dette.montantInitial)}${dette.dejaPaye > 0 ? ' · déjà payé ${formatFcfa(dette.dejaPaye)}' : ''}',
+                dette.dejaPaye > 0 ? context.t.ficheDetteLignePayee(formatDateHeure(dette.date.toLocal()).split(' ').first, formatFcfa(dette.montantInitial), formatFcfa(dette.dejaPaye)) : context.t.ficheDetteLigne(formatDateHeure(dette.date.toLocal()).split(' ').first, formatFcfa(dette.montantInitial)),
                 style: texte.bodySmall?.copyWith(color: Couleurs.texteSecondaire),
               ),
               const SizedBox(height: Espace.s),
@@ -291,7 +292,7 @@ class _LigneRemboursement extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${r.mode.libelle}${r.reference == null ? '' : ' · réf. ${r.reference}'}', style: texte.titleSmall),
+                Text(r.reference == null ? r.mode.libelle(context.t) : context.t.ventesRefRecu(r.mode.libelle(context.t), r.reference!), style: texte.titleSmall),
                 Text(
                   [formatDateHeure(r.date), if (r.utilisateur != null) r.utilisateur!].join(' · '),
                   style: texte.bodySmall?.copyWith(color: Couleurs.texteDiscret),
@@ -353,7 +354,7 @@ class _LigneAchat extends StatelessWidget {
                     decoration: vente.annulee ? TextDecoration.lineThrough : null,
                   ),
                 ),
-                if (vente.statut != StatutVente.soldee) Pastille(vente.statut.libelle, couleur: couleur),
+                if (vente.statut != StatutVente.soldee) Pastille(vente.statut.libelle(context.t), couleur: couleur),
               ],
             ),
           ],

@@ -66,6 +66,7 @@ Future<void> _taille(WidgetTester t, double l, double h, {double dpr = 2}) async
 
 void main() {
   tableauDeBordCaptures();
+  languesCaptures();
   setUpAll(() async {
     expect(_sortie, isNotEmpty, reason: 'définir --dart-define=CAPTURE_DIR=...');
     Directory(_sortie).createSync(recursive: true);
@@ -257,5 +258,31 @@ void tableauDeBordCaptures() {
     await _taille(t, 390, 1500);
     await lancerApp(t, session: sessionRole('proprietaire', entreprise: 'Boutique Démo Mama Ngo'), stock: _depot(), largeur: 390, configurerVue: false);
     await _photo(t, '20-accueil-tableau-de-bord');
+  });
+}
+
+void languesCaptures() {
+  testWidgets('30 connexion anglais', (t) async {
+    await _taille(t, 390, 900);
+    await lancerApp(t, session: sessionRole('proprietaire'), stock: _depot(), largeur: 390, connecte: false, configurerVue: false, langue: const Locale('en'));
+    await _photo(t, '30-connexion-en');
+  });
+
+  testWidgets('31 mot de passe oublie', (t) async {
+    await _taille(t, 390, 900);
+    await lancerApp(t, session: sessionRole('proprietaire'), stock: _depot(), largeur: 390, connecte: false, configurerVue: false);
+    await t.tap(find.byKey(const Key('lien-mot-de-passe-oublie')));
+    await t.pumpAndSettle();
+    await _photo(t, '31-mdp-oublie');
+    await t.enterText(find.byKey(const Key('mdp-identifiant')), 'mama@example.com');
+    await t.tap(find.byKey(const Key('mdp-envoyer-code')));
+    await t.pumpAndSettle();
+    await _photo(t, '32-mdp-code');
+  });
+
+  testWidgets('33 accueil anglais', (t) async {
+    await _taille(t, 390, 1500);
+    await lancerApp(t, session: sessionRole('proprietaire', entreprise: 'Boutique Démo Mama Ngo'), stock: _depot(), largeur: 390, configurerVue: false, langue: const Locale('en'));
+    await _photo(t, '33-accueil-en');
   });
 }

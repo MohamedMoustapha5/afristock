@@ -12,6 +12,7 @@ import '../auth/auth_controller.dart';
 import '../stock/stock_providers.dart';
 import 'ventes_models.dart';
 import 'ventes_repository.dart';
+import '../../core/langue.dart';
 
 /// Partage ou enregistre un PDF (feuille de partage sur téléphone, téléchargement sur navigateur).
 /// Remplaçable dans les tests, où aucune plateforme n'est disponible.
@@ -34,11 +35,11 @@ class VenteDetailPage extends ConsumerWidget {
     final session = ref.watch(authControllerProvider).valueOrNull;
 
     return Scaffold(
-      appBar: AppBar(title: Text(vente.valueOrNull?.numero ?? 'Vente')),
+      appBar: AppBar(title: Text(vente.valueOrNull?.numero ?? context.t.venteTitreDefaut)),
       body: vente.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => EtatErreur(
-          message: e is ApiException ? e.message : 'Chargement impossible.',
+          message: e is ApiException ? e.message : context.t.communChargementImpossible,
           onRetry: () => ref.invalidate(venteProvider(id)),
         ),
         data: (v) => ContenuCentre(child: _Recu(vente: v, nouvelle: nouvelle, peutAnnuler: session?.peut('ventes.annuler') ?? false)),
@@ -113,10 +114,10 @@ class _RecuState extends ConsumerState<_Recu> {
             margin: const EdgeInsets.only(bottom: Espace.m),
             padding: const EdgeInsets.all(Espace.m),
             decoration: BoxDecoration(color: Couleurs.succesClair, borderRadius: BorderRadius.circular(Rayon.moyen)),
-            child: const Row(children: [
+            child: Row(children: [
               Icon(Icons.check_circle_rounded, color: Couleurs.succes),
               SizedBox(width: Espace.s),
-              Expanded(child: Text('Vente enregistrée.', style: TextStyle(color: Couleurs.succes, fontWeight: FontWeight.w600))),
+              Expanded(child: Text(context.t.venteEnregistree, style: TextStyle(color: Couleurs.succes, fontWeight: FontWeight.w600))),
             ]),
           ),
         if (v.annulee)
@@ -129,7 +130,7 @@ class _RecuState extends ConsumerState<_Recu> {
               const Icon(Icons.block_rounded, color: Couleurs.danger),
               const SizedBox(width: Espace.s),
               Expanded(
-                child: Text('Vente annulée${v.motifAnnulation == null ? '' : ' : ${v.motifAnnulation}'}',
+                child: Text(v.motifAnnulation == null ? context.t.venteAnnulee : context.t.venteAnnuleeMotif(v.motifAnnulation!),
                     style: const TextStyle(color: Couleurs.danger, fontWeight: FontWeight.w600)),
               ),
             ]),
@@ -143,12 +144,12 @@ class _RecuState extends ConsumerState<_Recu> {
                 Row(
                   children: [
                     Expanded(child: Text(v.numero, style: texte.titleLarge)),
-                    Pastille(v.statut.libelle, couleur: couleur),
+                    Pastille(v.statut.libelle(context.t), couleur: couleur),
                   ],
                 ),
                 const SizedBox(height: Espace.xs),
                 Text(
-                  '${formatDateHeure(d)} · ${v.clientNom ?? 'Client de passage'}${v.vendeur == null ? '' : ' · ${v.vendeur}'}',
+                  '${formatDateHeure(d)} · ${v.clientNom ?? context.t.clientDePassage}${v.vendeur == null ? '' : ' · ${v.vendeur}'}',
                   style: texte.bodySmall?.copyWith(color: Couleurs.texteSecondaire),
                 ),
                 const Divider(height: Espace.xl),
@@ -174,24 +175,24 @@ class _RecuState extends ConsumerState<_Recu> {
                   ),
                 const Divider(height: Espace.l),
                 if (v.remise > 0) ...[
-                  _Ligne('Sous-total', formatFcfa(v.sousTotal)),
-                  _Ligne('Remise', '− ${formatFcfa(v.remise)}'),
+                  _Ligne(context.t.recuSousTotal, formatFcfa(v.sousTotal)),
+                  _Ligne(context.t.recuRemise, '− ${formatFcfa(v.remise)}'),
                 ],
-                _Ligne('Total HT', formatFcfa(v.totalHt)),
-                _Ligne('TVA (${formatQuantite(v.tauxTva)} %)', formatFcfa(v.tva)),
+                _Ligne(context.t.recuTotalHt, formatFcfa(v.totalHt)),
+                _Ligne(context.t.recuTva(formatQuantite(v.tauxTva)), formatFcfa(v.tva)),
                 const SizedBox(height: Espace.xs),
-                _Ligne('Total TTC', formatFcfa(v.total), fort: true, cle: const Key('recu-total')),
+                _Ligne(context.t.recuTotalTtc, formatFcfa(v.total), fort: true, cle: const Key('recu-total')),
                 const SizedBox(height: Espace.s),
-                _Ligne('Payé', formatFcfa(v.montantPaye)),
+                _Ligne(context.t.recuPaye, formatFcfa(v.montantPaye)),
                 if (v.resteAPayer > 0)
-                  _Ligne('Reste à payer', formatFcfa(v.resteAPayer), couleur: Couleurs.danger, cle: const Key('recu-reste')),
+                  _Ligne(context.t.recuResteAPayer, formatFcfa(v.resteAPayer), couleur: Couleurs.danger, cle: const Key('recu-reste')),
               ],
             ),
           ),
         ),
         if (v.paiements.isNotEmpty) ...[
           const SizedBox(height: Espace.l),
-          const SectionTitre('Paiements'),
+          SectionTitre(context.t.recuPaiements),
           Card(
             child: Column(
               children: [
@@ -203,7 +204,7 @@ class _RecuState extends ConsumerState<_Recu> {
                       children: [
                         Expanded(
                           child: Text(
-                            v.paiements[i].reference == null ? v.paiements[i].mode.libelle : '${v.paiements[i].mode.libelle} · réf. ${v.paiements[i].reference}',
+                            v.paiements[i].reference == null ? v.paiements[i].mode.libelle(context.t) : context.t.ventesRefRecu(v.paiements[i].mode.libelle(context.t), v.paiements[i].reference!),
                             style: texte.bodyMedium,
                           ),
                         ),
@@ -224,7 +225,7 @@ class _RecuState extends ConsumerState<_Recu> {
           icon: _pdfEnCours
               ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
               : const Icon(Icons.picture_as_pdf_outlined),
-          label: Text(v.resteAPayer > 0 || v.annulee ? 'Partager la facture (PDF)' : 'Partager le reçu (PDF)'),
+          label: Text(v.resteAPayer > 0 || v.annulee ? context.t.recuPartagerFacture : context.t.recuPartagerRecu),
         ),
         if (widget.peutAnnuler && !v.annulee) ...[
           const SizedBox(height: Espace.s),
@@ -234,7 +235,7 @@ class _RecuState extends ConsumerState<_Recu> {
               style: TextButton.styleFrom(foregroundColor: Couleurs.danger),
               onPressed: _annuler,
               icon: const Icon(Icons.block_rounded),
-              label: const Text('Annuler la vente'),
+              label: Text(context.t.venteAnnulerBouton),
             ),
           ),
         ],
@@ -263,34 +264,34 @@ class _DialogueAnnulationState extends State<_DialogueAnnulation> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Annuler cette vente ?'),
+        title: Text(context.t.venteAnnulerTitre),
         content: Form(
           key: _formKey,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Les articles sont remis en stock et la dette éventuelle est annulée. La vente reste consultable.'),
+              Text(context.t.venteAnnulerMessage),
               const SizedBox(height: Espace.m),
               TextFormField(
                 key: const Key('champ-motif-annulation'),
                 controller: _controleur,
                 autofocus: true,
-                decoration: const InputDecoration(labelText: 'Motif (obligatoire)'),
-                validator: (v) => (v == null || v.trim().length < 3) ? 'Expliquez le motif (3 caractères minimum)' : null,
+                decoration: InputDecoration(labelText: context.t.ajusterMotif),
+                validator: (v) => (v == null || v.trim().length < 3) ? context.t.venteMotifCourt : null,
               ),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Garder la vente')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(context.t.venteGarder)),
           FilledButton(
             key: const Key('confirmer-annulation'),
             style: FilledButton.styleFrom(minimumSize: const Size(120, 44), backgroundColor: Couleurs.danger),
             onPressed: () {
               if (_formKey.currentState!.validate()) Navigator.pop(context, _controleur.text.trim());
             },
-            child: const Text('Annuler la vente'),
+            child: Text(context.t.venteAnnulerBouton),
           ),
         ],
       );

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'config.dart';
+import 'langue.dart';
 import 'token_storage.dart';
 
 /// Erreur renvoyée par l'API, déjà traduite en message affichable.
@@ -24,7 +25,7 @@ class ApiException implements Exception {
     final data = e.response?.data;
     if (e.response == null) {
       return ApiException(
-        'Impossible de joindre le serveur. Vérifiez votre connexion Internet.',
+        Langue.textes.erreurReseau,
       );
     }
 
@@ -37,7 +38,7 @@ class ApiException implements Exception {
 
     final message = data is Map && data['message'] is String
         ? data['message'] as String
-        : 'Une erreur est survenue (${e.response?.statusCode}).';
+        : Langue.textes.erreurServeurCode('${e.response?.statusCode}');
 
     return ApiException(
       message,
@@ -73,6 +74,8 @@ final dioProvider = Provider<Dio>((ref) {
   ));
 
   dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) async {
+    // Les messages d'erreur, factures et rapports du serveur suivent la langue de l'application.
+    options.headers['Accept-Language'] = Langue.courante.languageCode;
     final token = await ref.read(tokenStorageProvider).read();
     if (token != null) options.headers['Authorization'] = 'Bearer $token';
     handler.next(options);

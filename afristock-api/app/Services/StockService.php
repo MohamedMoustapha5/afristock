@@ -45,7 +45,7 @@ class StockService
             $apres = round($avant + $delta, 3);
             if ($apres < 0) {
                 throw ValidationException::withMessages([
-                    'quantite' => "Stock insuffisant pour « {$produit->nom} » : il en reste ".$this->formater($avant)." {$produit->unite}.",
+                    'quantite' => __('Stock insuffisant pour « :produit » : il en reste :reste :unite.', ['produit' => $produit->nom, 'reste' => $this->formater($avant), 'unite' => $produit->unite]),
                 ]);
             }
 
@@ -84,8 +84,8 @@ class StockService
         if (! $valide) {
             throw ValidationException::withMessages([
                 'quantite' => $type === MouvementStock::AJUSTEMENT
-                    ? 'Le stock constaté est identique au stock actuel : rien à ajuster.'
-                    : 'Quantité invalide pour ce type de mouvement.',
+                    ? __('Le stock constaté est identique au stock actuel : rien à ajuster.')
+                    : __('Quantité invalide pour ce type de mouvement.'),
             ]);
         }
     }

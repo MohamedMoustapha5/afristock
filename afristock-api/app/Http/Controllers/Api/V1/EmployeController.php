@@ -40,7 +40,7 @@ class EmployeController extends Controller
 
         if ($plan?->max_utilisateurs !== null && $actifs >= $plan->max_utilisateurs) {
             return response()->json([
-                'message' => "Votre plan {$plan->nom} est limité à {$plan->max_utilisateurs} utilisateur(s).",
+                'message' => __('Votre plan :plan est limité à :max utilisateur(s).', ['plan' => $plan->nom, 'max' => $plan->max_utilisateurs]),
                 'code' => 'limite_plan',
             ], 422);
         }
@@ -77,12 +77,12 @@ class EmployeController extends Controller
 
         if ($proprietaire && (isset($data['role']) || ($data['statut'] ?? 'actif') !== 'actif')) {
             throw ValidationException::withMessages([
-                'role' => 'Le rôle et le statut du propriétaire ne peuvent pas être modifiés.',
+                'role' => __('Le rôle et le statut du propriétaire ne peuvent pas être modifiés.'),
             ]);
         }
 
         if (isset($data['statut']) && $data['statut'] === 'desactive' && $employe->is($request->user())) {
-            throw ValidationException::withMessages(['statut' => 'Vous ne pouvez pas désactiver votre propre compte.']);
+            throw ValidationException::withMessages(['statut' => __('Vous ne pouvez pas désactiver votre propre compte.')]);
         }
 
         if (isset($data['role'])) {

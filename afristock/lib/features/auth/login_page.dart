@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/api_client.dart';
 import 'auth_controller.dart';
 import 'widgets/auth_scaffold.dart';
+import '../../core/langue.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -50,8 +51,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return AuthScaffold(
-      titre: 'Connexion',
-      sousTitre: 'Heureux de vous revoir. Entrez vos identifiants.',
+      titre: context.t.connexionTitre,
+      sousTitre: context.t.connexionSousTitre,
       enfants: [
         Form(
           key: _formKey,
@@ -64,12 +65,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 keyboardType: TextInputType.emailAddress,
                 autofillHints: const [AutofillHints.username],
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'E-mail ou téléphone',
+                decoration: InputDecoration(
+                  labelText: context.t.champIdentifiant,
                   prefixIcon: Icon(Icons.person_outline),
                 ),
                 validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Saisissez votre e-mail ou téléphone' : null,
+                    (v == null || v.trim().isEmpty) ? context.t.erreurIdentifiant : null,
               ),
               const SizedBox(height: 16),
               TextFormField(
@@ -79,7 +80,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 autofillHints: const [AutofillHints.password],
                 onFieldSubmitted: (_) => _valider(),
                 decoration: InputDecoration(
-                  labelText: 'Mot de passe',
+                  labelText: context.t.champMotDePasse,
                   prefixIcon: const Icon(Icons.lock_outline),
                   suffixIcon: IconButton(
                     icon: Icon(_masque ? Icons.visibility : Icons.visibility_off),
@@ -87,9 +88,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   ),
                 ),
                 validator: (v) =>
-                    (v == null || v.isEmpty) ? 'Saisissez votre mot de passe' : null,
+                    (v == null || v.isEmpty) ? context.t.erreurMotDePasse : null,
               ),
-              const SizedBox(height: 20),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  key: const Key('lien-mot-de-passe-oublie'),
+                  onPressed: _enCours ? null : () => context.go('/mot-de-passe-oublie'),
+                  child: Text(context.t.connexionMotDePasseOublie),
+                ),
+              ),
               if (_erreur != null) MessageErreur(_erreur!),
               FilledButton(
                 key: const Key('bouton-connexion'),
@@ -100,12 +108,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         width: 22,
                         child: CircularProgressIndicator(strokeWidth: 2.5),
                       )
-                    : const Text('Se connecter'),
+                    : Text(context.t.boutonSeConnecter),
               ),
               const SizedBox(height: 12),
               TextButton(
                 onPressed: _enCours ? null : () => context.go('/inscription'),
-                child: const Text('Créer mon entreprise'),
+                child: Text(context.t.boutonCreerEntreprise),
               ),
             ],
           ),

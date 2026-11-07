@@ -5,6 +5,7 @@ import '../../core/api_client.dart';
 import 'models.dart';
 import 'stock_providers.dart';
 import 'stock_repository.dart';
+import '../../core/langue.dart';
 
 /// Gestion des catégories de produits (STK-02).
 class CategoriesPage extends ConsumerWidget {
@@ -33,16 +34,16 @@ class CategoriesPage extends ConsumerWidget {
     final confirme = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: Text('Supprimer « ${c.nom} » ?'),
+        title: Text(context.t.categorieSupprimerTitre(c.nom)),
         content: Text(c.produitsCount > 0
-            ? 'Les ${c.produitsCount} produits de cette catégorie seront conservés, sans catégorie.'
-            : 'Cette catégorie est vide.'),
+            ? context.t.categorieProduitsConserves(c.produitsCount)
+            : context.t.categorieVide),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.t.communAnnuler)),
           FilledButton(
             key: const Key('confirmer-suppression-categorie'),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Supprimer'),
+            child: Text(context.t.communSupprimer),
           ),
         ],
       ),
@@ -63,18 +64,18 @@ class CategoriesPage extends ConsumerWidget {
     final categories = ref.watch(categoriesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Catégories')),
+      appBar: AppBar(title: Text(context.t.produitsCategories)),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('bouton-nouvelle-categorie'),
         onPressed: () => _saisir(context, ref),
         icon: const Icon(Icons.add),
-        label: const Text('Catégorie'),
+        label: Text(context.t.categorieBouton),
       ),
       body: categories.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text(e is ApiException ? e.message : 'Chargement impossible.')),
+        error: (e, _) => Center(child: Text(e is ApiException ? e.message : context.t.communChargementImpossible)),
         data: (liste) => liste.isEmpty
-            ? const Center(child: Text('Aucune catégorie.\nAppuyez sur « Catégorie » pour en créer une.', textAlign: TextAlign.center))
+            ? Center(child: Text(context.t.categoriesAucune, textAlign: TextAlign.center))
             : ListView.separated(
                 padding: const EdgeInsets.only(bottom: 88),
                 itemCount: liste.length,
@@ -84,10 +85,10 @@ class CategoriesPage extends ConsumerWidget {
                   return ListTile(
                     key: Key('categorie-${c.id}'),
                     title: Text(c.nom),
-                    subtitle: Text('${c.produitsCount} produit${c.produitsCount > 1 ? 's' : ''}'),
+                    subtitle: Text(context.t.produitsCompte(c.produitsCount)),
                     onTap: () => _saisir(context, ref, existante: c),
                     trailing: IconButton(
-                      tooltip: 'Supprimer',
+                      tooltip: context.t.communSupprimer,
                       icon: const Icon(Icons.delete_outline),
                       onPressed: () => _supprimer(context, ref, c),
                     ),
@@ -120,7 +121,7 @@ class _SaisieNomState extends State<_SaisieNom> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: Text(widget.nomInitial == null ? 'Nouvelle catégorie' : 'Renommer la catégorie'),
+        title: Text(widget.nomInitial == null ? context.t.categorieNouvelle : context.t.categorieRenommer),
         content: Form(
           key: _formKey,
           child: TextFormField(
@@ -128,14 +129,14 @@ class _SaisieNomState extends State<_SaisieNom> {
             controller: _controleur,
             autofocus: true,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(labelText: 'Nom'),
-            validator: (v) => (v == null || v.trim().isEmpty) ? 'Obligatoire' : null,
+            decoration: InputDecoration(labelText: context.t.communNom),
+            validator: (v) => (v == null || v.trim().isEmpty) ? context.t.communObligatoire : null,
             onFieldSubmitted: (_) => _valider(),
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
-          FilledButton(key: const Key('valider-categorie'), onPressed: _valider, child: const Text('Enregistrer')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(context.t.communAnnuler)),
+          FilledButton(key: const Key('valider-categorie'), onPressed: _valider, child: Text(context.t.communEnregistrer)),
         ],
       );
 

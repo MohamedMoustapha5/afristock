@@ -48,7 +48,7 @@ class CategorieController extends Controller
     {
         Categorie::findOrFail($id)->delete();
 
-        return response()->json(['message' => 'Catégorie supprimée.']);
+        return response()->json(['message' => __('Catégorie supprimée.')]);
     }
 
     private function format(Categorie $c): array

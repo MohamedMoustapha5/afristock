@@ -2,10 +2,10 @@
     // Montants en FCFA entiers, milliers séparés par une espace.
     $f = fn ($v) => number_format((int) $v, 0, ',', ' ').' FCFA';
     $q = fn ($v) => rtrim(rtrim(number_format((float) $v, 3, ',', ' '), '0'), ',');
-    $titre = $vente->resteAPayer() > 0 || $vente->estAnnulee() ? 'FACTURE' : 'REÇU';
+    $titre = $vente->resteAPayer() > 0 || $vente->estAnnulee() ? __('FACTURE') : __('REÇU');
 @endphp
 <!doctype html>
-<html lang="fr">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <title>{{ $vente->numero }}</title>
@@ -39,36 +39,36 @@
         <div class="nom">{{ $entreprise->nom }}</div>
         <div class="sous">
             {{ $entreprise->adresse }}@if($entreprise->adresse && $entreprise->telephone) · @endif{{ $entreprise->telephone }}
-            @if($entreprise->niu)<br>NIU : {{ $entreprise->niu }}@endif
+            @if($entreprise->niu)<br>{{ __('NIU') }} : {{ $entreprise->niu }}@endif
         </div>
     </div>
 
     <table class="meta">
         <tr>
             <td style="width:55%">
-                <h4>Client</h4>
+                <h4>{{ __('Client') }}</h4>
                 @if($vente->client)
                     <strong>{{ $vente->client->nom }}</strong>@if($vente->client->telephone)<br>{{ $vente->client->telephone }}@endif
                 @else
-                    Client de passage
+                    {{ __('Client de passage') }}
                 @endif
             </td>
             <td>
                 <div class="doc">{{ $titre }}</div>
-                <div class="num">N° {{ $vente->numero }}<br>{{ $vente->date->format('d/m/Y H:i') }}
-                    @if($vente->vendeur)<br>Vendeur : {{ $vente->vendeur->nom }}@endif
+                <div class="num">{{ __('N°') }} {{ $vente->numero }}<br>{{ $vente->date->format('d/m/Y H:i') }}
+                    @if($vente->vendeur)<br>{{ __('Vendeur') }} : {{ $vente->vendeur->nom }}@endif
                 </div>
             </td>
         </tr>
     </table>
 
     @if($vente->estAnnulee())
-        <div class="annulee">VENTE ANNULÉE — {{ $vente->motif_annulation }}</div>
+        <div class="annulee">{{ __('VENTE ANNULÉE') }} — {{ $vente->motif_annulation }}</div>
     @endif
 
     <table class="lignes">
         <thead>
-            <tr><th>Désignation</th><th class="d">Qté</th><th class="d">Prix unitaire</th><th class="d">Remise</th><th class="d">Total</th></tr>
+            <tr><th>{{ __('Désignation') }}</th><th class="d">{{ __('Qté') }}</th><th class="d">{{ __('Prix unitaire') }}</th><th class="d">{{ __('Remise') }}</th><th class="d">{{ __('Total') }}</th></tr>
         </thead>
         <tbody>
         @foreach($vente->lignes as $l)
@@ -85,23 +85,23 @@
 
     <table class="totaux">
         @if($vente->remise > 0)
-            <tr><td>Sous-total</td><td class="d">{{ $f($vente->sous_total) }}</td></tr>
-            <tr><td>Remise</td><td class="d">- {{ $f($vente->remise) }}</td></tr>
+            <tr><td>{{ __('Sous-total') }}</td><td class="d">{{ $f($vente->sous_total) }}</td></tr>
+            <tr><td>{{ __('Remise') }}</td><td class="d">- {{ $f($vente->remise) }}</td></tr>
         @endif
-        <tr><td>Total HT</td><td class="d">{{ $f($vente->totalHt()) }}</td></tr>
-        <tr><td>TVA ({{ rtrim(rtrim(number_format($vente->taux_tva, 2, ',', ''), '0'), ',') }} %)</td><td class="d">{{ $f($vente->tva) }}</td></tr>
-        <tr class="fort"><td>Total TTC</td><td class="d">{{ $f($vente->total) }}</td></tr>
-        <tr><td>Payé</td><td class="d">{{ $f($vente->montant_paye) }}</td></tr>
+        <tr><td>{{ __('Total HT') }}</td><td class="d">{{ $f($vente->totalHt()) }}</td></tr>
+        <tr><td>{{ __('TVA') }} ({{ rtrim(rtrim(number_format($vente->taux_tva, 2, ',', ''), '0'), ',') }} %)</td><td class="d">{{ $f($vente->tva) }}</td></tr>
+        <tr class="fort"><td>{{ __('Total TTC') }}</td><td class="d">{{ $f($vente->total) }}</td></tr>
+        <tr><td>{{ __('Payé') }}</td><td class="d">{{ $f($vente->montant_paye) }}</td></tr>
         @if($vente->resteAPayer() > 0)
-            <tr class="reste"><td>Reste à payer</td><td class="d">{{ $f($vente->resteAPayer()) }}</td></tr>
+            <tr class="reste"><td>{{ __('Reste à payer') }}</td><td class="d">{{ $f($vente->resteAPayer()) }}</td></tr>
         @endif
     </table>
 
     @if($vente->paiements->isNotEmpty())
         <div class="paiements">
-            <h4>Paiements</h4>
+            <h4>{{ __('Paiements') }}</h4>
             @foreach($vente->paiements as $p)
-                {{ \App\Models\Paiement::LIBELLES[$p->mode] ?? $p->mode }} : {{ $f($p->montant) }}@if($p->reference) (réf. {{ $p->reference }})@endif<br>
+                {{ \App\Models\Paiement::libelle($p->mode) }} : {{ $f($p->montant) }}@if($p->reference) ({{ __('réf.') }} {{ $p->reference }})@endif<br>
             @endforeach
         </div>
     @endif
@@ -110,6 +110,6 @@
         <div class="mentions">{{ $entreprise->parametre->mentions_legales }}</div>
     @endif
 
-    <div class="pied">Document généré par AfriStock</div>
+    <div class="pied">{{ __('Document généré par AfriStock') }}</div>
 </body>
 </html>

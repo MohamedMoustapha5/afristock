@@ -12,6 +12,7 @@ import '../stock/models.dart';
 import '../stock/stock_repository.dart';
 import '../stock/widgets/etat_badge.dart';
 import 'panier.dart';
+import '../../core/langue.dart';
 
 /// Produits proposés à la caisse, filtrés par la recherche (30 premiers résultats).
 final caisseProduitsProvider = FutureProvider.autoDispose.family<Resultats<Produit>, String>(
@@ -50,13 +51,13 @@ class _CaissePageState extends ConsumerState<CaissePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Nouvelle vente'),
+        title: Text(context.t.caisseTitre),
         actions: [
           if (!panier.vide)
             TextButton(
               key: const Key('bouton-vider-panier'),
               onPressed: () => ref.read(panierProvider.notifier).vider(),
-              child: const Text('Vider'),
+              child: Text(context.t.caisseVider),
             ),
         ],
       ),
@@ -72,7 +73,7 @@ class _CaissePageState extends ConsumerState<CaissePage> {
                 onChanged: _surRecherche,
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
-                  hintText: 'Rechercher un produit à vendre',
+                  hintText: context.t.caisseRecherche,
                   prefixIcon: const Icon(Icons.search_rounded),
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(vertical: 14),
@@ -86,23 +87,23 @@ class _CaissePageState extends ConsumerState<CaissePage> {
               child: produits.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (e, _) => EtatErreur(
-                  message: e is ApiException ? e.message : 'Chargement impossible.',
+                  message: e is ApiException ? e.message : context.t.communChargementImpossible,
                   onRetry: () => ref.invalidate(caisseProduitsProvider(_q)),
                 ),
                 data: (page) => page.items.isEmpty
                     ? EtatVide(
                         icone: Icons.search_off_rounded,
-                        titre: _q.isEmpty ? 'Aucun produit à vendre.' : 'Aucun produit ne correspond.',
-                        message: _q.isEmpty ? 'Créez d\'abord vos produits dans l\'onglet Produits.' : 'Essayez un autre nom ou une référence.',
+                        titre: _q.isEmpty ? context.t.caisseAucunProduit : context.t.produitsAucunCorrespond,
+                        message: _q.isEmpty ? context.t.caisseCreerProduits : context.t.caisseAutreNom,
                       )
                     : ListView.separated(
                         padding: const EdgeInsets.fromLTRB(Espace.l, Espace.xs, Espace.l, 110),
                         itemCount: page.items.length + (page.aSuite ? 1 : 0),
                         separatorBuilder: (_, _) => const SizedBox(height: Espace.s),
                         itemBuilder: (context, i) => i >= page.items.length
-                            ? const Padding(
+                            ? Padding(
                                 padding: EdgeInsets.all(Espace.m),
-                                child: Center(child: Text('Précisez la recherche pour voir les autres produits.')),
+                                child: Center(child: Text(context.t.caissePrecisezProduits)),
                               )
                             : _LigneProduit(page.items[i]),
                       ),
@@ -130,7 +131,7 @@ class _CaissePageState extends ConsumerState<CaissePage> {
                           child: Text('${panier.nombreArticles}', key: const Key('panier-nombre')),
                         ),
                         const SizedBox(width: Espace.m),
-                        const Expanded(child: Text('Voir le panier')),
+                        Expanded(child: Text(context.t.caisseVoirPanier)),
                         Text(formatFcfa(panier.total), key: const Key('panier-total')),
                       ],
                     ),
@@ -184,7 +185,7 @@ class _LigneProduit extends ConsumerWidget {
                           style: texte.bodyMedium?.copyWith(color: Couleurs.bleuProfond, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 2),
                       Text(
-                        rupture ? 'Rupture de stock' : 'Stock : ${formatQuantite(produit.stockActuel)} ${produit.unite}',
+                        rupture ? context.t.caisseRuptureStock : context.t.caisseStockDe('${formatQuantite(produit.stockActuel)} ${libelleUnite(context, produit.unite)}'),
                         style: texte.bodySmall?.copyWith(color: produit.etat == EtatStock.ok ? Couleurs.texteDiscret : c),
                       ),
                     ],
@@ -198,7 +199,7 @@ class _LigneProduit extends ConsumerWidget {
             child: ligne == null
                 ? IconButton.filledTonal(
                     key: Key('ajouter-${produit.id}'),
-                    tooltip: rupture ? 'Rupture de stock' : 'Ajouter au panier',
+                    tooltip: rupture ? context.t.caisseRuptureStock : context.t.caisseAjouterPanier,
                     onPressed: rupture ? null : ajouter,
                     icon: Icon(rupture ? Icons.block_rounded : Icons.add_rounded),
                   )
@@ -286,24 +287,24 @@ class _DialogueQuantiteState extends State<_DialogueQuantite> {
           controller: _controleur,
           autofocus: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(labelText: 'Quantité', suffixText: produit.unite, helperText: 'Disponible : ${formatQuantite(produit.stockActuel)}'),
+          decoration: InputDecoration(labelText: context.t.caisseQuantite, suffixText: produit.unite, helperText: context.t.caisseDisponible(formatQuantite(produit.stockActuel))),
           validator: (v) {
             final n = parseNombre(v ?? '');
-            if (n == null || n < 0) return 'Saisissez un nombre';
-            if (n > produit.stockActuel) return 'Il n\'en reste que ${formatQuantite(produit.stockActuel)}';
+            if (n == null || n < 0) return context.t.erreurNombre;
+            if (n > produit.stockActuel) return context.t.caisseResteSeulement(formatQuantite(produit.stockActuel));
             return null;
           },
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(context.t.communAnnuler)),
         FilledButton(
           key: const Key('valider-quantite'),
           style: FilledButton.styleFrom(minimumSize: const Size(110, 44)),
           onPressed: () {
             if (_formKey.currentState!.validate()) Navigator.pop(context, parseNombre(_controleur.text));
           },
-          child: const Text('Valider'),
+          child: Text(context.t.communValider),
         ),
       ],
     );

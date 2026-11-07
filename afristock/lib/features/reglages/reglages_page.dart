@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../auth/auth_controller.dart';
+import '../../core/langue.dart';
 
 /// Onglet « Réglages » : regroupe l'administration de l'entreprise. Chaque entrée n'apparaît
 /// que si le rôle y a droit ; l'onglet lui-même est masqué quand il n'y en a aucune.
@@ -25,16 +26,16 @@ class ReglagesPage extends ConsumerWidget {
         _Entree(
           key: const Key('reglage-equipe'),
           icone: Icons.groups_outlined,
-          titre: 'Équipe',
-          sousTitre: 'Employés, rôles et accès',
+          titre: context.t.reglagesEquipe,
+          sousTitre: context.t.reglagesEquipeSous,
           onTap: () => context.push('/equipe'),
         ),
       if (peut('parametres.gerer'))
         _Entree(
           key: const Key('reglage-parametres'),
           icone: Icons.store_outlined,
-          titre: "Paramètres de l'entreprise",
-          sousTitre: 'Profil, TVA et facture',
+          titre: context.t.parametresTitre,
+          sousTitre: context.t.reglagesParametresSous,
           couleur: Couleurs.succes,
           onTap: () => context.push('/parametres'),
         ),
@@ -42,20 +43,20 @@ class ReglagesPage extends ConsumerWidget {
         _Entree(
           key: const Key('reglage-categories'),
           icone: Icons.category_outlined,
-          titre: 'Catégories de produits',
-          sousTitre: 'Organiser votre catalogue',
+          titre: context.t.reglagesCategories,
+          sousTitre: context.t.reglagesCategoriesSous,
           couleur: Couleurs.attention,
           onTap: () => context.push('/categories'),
         ),
     ];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Réglages')),
+      appBar: AppBar(title: Text(context.t.navReglages)),
       body: ContenuCentre(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(Espace.l, Espace.xs, Espace.l, Espace.xxl),
           children: [
-            const SectionTitre("Gestion de l'entreprise"),
+            SectionTitre(context.t.reglagesGestion),
             for (final e in entrees) ...[e, const SizedBox(height: Espace.s)],
           ],
         ),

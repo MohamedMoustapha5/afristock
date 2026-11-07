@@ -1,9 +1,11 @@
+import 'langue.dart';
+
 /// Regroupe les milliers par une espace insécable : 13500 → « 13 500 ».
 String _groupe(int n) {
   final chiffres = n.abs().toString();
   final sb = StringBuffer(n < 0 ? '-' : '');
   for (var i = 0; i < chiffres.length; i++) {
-    if (i > 0 && (chiffres.length - i) % 3 == 0) sb.write(' ');
+    if (i > 0 && (chiffres.length - i) % 3 == 0) sb.write(Langue.anglais ? ',' : ' ');
     sb.write(chiffres[i]);
   }
   return sb.toString();
@@ -19,7 +21,7 @@ String formatQuantite(double q) {
   final partie = arrondi.abs().toStringAsFixed(3).split('.');
   final decimales = partie[1].replaceFirst(RegExp(r'0+$'), '');
   final signe = arrondi < 0 ? '-' : '';
-  return '$signe${_groupe(int.parse(partie[0]))},$decimales';
+  return '$signe${_groupe(int.parse(partie[0]))}${Langue.anglais ? '.' : ','}$decimales';
 }
 
 /// Lit un nombre saisi par l'utilisateur (virgule ou point, espaces tolérés). `null` si invalide.

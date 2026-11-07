@@ -46,10 +46,10 @@ class RapportService
         $annulees = Vente::query()->where('statut', Vente::ANNULEE)->whereBetween('date', [$du, $au])->count();
 
         $detail = Vente::query()->with(['client:id,nom', 'vendeur:id,nom'])->whereBetween('date', [$du, $au])->orderBy('date')->orderBy('id')->get();
-        $libelles = [Vente::SOLDEE => 'Soldée', Vente::PARTIELLE => 'Partielle', Vente::IMPAYEE => 'Impayée', Vente::ANNULEE => 'Annulée'];
+        $libelles = [Vente::SOLDEE => __('Soldée'), Vente::PARTIELLE => __('Partielle'), Vente::IMPAYEE => __('Impayée'), Vente::ANNULEE => __('Annulée')];
 
         $lignes = $detail->map(fn (Vente $v) => [
-            $v->numero, $v->date->format('d/m/Y H:i'), $v->client?->nom ?? 'Client de passage', $v->vendeur?->nom ?? '—',
+            $v->numero, $v->date->format('d/m/Y H:i'), $v->client?->nom ?? __('Client de passage'), $v->vendeur?->nom ?? '—',
             $v->total, $v->tva, $v->montant_paye, $v->estAnnulee() ? 0 : $v->resteAPayer(), $libelles[$v->statut] ?? $v->statut,
         ])->all();
 
@@ -62,26 +62,26 @@ class RapportService
                 'encaisse_sur_ventes' => (int) $t->paye, 'panier_moyen' => $nb > 0 ? intdiv($ca, $nb) : 0, 'ventes_annulees' => $annulees,
                 'par_jour' => $parJour, 'par_vendeur' => $parVendeur, 'par_produit' => $parProduit,
             ],
-            'titre' => 'Rapport des ventes',
+            'titre' => __('Rapport des ventes'),
             'periode' => $this->libellePeriode($du, $au),
             'sections' => [
                 [
-                    'titre' => 'Détail des ventes',
+                    'titre' => __('Détail des ventes'),
                     'colonnes' => [
-                        ['Facture', 'texte'], ['Date', 'texte'], ['Client', 'texte'], ['Vendeur', 'texte'],
-                        ['Total TTC', 'fcfa'], ['TVA incluse', 'fcfa'], ['Payé', 'fcfa'], ['Reste à payer', 'fcfa'], ['Statut', 'texte'],
+                        [__('Facture'), 'texte'], [__('Date'), 'texte'], [__('Client'), 'texte'], [__('Vendeur'), 'texte'],
+                        [__('Total TTC'), 'fcfa'], [__('TVA incluse'), 'fcfa'], [__('Payé'), 'fcfa'], [__('Reste à payer'), 'fcfa'], [__('Statut'), 'texte'],
                     ],
                     'lignes' => $lignes,
-                    'total' => ['Total (hors ventes annulées)', '', '', '', $actives->sum('total'), $actives->sum('tva'), $actives->sum('montant_paye'), $actives->sum(fn ($v) => $v->resteAPayer()), ''],
+                    'total' => [__('Total (hors ventes annulées)'), '', '', '', $actives->sum('total'), $actives->sum('tva'), $actives->sum('montant_paye'), $actives->sum(fn ($v) => $v->resteAPayer()), ''],
                 ],
                 [
-                    'titre' => 'Par produit',
-                    'colonnes' => [['Produit', 'texte'], ['Unité', 'texte'], ['Quantité', 'nombre'], ["Chiffre d'affaires", 'fcfa']],
+                    'titre' => __('Par produit'),
+                    'colonnes' => [[__('Produit'), 'texte'], [__('Unité'), 'texte'], [__('Quantité'), 'nombre'], [__("Chiffre d'affaires"), 'fcfa']],
                     'lignes' => array_map(fn ($p) => [$p['designation'], $p['unite'], $p['quantite'], $p['chiffre_affaires']], $parProduit),
                 ],
                 [
-                    'titre' => 'Par vendeur',
-                    'colonnes' => [['Vendeur', 'texte'], ['Ventes', 'nombre'], ["Chiffre d'affaires", 'fcfa']],
+                    'titre' => __('Par vendeur'),
+                    'colonnes' => [[__('Vendeur'), 'texte'], [__('Ventes'), 'nombre'], [__("Chiffre d'affaires"), 'fcfa']],
                     'lignes' => array_map(fn ($p) => [$p['vendeur'], $p['nombre_ventes'], $p['chiffre_affaires']], $parVendeur),
                 ],
             ],
@@ -110,23 +110,23 @@ class RapportService
         ];
         $resume['marge_potentielle'] = $resume['valeur_vente'] - $resume['valeur_achat'];
 
-        $etats = ['ok' => 'Normal', 'bas' => 'Stock bas', 'rupture' => 'Rupture'];
+        $etats = ['ok' => __('Normal'), 'bas' => __('Stock bas'), 'rupture' => __('Rupture')];
 
         return [
             'donnees' => $resume + ['produits_detail' => $lignes->values()->all()],
-            'titre' => 'Rapport de stock',
-            'periode' => 'Situation au '.now()->format('d/m/Y H:i'),
+            'titre' => __('Rapport de stock'),
+            'periode' => __('Situation au :date', ['date' => now()->format('d/m/Y H:i')]),
             'sections' => [[
-                'titre' => 'État du stock',
+                'titre' => __('État du stock'),
                 'colonnes' => [
-                    ['Produit', 'texte'], ['Catégorie', 'texte'], ['Unité', 'texte'], ['Stock', 'nombre'], ['Seuil', 'nombre'], ['État', 'texte'],
-                    ["Prix d'achat", 'fcfa'], ['Prix de vente', 'fcfa'], ['Valeur (achat)', 'fcfa'], ['Valeur (vente)', 'fcfa'],
+                    [__('Produit'), 'texte'], [__('Catégorie'), 'texte'], [__('Unité'), 'texte'], [__('Stock'), 'nombre'], [__('Seuil'), 'nombre'], [__('État'), 'texte'],
+                    [__("Prix d'achat"), 'fcfa'], [__('Prix de vente'), 'fcfa'], [__('Valeur (achat)'), 'fcfa'], [__('Valeur (vente)'), 'fcfa'],
                 ],
                 'lignes' => $lignes->map(fn ($l) => [
                     $l['nom'], $l['categorie'] ?? '—', $l['unite'], $l['stock'], $l['seuil_alerte'], $etats[$l['etat']] ?? $l['etat'],
                     $l['prix_achat'], $l['prix_vente'], $l['valeur_achat'], $l['valeur_vente'],
                 ])->all(),
-                'total' => ['Total', '', '', '', '', '', '', '', $resume['valeur_achat'], $resume['valeur_vente']],
+                'total' => [__('Total'), '', '', '', '', '', '', '', $resume['valeur_achat'], $resume['valeur_vente']],
             ]],
         ];
     }
@@ -158,20 +158,20 @@ class RapportService
                 'clients' => $clients->values()->all(),
                 'encaissements' => $enc,
             ],
-            'titre' => 'Dettes et encaissements',
+            'titre' => __('Dettes et encaissements'),
             'periode' => $this->libellePeriode($du, $au),
             'sections' => [
                 [
-                    'titre' => "Clients qui doivent de l'argent (situation actuelle)",
-                    'colonnes' => [['Client', 'texte'], ['Téléphone', 'texte'], ['Dettes ouvertes', 'nombre'], ['Dette la plus ancienne', 'texte'], ['Âge (jours)', 'nombre'], ['Reste à payer', 'fcfa']],
+                    'titre' => __("Clients qui doivent de l'argent (situation actuelle)"),
+                    'colonnes' => [[__('Client'), 'texte'], [__('Téléphone'), 'texte'], [__('Dettes ouvertes'), 'nombre'], [__('Dette la plus ancienne'), 'texte'], [__('Âge (jours)'), 'nombre'], [__('Reste à payer'), 'fcfa']],
                     'lignes' => $clients->map(fn ($c) => [$c['nom'], $c['telephone'] ?? '—', $c['nombre_dettes'], Carbon::parse($c['plus_ancienne'])->format('d/m/Y'), $c['anciennete_jours'], $c['total_du']])->all(),
-                    'total' => ['Total à recevoir', '', '', '', '', $totalDu],
+                    'total' => [__('Total à recevoir'), '', '', '', '', $totalDu],
                 ],
                 [
-                    'titre' => 'Encaissements de la période par mode de paiement',
-                    'colonnes' => [['Mode', 'texte'], ['Montant', 'fcfa']],
+                    'titre' => __('Encaissements de la période par mode de paiement'),
+                    'colonnes' => [[__('Mode'), 'texte'], [__('Montant'), 'fcfa']],
                     'lignes' => $enc['par_mode']->map(fn ($m) => [$m['libelle'], $m['montant']])->all(),
-                    'total' => ['Total encaissé (dont '.number_format($enc['dont_remboursements'], 0, ',', ' ').' FCFA de remboursements)', $enc['total']],
+                    'total' => [__('Total encaissé (dont :montant FCFA de remboursements)', ['montant' => number_format($enc['dont_remboursements'], 0, ',', ' ')]), $enc['total']],
                 ],
             ],
         ];
@@ -179,6 +179,6 @@ class RapportService
 
     private function libellePeriode(Carbon $du, Carbon $au): string
     {
-        return $du->isSameDay($au) ? 'Le '.$du->format('d/m/Y') : 'Du '.$du->format('d/m/Y').' au '.$au->format('d/m/Y');
+        return $du->isSameDay($au) ? __('Le :date', ['date' => $du->format('d/m/Y')]) : __('Du :du au :au', ['du' => $du->format('d/m/Y'), 'au' => $au->format('d/m/Y')]);
     }
 }

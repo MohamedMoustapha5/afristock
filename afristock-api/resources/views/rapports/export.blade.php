@@ -9,7 +9,7 @@
     };
 @endphp
 <!doctype html>
-<html lang="fr">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <title>{{ $rapport['titre'] }}</title>
@@ -37,7 +37,7 @@
     @foreach ($rapport['sections'] as $section)
         <h2>{{ $section['titre'] }}</h2>
         @if (count($section['lignes']) === 0)
-            <div class="vide">Aucune donnée sur la période.</div>
+            <div class="vide">{{ __('Aucune donnée sur la période.') }}</div>
         @else
             <table>
                 <thead><tr>
@@ -66,6 +66,6 @@
             </table>
         @endif
     @endforeach
-    <div class="pied">Édité le {{ now()->format('d/m/Y à H:i') }} — AfriStock</div>
+    <div class="pied">{{ __('Édité le :date', ['date' => now()->format(app()->getLocale() === 'en' ? 'm/d/Y \a\t H:i' : 'd/m/Y à H:i')]) }} — AfriStock</div>
 </body>
 </html>

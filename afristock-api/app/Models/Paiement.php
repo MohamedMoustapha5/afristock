@@ -18,12 +18,16 @@ class Paiement extends Model
 
     public const MODES = [self::ESPECES, self::MTN_MOMO, self::ORANGE_MONEY];
 
-    /** Libellés affichés (factures, rapports). */
-    public const LIBELLES = [
-        self::ESPECES => 'Espèces',
-        self::MTN_MOMO => 'MTN MoMo',
-        self::ORANGE_MONEY => 'Orange Money',
-    ];
+    /** Libellé affiché (factures, rapports), dans la langue de la requête. */
+    public static function libelle(string $mode): string
+    {
+        return match ($mode) {
+            self::ESPECES => __('Espèces'),
+            self::MTN_MOMO => 'MTN MoMo',
+            self::ORANGE_MONEY => 'Orange Money',
+            default => $mode,
+        };
+    }
 
     protected function casts(): array
     {

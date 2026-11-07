@@ -12,6 +12,7 @@ import 'stock_dialogs.dart';
 import 'stock_providers.dart';
 import 'stock_repository.dart';
 import 'widgets/etat_badge.dart';
+import '../../core/langue.dart';
 
 class ProduitDetailPage extends ConsumerWidget {
   const ProduitDetailPage({super.key, required this.id});
@@ -26,12 +27,12 @@ class ProduitDetailPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(produit.valueOrNull?.nom ?? 'Produit', maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: Text(produit.valueOrNull?.nom ?? context.t.produitsBoutonProduit, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
           if (peutGerer && produit.hasValue)
             IconButton(
               key: const Key('bouton-modifier-produit'),
-              tooltip: 'Modifier',
+              tooltip: context.t.communModifier,
               icon: const Icon(Icons.edit_outlined),
               onPressed: () async {
                 await Navigator.of(context).push(MaterialPageRoute<void>(
@@ -45,7 +46,7 @@ class ProduitDetailPage extends ConsumerWidget {
       body: produit.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => EtatErreur(
-          message: e is ApiException ? e.message : 'Chargement impossible.',
+          message: e is ApiException ? e.message : context.t.communChargementImpossible,
           onRetry: () => ref.invalidate(produitProvider(id)),
         ),
         data: (p) => ContenuCentre(
@@ -80,16 +81,15 @@ class _Contenu extends ConsumerWidget {
         ? await showDialog<bool>(
             context: context,
             builder: (_) => AlertDialog(
-              title: const Text('Archiver ce produit ?'),
-              content: const Text(
-                  'Il n\'apparaîtra plus dans les listes ni dans les ventes. Son historique est conservé et vous pourrez le restaurer.'),
+              title: Text(context.t.produitArchiverTitre),
+              content: Text(context.t.produitArchiverMessage),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
+                TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.t.communAnnuler)),
                 FilledButton(
                   key: const Key('confirmer-archivage'),
                   style: FilledButton.styleFrom(minimumSize: const Size(110, 44)),
                   onPressed: () => Navigator.pop(context, true),
-                  child: const Text('Archiver'),
+                  child: Text(context.t.produitArchiverBouton),
                 ),
               ],
             ),
@@ -118,10 +118,10 @@ class _Contenu extends ConsumerWidget {
             margin: const EdgeInsets.only(bottom: Espace.m),
             padding: const EdgeInsets.all(Espace.m),
             decoration: BoxDecoration(color: const Color(0xFFEDF0F5), borderRadius: BorderRadius.circular(Rayon.moyen)),
-            child: const Row(children: [
+            child: Row(children: [
               Icon(Icons.archive_outlined, color: Couleurs.texteSecondaire),
               SizedBox(width: Espace.s),
-              Text('Produit archivé'),
+              Text(context.t.produitArchive),
             ]),
           ),
         _CarteStock(produit),
@@ -129,10 +129,10 @@ class _Contenu extends ConsumerWidget {
         Card(
           child: Column(
             children: [
-              _Info('Prix de vente', formatFcfa(produit.prixVente), accent: true),
-              if (produit.prixAchat != null) _Info("Prix d'achat", formatFcfa(produit.prixAchat!)),
-              if (produit.reference != null) _Info('Référence', produit.reference!),
-              if (produit.categorieNom != null) _Info('Catégorie', produit.categorieNom!, dernier: true),
+              _Info(context.t.produitPrixVente, formatFcfa(produit.prixVente), accent: true),
+              if (produit.prixAchat != null) _Info(context.t.produitPrixAchat, formatFcfa(produit.prixAchat!)),
+              if (produit.reference != null) _Info(context.t.produitReference, produit.reference!),
+              if (produit.categorieNom != null) _Info(context.t.categorieBouton, produit.categorieNom!, dernier: true),
             ],
           ),
         ),
@@ -145,7 +145,7 @@ class _Contenu extends ConsumerWidget {
                   key: const Key('bouton-entree-stock'),
                   onPressed: () => ouvrirEntreeStock(context, produit),
                   icon: const Icon(Icons.add_box_outlined),
-                  label: const Text('Entrée'),
+                  label: Text(context.t.produitBoutonEntree),
                 ),
               ),
               const SizedBox(width: Espace.m),
@@ -154,7 +154,7 @@ class _Contenu extends ConsumerWidget {
                   key: const Key('bouton-ajuster-stock'),
                   onPressed: () => ouvrirAjustement(context, produit),
                   icon: const Icon(Icons.tune_rounded),
-                  label: const Text('Ajuster'),
+                  label: Text(context.t.produitBoutonAjuster),
                 ),
               ),
             ],
@@ -162,7 +162,7 @@ class _Contenu extends ConsumerWidget {
         ],
         if (peutHistorique) ...[
           const SizedBox(height: Espace.xl),
-          const SectionTitre('Historique des mouvements'),
+          SectionTitre(context.t.produitHistorique),
           _Historique(produit.id),
         ],
         if (peutGerer) ...[
@@ -173,7 +173,7 @@ class _Contenu extends ConsumerWidget {
               style: TextButton.styleFrom(foregroundColor: produit.actif ? Couleurs.danger : Couleurs.bleuProfond),
               onPressed: () => _archiverOuRestaurer(context, ref),
               icon: Icon(produit.actif ? Icons.archive_outlined : Icons.unarchive_outlined),
-              label: Text(produit.actif ? 'Archiver le produit' : 'Restaurer le produit'),
+              label: Text(produit.actif ? context.t.produitArchiverLe : context.t.produitRestaurerLe),
             ),
           ),
         ],
@@ -201,16 +201,16 @@ class _CarteStock extends StatelessWidget {
         padding: const EdgeInsets.all(Espace.xl),
         child: Column(
           children: [
-            Text('Stock actuel', style: texte.bodyMedium?.copyWith(color: Couleurs.texteSecondaire)),
+            Text(context.t.produitStockActuel, style: texte.bodyMedium?.copyWith(color: Couleurs.texteSecondaire)),
             const SizedBox(height: Espace.xs),
             Text(
-              '${formatQuantite(produit.stockActuel)} ${produit.unite}',
+              '${formatQuantite(produit.stockActuel)} ${libelleUnite(context, produit.unite)}',
               key: const Key('stock-actuel'),
               style: texte.headlineMedium?.copyWith(color: produit.etat == EtatStock.ok ? Couleurs.texte : c),
             ),
             const SizedBox(height: Espace.s),
             if (produit.etat == EtatStock.ok)
-              const Pastille('Stock suffisant', couleur: Couleurs.succes, icone: Icons.check_rounded)
+              Pastille(context.t.produitStockSuffisant, couleur: Couleurs.succes, icone: Icons.check_rounded)
             else
               EtatBadge(produit.etat),
             if (niveau != null) ...[
@@ -226,7 +226,7 @@ class _CarteStock extends StatelessWidget {
               ),
               const SizedBox(height: Espace.s),
               Text(
-                "Alerte à ${formatQuantite(produit.seuilAlerte)} ${produit.unite}",
+                context.t.produitAlerteA('${formatQuantite(produit.seuilAlerte)} ${libelleUnite(context, produit.unite)}'),
                 style: texte.bodySmall?.copyWith(color: Couleurs.texteDiscret),
               ),
             ],
@@ -281,12 +281,12 @@ class _Historique extends ConsumerWidget {
 
     return mouvements.when(
       loading: () => const Padding(padding: EdgeInsets.all(Espace.l), child: Center(child: CircularProgressIndicator())),
-      error: (e, _) => Text(e is ApiException ? e.message : 'Historique indisponible.'),
+      error: (e, _) => Text(e is ApiException ? e.message : context.t.historiqueIndisponible),
       data: (page) => page.items.isEmpty
-          ? const Card(
+          ? Card(
               child: Padding(
                 padding: EdgeInsets.all(Espace.l),
-                child: Text('Aucun mouvement.', style: TextStyle(color: Couleurs.texteSecondaire)),
+                child: Text(context.t.aucunMouvement, style: TextStyle(color: Couleurs.texteSecondaire)),
               ),
             )
           : Card(
@@ -326,7 +326,7 @@ class _LigneMouvement extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${m.type.libelle} · ${entree ? '+' : ''}${formatQuantite(m.quantite)}', style: texte.titleSmall),
+                Text('${m.type.libelle(context.t)} · ${entree ? '+' : ''}${formatQuantite(m.quantite)}', style: texte.titleSmall),
                 const SizedBox(height: 2),
                 Text(
                   [
@@ -345,7 +345,7 @@ class _LigneMouvement extends StatelessWidget {
             children: [
               // Pas de flèche « → » : Poppins n'a pas ce glyphe (carré vide sans police de secours).
               Text(formatQuantite(m.stockApres), style: texte.titleSmall),
-              Text('en stock', style: texte.bodySmall?.copyWith(color: Couleurs.texteDiscret)),
+              Text(context.t.produitEnStock, style: texte.bodySmall?.copyWith(color: Couleurs.texteDiscret)),
             ],
           ),
         ],

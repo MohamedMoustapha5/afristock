@@ -1,6 +1,6 @@
 # UTI-02 — Connexion, déconnexion, profil
 
-**Priorité** : M · **Sprint** : 1 · **Statut** : implémenté sauf « mot de passe oublié » · **Code** : `AuthController`, `EnsureCompteActif`
+**Priorité** : M · **Sprint** : 1 · **Statut** : implémenté (mot de passe oublié : voir UTI-02b) · **Code** : `AuthController`, `EnsureCompteActif`
 
 ## Endpoints
 | Méthode | URL | Accès | Rôle |
@@ -29,7 +29,7 @@ Un abonnement donne accès s'il est `essai`, `actif` ou `en_retard` et que sa `d
 Mots de passe hachés (bcrypt), jamais renvoyés par l'API ; jetons Sanctum ; limitation de débit sur login/inscription ; `derniere_connexion` et journal mis à jour.
 
 ## Pas encore fait
-**Mot de passe oublié** (UTI-02) : nécessite un canal d'envoi (e-mail SMTP ou SMS). À traiter dès que ce canal est choisi.
+**Mot de passe oublié** : [UTI-02b](UTI-02b-mot-de-passe-oublie.md).
 
 ## Tests
 `AuthTest` : connexion e-mail/téléphone, mauvais mot de passe, accès sans jeton, logout, abonnement expiré, entreprise suspendue, absence du mot de passe dans les réponses.

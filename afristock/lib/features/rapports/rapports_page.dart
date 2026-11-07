@@ -9,6 +9,7 @@ import '../../core/widgets.dart';
 import '../auth/auth_controller.dart';
 import 'rapports_models.dart';
 import 'rapports_repository.dart';
+import '../../core/langue.dart';
 
 /// Rapports de ventes, de stock, de dettes et d'encaissements, avec export PDF et Excel (RAP-01 à RAP-04).
 class RapportsPage extends ConsumerStatefulWidget {
@@ -51,7 +52,7 @@ class _RapportsPageState extends ConsumerState<RapportsPage> with SingleTickerPr
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Rapports'),
+        title: Text(context.t.homeRapportsTitre),
         leading: BackButton(onPressed: () => context.canPop() ? context.pop() : context.go('/')),
         actions: [
           if (peutExporter)
@@ -59,18 +60,18 @@ class _RapportsPageState extends ConsumerState<RapportsPage> with SingleTickerPr
                 ? const Padding(padding: EdgeInsets.all(Espace.l), child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5)))
                 : PopupMenuButton<FormatExport>(
                     key: const Key('menu-export'),
-                    tooltip: 'Exporter',
+                    tooltip: context.t.rapportsExporter,
                     icon: const Icon(Icons.ios_share_rounded),
                     onSelected: _exporter,
                     itemBuilder: (_) => [
                       for (final f in FormatExport.values)
-                        PopupMenuItem(value: f, key: Key('export-${f.code}'), child: Text('Exporter en ${f.libelle}')),
+                        PopupMenuItem(value: f, key: Key('export-${f.code}'), child: Text(context.t.rapportsExporterEn(f.libelle))),
                     ],
                   ),
         ],
         bottom: TabBar(
           controller: _onglets,
-          tabs: [for (final t in TypeRapport.values) Tab(key: Key('onglet-${t.code}'), text: t.libelle)],
+          tabs: [for (final t in TypeRapport.values) Tab(key: Key('onglet-${t.code}'), text: t.libelle(context.t))],
         ),
       ),
       body: Column(
@@ -112,9 +113,9 @@ class _ChoixPeriode extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.only(right: Espace.s),
                     child: ChoiceChip(
-                      key: Key('periode-${p.libelle}'),
-                      label: Text(p.libelle),
-                      selected: periode.libelle == p.libelle,
+                      key: Key('periode-${p.code}'),
+                      label: Text(p.libelle(context.t)),
+                      selected: periode.code == p.code,
                       showCheckmark: false,
                       onSelected: (_) => ref.read(periodeRapportProvider.notifier).state = p,
                     ),
@@ -122,8 +123,8 @@ class _ChoixPeriode extends ConsumerWidget {
                 ChoiceChip(
                   key: const Key('periode-perso'),
                   avatar: const Icon(Icons.date_range_rounded, size: 18),
-                  label: const Text('Choisir'),
-                  selected: periode.libelle == 'Personnalisée',
+                  label: Text(context.t.rapportsChoisir),
+                  selected: periode.code == 'perso',
                   showCheckmark: false,
                   onSelected: (_) async {
                     final maintenant = DateTime.now();
@@ -132,16 +133,15 @@ class _ChoixPeriode extends ConsumerWidget {
                       firstDate: DateTime(maintenant.year - 3),
                       lastDate: maintenant,
                       initialDateRange: DateTimeRange(start: periode.du, end: periode.au),
-                      locale: const Locale('fr'),
                     );
-                    if (r != null) ref.read(periodeRapportProvider.notifier).state = PeriodeRapport('Personnalisée', r.start, r.end);
+                    if (r != null) ref.read(periodeRapportProvider.notifier).state = PeriodeRapport('perso', r.start, r.end);
                   },
                 ),
               ]),
             ),
             const SizedBox(height: Espace.s),
             Text(
-              periode.du == periode.au ? 'Le ${_date(periode.du)}' : 'Du ${_date(periode.du)} au ${_date(periode.au)}',
+              periode.du == periode.au ? context.t.rapportsLe(_date(periode.du)) : context.t.rapportsDuAu(_date(periode.du), _date(periode.au)),
               key: const Key('libelle-periode'),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Couleurs.texteSecondaire),
             ),
@@ -167,7 +167,7 @@ class _Vue<T> extends ConsumerWidget {
     return donnees.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (e, _) => EtatErreur(
-        message: e is ApiException ? e.message : 'Chargement impossible.',
+        message: e is ApiException ? e.message : context.t.communChargementImpossible,
         onRetry: () => ref.invalidate(fournisseur),
       ),
       data: (d) => RefreshIndicator(
@@ -253,21 +253,21 @@ class _VuePeriodeVentes extends StatelessWidget {
         fournisseur: rapportVentesProvider,
         construire: (context, r) => [
           _grille([
-            _Chiffre("Chiffre d'affaires", formatFcfa(r.chiffreAffaires), key: const Key('rv-ca')),
-            _Chiffre('Ventes', '${r.nombreVentes}', key: const Key('rv-nb')),
-            _Chiffre('Panier moyen', formatFcfa(r.panierMoyen)),
-            _Chiffre('TVA incluse', formatFcfa(r.tva)),
-            _Chiffre('Remises accordées', formatFcfa(r.remises)),
-            _Chiffre('Ventes annulées', '${r.ventesAnnulees}', couleur: r.ventesAnnulees > 0 ? Couleurs.danger : null),
+            _Chiffre(context.t.dashboardCa, formatFcfa(r.chiffreAffaires), key: const Key('rv-ca')),
+            _Chiffre(context.t.navVentes, '${r.nombreVentes}', key: const Key('rv-nb')),
+            _Chiffre(context.t.rapportsPanierMoyen, formatFcfa(r.panierMoyen)),
+            _Chiffre(context.t.recuTvaIncluse, formatFcfa(r.tva)),
+            _Chiffre(context.t.rapportsRemises, formatFcfa(r.remises)),
+            _Chiffre(context.t.rapportsAnnulees, '${r.ventesAnnulees}', couleur: r.ventesAnnulees > 0 ? Couleurs.danger : null),
           ]),
           if (r.nombreVentes == 0)
-            const EtatVide(icone: Icons.receipt_long_outlined, titre: 'Aucune vente sur la période.')
+            EtatVide(icone: Icons.receipt_long_outlined, titre: context.t.rapportsAucuneVente)
           else ...[
-            const SectionTitre('Par vendeur'),
-            _lignes(context, [for (final v in r.parVendeur) (v.vendeur, '${v.nombreVentes} vente${v.nombreVentes > 1 ? 's' : ''}', formatFcfa(v.chiffreAffaires))],
+            SectionTitre(context.t.rapportsParVendeur),
+            _lignes(context, [for (final v in r.parVendeur) (v.vendeur, context.t.rapportsNbVentes(v.nombreVentes), formatFcfa(v.chiffreAffaires))],
                 cle: const Key('rv-vendeurs')),
             const SizedBox(height: Espace.l),
-            const SectionTitre('Par produit'),
+            SectionTitre(context.t.rapportsParProduit),
             _lignes(context, [for (final p in r.parProduit) (p.designation, '${formatQuantite(p.quantite)} ${p.unite}', formatFcfa(p.chiffreAffaires))],
                 cle: const Key('rv-produits')),
           ],
@@ -283,20 +283,20 @@ class _VueStock extends StatelessWidget {
         fournisseur: rapportStockProvider,
         construire: (context, r) => [
           _grille([
-            _Chiffre('Produits en stock', '${r.produits}'),
-            _Chiffre("Valeur d'achat", formatFcfa(r.valeurAchat), key: const Key('rs-valeur-achat')),
-            _Chiffre('Valeur de vente', formatFcfa(r.valeurVente)),
-            _Chiffre('Marge potentielle', formatFcfa(r.margePotentielle), couleur: Couleurs.succes),
-            _Chiffre('Ruptures', '${r.ruptures}', couleur: r.ruptures > 0 ? Couleurs.danger : null),
-            _Chiffre('Stocks bas', '${r.bas}', couleur: r.bas > 0 ? Couleurs.attention : null),
+            _Chiffre(context.t.rapportsProduitsEnStock, '${r.produits}'),
+            _Chiffre(context.t.rapportsValeurAchat, formatFcfa(r.valeurAchat), key: const Key('rs-valeur-achat')),
+            _Chiffre(context.t.rapportsValeurVente, formatFcfa(r.valeurVente)),
+            _Chiffre(context.t.rapportsMarge, formatFcfa(r.margePotentielle), couleur: Couleurs.succes),
+            _Chiffre(context.t.homeRuptures, '${r.ruptures}', couleur: r.ruptures > 0 ? Couleurs.danger : null),
+            _Chiffre(context.t.rapportsStocksBas, '${r.bas}', couleur: r.bas > 0 ? Couleurs.attention : null),
           ]),
-          const SectionTitre('À réapprovisionner'),
+          SectionTitre(context.t.rapportsAReappro),
           if (r.aReapprovisionner.isEmpty)
-            const EtatVide(icone: Icons.verified_outlined, titre: 'Tout le stock est au-dessus des seuils.')
+            EtatVide(icone: Icons.verified_outlined, titre: context.t.rapportsStockOk)
           else
             _lignes(context, [
               for (final l in r.aReapprovisionner)
-                (l.nom, l.etat == 'rupture' ? 'Rupture' : 'Seuil : ${formatQuantite(l.seuil)} ${l.unite}', '${formatQuantite(l.stock)} ${l.unite}'),
+                (l.nom, l.etat == 'rupture' ? context.t.etatRupture : context.t.rapportsSeuil('${formatQuantite(l.seuil)} ${libelleUnite(context, l.unite)}'), '${formatQuantite(l.stock)} ${l.unite}'),
             ], cle: const Key('rs-a-reappro')),
         ],
       );
@@ -310,23 +310,23 @@ class _VueDettes extends ConsumerWidget {
         fournisseur: rapportDettesProvider,
         construire: (context, r) => [
           _grille([
-            _Chiffre('À recevoir', formatFcfa(r.totalDu), key: const Key('rd-du'), couleur: r.totalDu > 0 ? Couleurs.attention : Couleurs.succes),
-            _Chiffre('Encaissé sur la période', formatFcfa(r.totalEncaisse), key: const Key('rd-encaisse'), couleur: Couleurs.succes),
+            _Chiffre(context.t.clientsARecevoir, formatFcfa(r.totalDu), key: const Key('rd-du'), couleur: r.totalDu > 0 ? Couleurs.attention : Couleurs.succes),
+            _Chiffre(context.t.rapportsEncaisse, formatFcfa(r.totalEncaisse), key: const Key('rd-encaisse'), couleur: Couleurs.succes),
           ]),
           if (r.dontRemboursements > 0)
             Padding(
               padding: const EdgeInsets.only(bottom: Espace.m),
-              child: Text('dont ${formatFcfa(r.dontRemboursements)} de remboursements de dettes',
+              child: Text(context.t.rapportsDontRemb(formatFcfa(r.dontRemboursements)),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Couleurs.texteSecondaire)),
             ),
           if (r.parMode.isNotEmpty) ...[
-            const SectionTitre('Encaissements par mode'),
+            SectionTitre(context.t.rapportsEncParMode),
             _lignes(context, [for (final m in r.parMode) (m.$1, null, formatFcfa(m.$2))], cle: const Key('rd-modes')),
             const SizedBox(height: Espace.l),
           ],
-          const SectionTitre('Clients qui doivent'),
+          SectionTitre(context.t.rapportsClientsDoivent),
           if (r.clients.isEmpty)
-            const EtatVide(icone: Icons.verified_outlined, titre: 'Aucun client ne doit d\'argent.')
+            EtatVide(icone: Icons.verified_outlined, titre: context.t.rapportsAucunDebiteur)
           else
             Card(
               key: const Key('rd-clients'),
@@ -343,7 +343,7 @@ class _VueDettes extends ConsumerWidget {
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(r.clients[i].nom, style: Theme.of(context).textTheme.titleSmall),
                             Text(
-                              '${r.clients[i].nombreDettes} dette${r.clients[i].nombreDettes > 1 ? 's' : ''} · la plus ancienne : ${_anciennete(r.clients[i].ancienneteJours)}',
+                              context.t.rapportsDetteLigne(r.clients[i].nombreDettes, _anciennete(context, r.clients[i].ancienneteJours)),
                               style: Theme.of(context).textTheme.bodySmall?.copyWith(color: r.clients[i].ancienneteJours > 30 ? Couleurs.danger : Couleurs.texteDiscret),
                             ),
                           ]),
@@ -358,4 +358,5 @@ class _VueDettes extends ConsumerWidget {
       );
 }
 
-String _anciennete(int jours) => jours == 0 ? "aujourd'hui" : (jours == 1 ? 'hier' : 'il y a $jours jours');
+String _anciennete(BuildContext context, int jours) =>
+    jours == 0 ? context.t.rapportsAnciennete0 : (jours == 1 ? context.t.rapportsAnciennete1 : context.t.rapportsAncienneteN(jours));

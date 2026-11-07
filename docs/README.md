@@ -15,7 +15,7 @@ Une fiche par fonctionnalité (rôle, API, règles, écrans, limites, tests), mi
 
 | Module | Fiche |
 |---|---|
-| Utilisateurs | [Inscription](fonctionnalites/UTI-01-inscription.md) · [Connexion et profil](fonctionnalites/UTI-02-connexion.md) · [Rôles, employés, journal](fonctionnalites/UTI-03-04-roles-et-employes.md) |
+| Utilisateurs | [Mot de passe oublié](fonctionnalites/UTI-02b-mot-de-passe-oublie.md) · [Inscription](fonctionnalites/UTI-01-inscription.md) · [Connexion et profil](fonctionnalites/UTI-02-connexion.md) · [Rôles, employés, journal](fonctionnalites/UTI-03-04-roles-et-employes.md) |
 | Paramètres | [Paramètres de l'entreprise (API)](fonctionnalites/PAR-parametres-entreprise.md) · [Écrans Équipe et Paramètres](fonctionnalites/REG-reglages-equipe-parametres.md) |
 | Application mobile | [Authentification mobile](fonctionnalites/MOB-authentification-mobile.md) |
 | Stock | [Produits et catégories](fonctionnalites/STK-produits-et-categories.md) · [Mouvements de stock](fonctionnalites/STK-mouvements-stock.md) · [Alertes de stock](fonctionnalites/STK-alertes-de-stock.md) |
@@ -23,6 +23,7 @@ Une fiche par fonctionnalité (rôle, API, règles, écrans, limites, tests), mi
 | Clients | [Clients, historique, dettes](fonctionnalites/CLI-clients-et-dettes.md) · [Remboursements](fonctionnalites/CLI-remboursements.md) |
 | Tableau de bord | [Indicateurs, courbe, meilleurs produits](fonctionnalites/DAS-tableau-de-bord.md) |
 | Rapports | [Rapports et exports PDF / Excel](fonctionnalites/RAP-rapports-et-exports.md) |
+| Langues | [Français et anglais](fonctionnalites/I18N-langues.md) |
 | Transverse | [Isolation des entreprises et session](fonctionnalites/TRANSVERSE-isolation-et-session.md) |
 
 ## Tests manuels (à faire par vous)
@@ -35,3 +36,4 @@ Une fiche par fonctionnalité (rôle, API, règles, écrans, limites, tests), mi
 | 4 | [Clients, dettes, remboursements](tests/TEST-SPRINT-4.md) | validé |
 | 5a | [Tableau de bord](tests/TEST-SPRINT-5A.md) | à faire |
 | 5b | [Rapports et exports](tests/TEST-SPRINT-5B.md) | à faire |
+| 5b+ | [Langues et mot de passe oublié](tests/TEST-LANGUES-MDP.md) | à faire |

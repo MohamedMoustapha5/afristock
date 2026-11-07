@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme.dart';
 import '../../../core/widgets.dart';
+import '../../../core/langue.dart';
+import '../../../core/selecteur_langue.dart';
 
 /// Cadre commun aux écrans de connexion et d'inscription : en-tête dégradé avec le logo,
 /// puis le formulaire dans une carte qui chevauche l'en-tête.
@@ -21,6 +23,7 @@ class AuthScaffold extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
+            Stack(children: [
             Container(
               width: double.infinity,
               decoration: const BoxDecoration(
@@ -36,7 +39,7 @@ class AuthScaffold extends StatelessWidget {
                       const LogoAfriStock(taille: 30, surFondSombre: true),
                       const SizedBox(height: Espace.m),
                       Text(
-                        'Gagnez du temps · Gérez mieux · Développez votre commerce',
+                        context.t.authSlogan,
                         textAlign: TextAlign.center,
                         style: texte.bodySmall?.copyWith(color: Colors.white.withValues(alpha: 0.78)),
                       ),
@@ -45,6 +48,8 @@ class AuthScaffold extends StatelessWidget {
                 ),
               ),
             ),
+            const Positioned(top: 0, right: 4, child: SafeArea(child: SelecteurLangue(surFondSombre: true))),
+            ]),
             Transform.translate(
               offset: const Offset(0, -56),
               child: ContenuCentre(

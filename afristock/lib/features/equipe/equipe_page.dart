@@ -7,6 +7,7 @@ import '../../core/widgets.dart';
 import 'employe_form_page.dart';
 import 'equipe_models.dart';
 import 'equipe_repository.dart';
+import '../../core/langue.dart';
 
 /// Liste de l'équipe (UTI-04). Réservée au propriétaire (`utilisateurs.gerer`).
 class EquipePage extends ConsumerWidget {
@@ -21,18 +22,18 @@ class EquipePage extends ConsumerWidget {
     final employes = ref.watch(employesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Équipe')),
+      appBar: AppBar(title: Text(context.t.reglagesEquipe)),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('bouton-nouvel-employe'),
         onPressed: () => _ouvrir(context),
         icon: const Icon(Icons.person_add_alt_1_rounded),
-        label: const Text('Employé'),
+        label: Text(context.t.equipeBoutonEmploye),
       ),
       body: ContenuCentre(
         child: employes.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (e, _) => EtatErreur(
-            message: e is ApiException ? e.message : 'Chargement impossible.',
+            message: e is ApiException ? e.message : context.t.communChargementImpossible,
             onRetry: () => ref.invalidate(employesProvider),
           ),
           data: (liste) => RefreshIndicator(
@@ -101,7 +102,7 @@ class _CarteEmploye extends StatelessWidget {
                         style: texte.titleSmall?.copyWith(color: e.actif ? null : Couleurs.texteDiscret)),
                     const SizedBox(height: 2),
                     Text(
-                      [e.roleNom, if (e.contact.isNotEmpty) e.contact].join(' · '),
+                      [libelleRole(context, e.roleCode, e.roleNom), if (e.contact.isNotEmpty) e.contact].join(' · '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: texte.bodySmall?.copyWith(color: Couleurs.texteSecondaire),
@@ -109,7 +110,7 @@ class _CarteEmploye extends StatelessWidget {
                   ],
                 ),
               ),
-              if (!e.actif) const Pastille('Désactivé', couleur: Couleurs.texteSecondaire),
+              if (!e.actif) Pastille(context.t.equipeDesactive, couleur: Couleurs.texteSecondaire),
               const Icon(Icons.chevron_right_rounded, color: Couleurs.texteDiscret),
             ],
           ),

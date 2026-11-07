@@ -7,6 +7,7 @@ import '../auth/widgets/auth_scaffold.dart' show MessageErreur;
 import 'models.dart';
 import 'stock_providers.dart';
 import 'stock_repository.dart';
+import '../../core/langue.dart';
 
 /// Ouvre la feuille d'entrée de stock (approvisionnement, STK-03). Retourne `true` si enregistré.
 Future<bool> ouvrirEntreeStock(BuildContext context, Produit produit) async =>
@@ -110,24 +111,24 @@ class _EntreeSheetState extends ConsumerState<_EntreeSheet> {
   Widget build(BuildContext context) {
     final p = widget.produit;
     return _Feuille(
-      titre: 'Entrée de stock',
+      titre: context.t.entreeTitre,
       enfants: [
         Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('${p.nom} — stock actuel : ${formatQuantite(p.stockActuel)} ${p.unite}'),
+              Text(context.t.produitStockActuelDe(p.nom, '${formatQuantite(p.stockActuel)} ${libelleUnite(context, p.unite)}')),
               const SizedBox(height: 16),
               TextFormField(
                 key: const Key('champ-quantite'),
                 controller: _quantite,
                 autofocus: true,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(labelText: 'Quantité reçue', suffixText: p.unite),
+                decoration: InputDecoration(labelText: context.t.entreeQuantiteRecue, suffixText: libelleUnite(context, p.unite)),
                 validator: (v) {
                   final n = parseNombre(v ?? '');
-                  if (n == null || n <= 0) return 'Saisissez une quantité supérieure à 0';
+                  if (n == null || n <= 0) return context.t.erreurQuantitePositive;
                   return _erreursChamps['quantite'];
                 },
               ),
@@ -137,16 +138,16 @@ class _EntreeSheetState extends ConsumerState<_EntreeSheet> {
                   key: const Key('champ-prix-achat-entree'),
                   controller: _prixAchat,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: "Prix d'achat unitaire", suffixText: 'FCFA'),
+                  decoration: InputDecoration(labelText: context.t.entreePrixAchatUnitaire, suffixText: 'FCFA'),
                   validator: (v) =>
-                      (v != null && v.trim().isNotEmpty && parseMontant(v) == null) ? 'Montant entier en FCFA' : null,
+                      (v != null && v.trim().isNotEmpty && parseMontant(v) == null) ? context.t.montantEntierFcfa : null,
                 ),
               ],
               const SizedBox(height: 14),
               TextFormField(
                 key: const Key('champ-motif'),
                 controller: _motif,
-                decoration: const InputDecoration(labelText: 'Note (fournisseur, bon de livraison…)'),
+                decoration: InputDecoration(labelText: context.t.entreeNote),
               ),
               const SizedBox(height: 20),
               if (_erreur != null) MessageErreur(_erreur!),
@@ -155,7 +156,7 @@ class _EntreeSheetState extends ConsumerState<_EntreeSheet> {
                 onPressed: _enCours ? null : _valider,
                 child: _enCours
                     ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
-                    : const Text("Enregistrer l'entrée"),
+                    : Text(context.t.entreeEnregistrer),
               ),
             ],
           ),
@@ -228,20 +229,20 @@ class _AjustementSheetState extends ConsumerState<_AjustementSheet> {
     final inventaire = _mode == _Mode.inventaire;
 
     return _Feuille(
-      titre: 'Ajuster le stock',
+      titre: context.t.ajusterTitre,
       enfants: [
         Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('${p.nom} — stock actuel : ${formatQuantite(p.stockActuel)} ${p.unite}'),
-              const SizedBox(height: 12),
+              Text(context.t.produitStockActuelDe(p.nom, '${formatQuantite(p.stockActuel)} ${libelleUnite(context, p.unite)}')),
+              SizedBox(height: 12),
               SegmentedButton<_Mode>(
-                key: const Key('choix-mode-ajustement'),
-                segments: const [
-                  ButtonSegment(value: _Mode.inventaire, label: Text('Inventaire'), icon: Icon(Icons.fact_check_outlined)),
-                  ButtonSegment(value: _Mode.casse, label: Text('Casse / perte'), icon: Icon(Icons.broken_image_outlined)),
+                key: Key('choix-mode-ajustement'),
+                segments: [
+                  ButtonSegment(value: _Mode.inventaire, label: Text(context.t.ajusterInventaire), icon: Icon(Icons.fact_check_outlined)),
+                  ButtonSegment(value: _Mode.casse, label: Text(context.t.ajusterCasse), icon: Icon(Icons.broken_image_outlined)),
                 ],
                 selected: {_mode},
                 onSelectionChanged: (s) => setState(() {
@@ -257,17 +258,17 @@ class _AjustementSheetState extends ConsumerState<_AjustementSheet> {
                 autofocus: true,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
-                  labelText: inventaire ? 'Stock réellement compté' : 'Quantité perdue ou cassée',
-                  suffixText: p.unite,
+                  labelText: inventaire ? context.t.ajusterStockCompte : context.t.ajusterQuantitePerdue,
+                  suffixText: libelleUnite(context, p.unite),
                 ),
                 validator: (v) {
                   final n = parseNombre(v ?? '');
-                  if (n == null) return 'Saisissez un nombre';
-                  if (inventaire && n < 0) return 'Le stock ne peut pas être négatif';
-                  if (!inventaire && n <= 0) return 'Saisissez une quantité supérieure à 0';
-                  if (inventaire && n == p.stockActuel) return 'Identique au stock actuel : rien à ajuster';
+                  if (n == null) return context.t.erreurNombre;
+                  if (inventaire && n < 0) return context.t.erreurStockNegatif;
+                  if (!inventaire && n <= 0) return context.t.erreurQuantitePositive;
+                  if (inventaire && n == p.stockActuel) return context.t.erreurIdentiqueStock;
                   if (!inventaire && n > p.stockActuel) {
-                    return 'Il n\'en reste que ${formatQuantite(p.stockActuel)} ${p.unite}';
+                    return context.t.erreurResteSeulement('${formatQuantite(p.stockActuel)} ${libelleUnite(context, p.unite)}');
                   }
                   return _erreursChamps['quantite'];
                 },
@@ -276,9 +277,9 @@ class _AjustementSheetState extends ConsumerState<_AjustementSheet> {
               TextFormField(
                 key: const Key('champ-motif-ajustement'),
                 controller: _motif,
-                decoration: const InputDecoration(labelText: 'Motif (obligatoire)'),
+                decoration: InputDecoration(labelText: context.t.ajusterMotif),
                 validator: (v) =>
-                    (v == null || v.trim().length < 3) ? 'Expliquez le motif (3 caractères minimum)' : _erreursChamps['motif'],
+                    (v == null || v.trim().length < 3) ? context.t.venteMotifCourt : _erreursChamps['motif'],
               ),
               const SizedBox(height: 20),
               if (_erreur != null) MessageErreur(_erreur!),
@@ -287,7 +288,7 @@ class _AjustementSheetState extends ConsumerState<_AjustementSheet> {
                 onPressed: _enCours ? null : _valider,
                 child: _enCours
                     ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
-                    : const Text("Enregistrer l'ajustement"),
+                    : Text(context.t.ajusterEnregistrer),
               ),
             ],
           ),

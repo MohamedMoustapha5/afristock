@@ -1,3 +1,5 @@
+import '../../core/langue.dart';
+
 double _nombre(Object? v) => (v as num).toDouble();
 
 class Categorie {
@@ -91,15 +93,19 @@ class ProduitDraft {
 }
 
 enum TypeMouvement {
-  entree('Entrée'),
-  sortieVente('Vente'),
-  ajustement('Ajustement'),
-  retour('Retour'),
-  casse('Casse / perte');
+  entree,
+  sortieVente,
+  ajustement,
+  retour,
+  casse;
 
-  const TypeMouvement(this.libelle);
-
-  final String libelle;
+  String libelle(AppLocalizations t) => switch (this) {
+        entree => t.mouvementEntree,
+        sortieVente => t.mouvementVente,
+        ajustement => t.mouvementAjustement,
+        retour => t.mouvementRetour,
+        casse => t.ajusterCasse,
+      };
 
   static TypeMouvement depuisApi(String valeur) => switch (valeur) {
         'entree' => entree,

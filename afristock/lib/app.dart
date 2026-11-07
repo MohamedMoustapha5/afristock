@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/api_client.dart';
+import 'core/langue.dart';
 import 'core/theme.dart';
 import 'features/auth/auth_controller.dart';
 import 'features/auth/login_page.dart';
+import 'features/auth/mot_de_passe_oublie_page.dart';
 import 'features/auth/register_page.dart';
 import 'features/clients/client_fiche_page.dart';
 import 'features/clients/clients_page.dart';
@@ -47,7 +48,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (auth.hasError && !auth.hasValue) return chemin == '/erreur' ? null : '/erreur';
 
       final connecte = auth.valueOrNull != null;
-      final publique = chemin == '/connexion' || chemin == '/inscription';
+      final publique = chemin == '/connexion' || chemin == '/inscription' || chemin == '/mot-de-passe-oublie';
 
       if (!connecte) return publique ? null : '/connexion';
       return publique || chemin == '/chargement' || chemin == '/erreur' ? '/' : null;
@@ -105,6 +106,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/categories', builder: (_, _) => const CategoriesPage()),
       GoRoute(path: '/connexion', builder: (_, _) => const LoginPage()),
       GoRoute(path: '/inscription', builder: (_, _) => const RegisterPage()),
+      GoRoute(path: '/mot-de-passe-oublie', builder: (_, _) => const MotDePasseOubliePage()),
       GoRoute(
         path: '/chargement',
         builder: (_, _) =>
@@ -121,7 +123,7 @@ class _ErreurReseauPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final erreur = ref.watch(authControllerProvider).error;
-    final message = erreur is ApiException ? erreur.message : 'Une erreur est survenue.';
+    final message = erreur is ApiException ? erreur.message : context.t.erreurInconnue;
 
     return Scaffold(
       body: Center(
@@ -137,7 +139,7 @@ class _ErreurReseauPage extends ConsumerWidget {
               FilledButton(
                 style: FilledButton.styleFrom(minimumSize: const Size(160, 48)),
                 onPressed: () => ref.read(authControllerProvider.notifier).recharger(),
-                child: const Text('Réessayer'),
+                child: Text(context.t.communReessayer),
               ),
             ],
           ),
@@ -153,13 +155,13 @@ class AfriStockApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
-      title: 'AfriStock',
       debugShowCheckedModeBanner: false,
       theme: construireTheme(),
-      // Calendriers, boutons système et sélecteurs de date en français.
-      locale: const Locale('fr'),
-      supportedLocales: const [Locale('fr')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      // Langue choisie par l'utilisateur (français ou anglais) : textes, calendriers et boutons système.
+      locale: ref.watch(langueProvider),
+      supportedLocales: languesSupportees,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      onGenerateTitle: (context) => context.t.appNom,
       routerConfig: ref.watch(routerProvider),
     );
   }

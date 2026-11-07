@@ -16,8 +16,8 @@ Une exigence est **complète** quand elle existe dans l'API **et** dans l'applic
 | 5 | Pilotage | Tableau de bord (5a), rapports et exports (5b), notifications (5c) | **en cours** | 5a, 5b à faire → [5A](tests/TEST-SPRINT-5A.md), [5B](tests/TEST-SPRINT-5B.md) |
 | 6 | Finalisation | Hors-ligne et synchronisation, console d'administration, abonnements, durcissement | à faire | — |
 
-**Exigences prioritaires (« M ») du MVP : 38 au total.** Complètes : **27** · partielles (il manque un détail précis, listé plus bas) : **5** · pas commencées : **6**.
-Les 5 partielles : UTI-02 (mot de passe oublié), STK-01 (photo du produit), PAR-01 et VEN-04 (logo de l'entreprise), VEN-06 (période et détail par vendeur dans l'application).
+**Exigences prioritaires (« M ») du MVP : 38 au total.** Complètes : **28** · partielles (il manque un détail précis, listé plus bas) : **4** · pas commencées : **6**.
+Les 4 partielles : STK-01 (photo du produit), PAR-01 et VEN-04 (logo de l'entreprise), VEN-06 (période et détail par vendeur dans l'application).
 
 Méthode à chaque sprint : migrations + API + écrans → tests automatiques (je les lance) → documentation → **vous testez** avec le scénario fourni → on valide avant de continuer.
 
@@ -28,7 +28,7 @@ Méthode à chaque sprint : migrations + API + écrans → tests automatiques (j
 - [x] Script de lancement `serve.ps1` (contourne le bug PHP/WAMP)
 - [x] **UTI-01** Inscription d'une entreprise (entreprise, paramètres, 4 rôles, essai gratuit 14 jours) — [fiche](fonctionnalites/UTI-01-inscription.md)
 - [x] **UTI-02** Connexion e-mail ou téléphone, déconnexion, profil, blocage si compte/abonnement refusé — [fiche](fonctionnalites/UTI-02-connexion.md)
-  - [ ] Mot de passe oublié *(attend le choix d'un canal e-mail ou SMS)*
+  - [x] Mot de passe oublié par code e-mail → [fiche](fonctionnalites/UTI-02b-mot-de-passe-oublie.md)
 - [x] **UTI-03** Rôles et permissions (Propriétaire, Vendeur, Magasinier, Comptable) — [fiche](fonctionnalites/UTI-03-04-roles-et-employes.md)
 - [x] **UTI-04** Employés : création, modification, désactivation, limite du plan (API **et écran Équipe**) — [fiche](fonctionnalites/UTI-03-04-roles-et-employes.md)
 - [x] **UTI-05** (S) Journal d'activité : enregistrement des actions
@@ -107,13 +107,12 @@ Méthode à chaque sprint : migrations + API + écrans → tests automatiques (j
 
 | Élément | Exigence | Proposition |
 |---|---|---|
-| Mot de passe oublié | UTI-02 | choisir un canal e-mail/SMS, puis Sprint 5 ou 6 |
 | Photo du produit et logo de l'entreprise (même chantier : envoi et stockage de fichiers) | STK-01, PAR-01, VEN-04 | début du Sprint 4 ou du Sprint 5 |
 | Encaissements par période et par vendeur dans l'application | VEN-06 | Sprint 5 (rapports) |
 | Remise par ligne et paiement en plusieurs modes dans l'écran de vente (l'API les gère) | VEN-01, VEN-02 | à décider selon vos retours de test |
 | Journal d'activité consultable | UTI-05 (S) | Sprint 5 ou 6 |
 
-*Réglés le 6 novembre 2026 : écran Équipe (UTI-04), écran Paramètres (PAR-01 à 03), filtre par catégorie (STK-06).*
+*Réglés le 7 novembre 2026 : mot de passe oublié (par e-mail), application en français et anglais. Réglés le 6 novembre 2026 : écran Équipe (UTI-04), écran Paramètres (PAR-01 à 03), filtre par catégorie (STK-06).*
 
 ## Après le MVP (feuille de route du cahier des charges)
 - **V1.1** : fournisseurs et achats, relances par SMS/WhatsApp, mode caisse rapide, impression thermique, recettes de boulangerie, import/export Excel des produits, connexion biométrique/PIN.

@@ -8,6 +8,7 @@ import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../clients/clients_repository.dart';
 import 'ventes_models.dart';
+import '../../core/langue.dart';
 
 /// Résultat du sélecteur : le client choisi (ou créé).
 class ChoixClient {
@@ -74,7 +75,7 @@ class _ClientSheetState extends ConsumerState<_ClientSheet> {
 
   Future<void> _creer() async {
     if (_nom.text.trim().isEmpty) {
-      setState(() => _erreur = 'Saisissez le nom du client.');
+      setState(() => _erreur = context.t.clientPickerNomManquant);
       return;
     }
     setState(() {
@@ -106,7 +107,7 @@ class _ClientSheetState extends ConsumerState<_ClientSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(_creation ? 'Nouveau client' : 'Choisir un client', style: texte.titleLarge),
+            Text(_creation ? context.t.clientNouveau : context.t.clientChoisir, style: texte.titleLarge),
             const SizedBox(height: Espace.m),
             if (_creation) ...[
               TextField(
@@ -114,29 +115,29 @@ class _ClientSheetState extends ConsumerState<_ClientSheet> {
                 controller: _nom,
                 autofocus: true,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(labelText: 'Nom'),
+                decoration: InputDecoration(labelText: context.t.communNom),
               ),
               const SizedBox(height: Espace.m),
               TextField(
                 key: const Key('champ-telephone-client'),
                 controller: _telephone,
                 keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(labelText: 'Téléphone (facultatif)'),
+                decoration: InputDecoration(labelText: context.t.clientTelephoneFacultatif),
               ),
               const SizedBox(height: Espace.m),
               if (_erreur != null) Padding(padding: const EdgeInsets.only(bottom: Espace.s), child: Text(_erreur!, style: const TextStyle(color: Couleurs.danger))),
               FilledButton(
                 key: const Key('valider-client'),
                 onPressed: _enCours ? null : _creer,
-                child: const Text('Créer et choisir'),
+                child: Text(context.t.clientCreerEtChoisir),
               ),
-              TextButton(onPressed: () => setState(() => _creation = false), child: const Text('Retour à la liste')),
+              TextButton(onPressed: () => setState(() => _creation = false), child: Text(context.t.clientRetourListe)),
             ] else ...[
               TextField(
                 key: const Key('recherche-client'),
                 controller: _recherche,
                 onChanged: _surRecherche,
-                decoration: const InputDecoration(hintText: 'Rechercher par nom ou téléphone', prefixIcon: Icon(Icons.search_rounded), isDense: true),
+                decoration: InputDecoration(hintText: context.t.clientRechercher, prefixIcon: Icon(Icons.search_rounded), isDense: true),
               ),
               const SizedBox(height: Espace.s),
               Flexible(
@@ -157,11 +158,11 @@ class _ClientSheetState extends ConsumerState<_ClientSheet> {
                                 child: Text(c.nom.characters.first.toUpperCase(), style: const TextStyle(color: Couleurs.bleuProfond, fontWeight: FontWeight.w700)),
                               ),
                               title: Text(c.nom),
-                              subtitle: Text(c.soldeDette > 0 ? 'Doit ${formatFcfa(c.soldeDette)}' : (c.telephone ?? '')),
+                              subtitle: Text(c.soldeDette > 0 ? context.t.clientDoit(formatFcfa(c.soldeDette)) : (c.telephone ?? '')),
                               onTap: () => Navigator.pop(context, ChoixClient(c)),
                             ),
                           if (_clients!.isEmpty)
-                            const Padding(padding: EdgeInsets.all(Espace.l), child: Center(child: Text('Aucun client trouvé.'))),
+                            Padding(padding: const EdgeInsets.all(Espace.l), child: Center(child: Text(context.t.clientAucunTrouve))),
                         ],
                       ),
               ),
@@ -173,7 +174,7 @@ class _ClientSheetState extends ConsumerState<_ClientSheet> {
                   _nom.text = _q;
                 }),
                 icon: const Icon(Icons.person_add_alt_1_rounded),
-                label: const Text('Nouveau client'),
+                label: Text(context.t.clientNouveau),
               ),
             ],
           ],

@@ -42,7 +42,7 @@ class VenteResource extends JsonResource
             ])),
             'paiements' => $this->whenLoaded('paiements', fn () => $this->paiements->map(fn ($p) => [
                 'mode' => $p->mode,
-                'libelle' => Paiement::LIBELLES[$p->mode] ?? $p->mode,
+                'libelle' => Paiement::libelle($p->mode),
                 'montant' => $p->montant,
                 'reference' => $p->reference,
             ])),

@@ -51,7 +51,7 @@ class AuthController extends Controller
             ->first();
 
         if (! $user || ! Hash::check($data['password'], $user->password)) {
-            return response()->json(['message' => 'Identifiants invalides.', 'code' => 'identifiants_invalides'], 401);
+            return response()->json(['message' => __('Identifiants invalides.'), 'code' => 'identifiants_invalides'], 401);
         }
 
         if ($motif = EnsureCompteActif::motifRefus($user)) {
@@ -68,7 +68,7 @@ class AuthController extends Controller
     {
         $request->user()->currentAccessToken()->delete();
 
-        return response()->json(['message' => 'Déconnecté.']);
+        return response()->json(['message' => __('Déconnecté.')]);
     }
 
     public function me(Request $request): JsonResponse

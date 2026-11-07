@@ -43,7 +43,7 @@ class VenteService
             $ids = collect($data['lignes'])->pluck('produit_id')->unique()->sort()->values();
             $produits = Produit::whereIn('id', $ids)->where('actif', true)->orderBy('id')->get()->keyBy('id');
             if ($produits->count() !== $ids->count()) {
-                throw ValidationException::withMessages(['lignes' => 'Un produit de la vente est introuvable ou archivé.']);
+                throw ValidationException::withMessages(['lignes' => __('Un produit de la vente est introuvable ou archivé.')]);
             }
 
             $lignes = [];
@@ -54,7 +54,7 @@ class VenteService
                 $brut = (int) round($quantite * $produit->prix_vente);
                 $remise = (int) ($ligne['remise'] ?? 0);
                 if ($remise > $brut) {
-                    throw ValidationException::withMessages(['lignes' => "La remise dépasse le montant de « {$produit->nom} »."]);
+                    throw ValidationException::withMessages(['lignes' => __('La remise dépasse le montant de « :produit ».', ['produit' => $produit->nom])]);
                 }
                 $lignes[] = [
                     'produit' => $produit,
@@ -68,14 +68,14 @@ class VenteService
 
             $remiseGlobale = (int) ($data['remise'] ?? 0);
             if ($remiseGlobale > $sousTotal) {
-                throw ValidationException::withMessages(['remise' => 'La remise dépasse le total de la vente.']);
+                throw ValidationException::withMessages(['remise' => __('La remise dépasse le total de la vente.')]);
             }
             $total = $sousTotal - $remiseGlobale;
 
             $paiements = $data['paiements'] ?? [];
             $paye = (int) collect($paiements)->sum('montant');
             if ($paye > $total) {
-                throw ValidationException::withMessages(['paiements' => 'Le montant payé dépasse le total de la vente.']);
+                throw ValidationException::withMessages(['paiements' => __('Le montant payé dépasse le total de la vente.')]);
             }
             $reste = $total - $paye;
 
@@ -83,12 +83,12 @@ class VenteService
             if (! empty($data['client_id'])) {
                 $client = Client::lockForUpdate()->find($data['client_id']);
                 if (! $client) {
-                    throw ValidationException::withMessages(['client_id' => 'Client introuvable.']);
+                    throw ValidationException::withMessages(['client_id' => __('Client introuvable.')]);
                 }
             }
             if ($reste > 0 && ! $client) {
                 throw ValidationException::withMessages([
-                    'client_id' => 'Choisissez un client : une vente à crédit ou payée en partie crée une dette à son nom.',
+                    'client_id' => __('Choisissez un client : une vente à crédit ou payée en partie crée une dette à son nom.'),
                 ]);
             }
 
@@ -172,7 +172,7 @@ class VenteService
             $vente = Vente::lockForUpdate()->with('lignes')->findOrFail($venteId);
 
             if ($vente->estAnnulee()) {
-                throw ValidationException::withMessages(['vente' => 'Cette vente est déjà annulée.']);
+                throw ValidationException::withMessages(['vente' => __('Cette vente est déjà annulée.')]);
             }
 
             foreach ($vente->lignes->sortBy('produit_id') as $ligne) {

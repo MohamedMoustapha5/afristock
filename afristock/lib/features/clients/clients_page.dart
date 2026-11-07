@@ -12,6 +12,7 @@ import '../auth/auth_controller.dart';
 import '../ventes/ventes_models.dart';
 import 'client_form_page.dart';
 import 'clients_repository.dart';
+import '../../core/langue.dart';
 
 /// Onglet « Clients » : qui doit combien (CLI-01, CLI-03).
 class ClientsPage extends ConsumerStatefulWidget {
@@ -45,7 +46,7 @@ class _ClientsPageState extends ConsumerState<ClientsPage> {
     final clients = ref.watch(listeClientsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Clients')),
+      appBar: AppBar(title: Text(context.t.navClients)),
       floatingActionButton: peutGerer
           ? FloatingActionButton.extended(
               key: const Key('bouton-nouveau-client'),
@@ -54,7 +55,7 @@ class _ClientsPageState extends ConsumerState<ClientsPage> {
                 if (c != null) actualiserClients(ref);
               },
               icon: const Icon(Icons.person_add_alt_1_rounded),
-              label: const Text('Client'),
+              label: Text(context.t.clientBouton),
             )
           : null,
       body: ContenuCentre(
@@ -75,7 +76,7 @@ class _ClientsPageState extends ConsumerState<ClientsPage> {
                 onChanged: _surRecherche,
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
-                  hintText: 'Rechercher par nom ou téléphone',
+                  hintText: context.t.clientRechercher,
                   prefixIcon: const Icon(Icons.search_rounded),
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(vertical: 14),
@@ -84,10 +85,10 @@ class _ClientsPageState extends ConsumerState<ClientsPage> {
                   focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: const BorderSide(color: Couleurs.bleu, width: 2)),
                 ),
               ),
-              const SizedBox(height: Espace.m),
+              SizedBox(height: Espace.m),
               Row(
                 children: [
-                  for (final (libelle, valeur) in const [('Tous', false), ('Qui doivent', true)])
+                  for (final (libelle, valeur) in [(context.t.filtreTous, false), (context.t.clientsFiltreDebiteurs, true)])
                     Padding(
                       padding: const EdgeInsets.only(right: Espace.s),
                       child: ChoiceChip(
@@ -103,16 +104,16 @@ class _ClientsPageState extends ConsumerState<ClientsPage> {
               clients.when(
                 loading: () => const Padding(padding: EdgeInsets.all(Espace.xl), child: Center(child: CircularProgressIndicator())),
                 error: (e, _) => EtatErreur(
-                  message: e is ApiException ? e.message : 'Chargement impossible.',
+                  message: e is ApiException ? e.message : context.t.communChargementImpossible,
                   onRetry: () => ref.invalidate(listeClientsProvider),
                 ),
                 data: (page) => page.items.isEmpty
                     ? EtatVide(
                         icone: debiteurs ? Icons.verified_outlined : Icons.groups_outlined,
-                        titre: debiteurs ? 'Aucun client ne vous doit d\'argent.' : 'Aucun client pour le moment.',
+                        titre: debiteurs ? context.t.clientsPersonneNeDoit : context.t.clientsAucun,
                         message: debiteurs
-                            ? 'Toutes les dettes sont réglées.'
-                            : (peutGerer ? 'Appuyez sur « Client » pour ajouter le premier.' : null),
+                            ? context.t.clientsDettesReglees
+                            : (peutGerer ? context.t.clientsAjouterPremier : null),
                       )
                     : Column(
                         children: [
@@ -123,7 +124,7 @@ class _ClientsPageState extends ConsumerState<ClientsPage> {
                           if (page.aSuite)
                             Padding(
                               padding: const EdgeInsets.all(Espace.m),
-                              child: Text('Précisez la recherche pour voir les autres clients.',
+                              child: Text(context.t.clientsPrecisez,
                                   textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
                             ),
                         ],
@@ -153,8 +154,8 @@ class _CarteARecevoir extends ConsumerWidget {
         child: resume.when(
           loading: () => const SizedBox(height: 48, child: Center(child: CircularProgressIndicator())),
           error: (_, _) => Row(children: [
-            const Expanded(child: Text('Total des dettes indisponible')),
-            TextButton(onPressed: () => ref.invalidate(resumeDettesProvider), child: const Text('Réessayer')),
+            Expanded(child: Text(context.t.clientsTotalIndispo)),
+            TextButton(onPressed: () => ref.invalidate(resumeDettesProvider), child: Text(context.t.communReessayer)),
           ]),
           data: (r) {
             final doit = r.totalDu > 0;
@@ -167,12 +168,12 @@ class _CarteARecevoir extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('À recevoir', style: texte.bodyMedium?.copyWith(color: Couleurs.texteSecondaire)),
+                      Text(context.t.clientsARecevoir, style: texte.bodyMedium?.copyWith(color: Couleurs.texteSecondaire)),
                       Text(formatFcfa(r.totalDu), key: const Key('total-a-recevoir'), style: texte.headlineSmall?.copyWith(color: doit ? Couleurs.texte : Couleurs.succes)),
                       Text(
                         doit
-                            ? '${r.nombreDebiteurs} client${r.nombreDebiteurs > 1 ? 's' : ''} · ${r.nombreDettes} dette${r.nombreDettes > 1 ? 's' : ''}'
-                            : 'Aucune dette en cours',
+                            ? context.t.clientsResume(r.nombreDebiteurs, r.nombreDettes)
+                            : context.t.clientsAucuneDette,
                         style: texte.bodySmall?.copyWith(color: Couleurs.texteDiscret),
                       ),
                     ],
@@ -234,7 +235,7 @@ class _CarteClient extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(formatFcfa(client.soldeDette), style: texte.titleSmall?.copyWith(color: Couleurs.attention)),
-                    Text('à payer', style: texte.bodySmall?.copyWith(color: Couleurs.texteDiscret)),
+                    Text(context.t.clientsAPayer, style: texte.bodySmall?.copyWith(color: Couleurs.texteDiscret)),
                   ],
                 )
               else

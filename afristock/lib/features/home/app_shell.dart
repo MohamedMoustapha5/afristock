@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme.dart';
 import '../auth/auth_controller.dart';
 import '../reglages/reglages_page.dart';
+import '../../core/langue.dart';
 
 /// Navigation principale. Chaque onglet n'apparaît que si le rôle y a accès ; les sprints suivants
 /// y ajoutent Ventes, Clients, etc. Téléphone : barre en bas. Grand écran : rail latéral.
@@ -26,12 +27,12 @@ class AppShell extends ConsumerWidget {
     final voitClients = (session?.peut('clients.voir') ?? false) || (session?.peut('clients.gerer') ?? false);
 
     final destinations = <(int, String, IconData, IconData)>[
-      (0, 'Accueil', Icons.home_outlined, Icons.home_rounded),
-      if (voitVentes) (3, 'Ventes', Icons.point_of_sale_outlined, Icons.point_of_sale_rounded),
-      if (voitClients) (4, 'Clients', Icons.groups_outlined, Icons.groups_rounded),
-      if (voitProduits) (1, 'Produits', Icons.inventory_2_outlined, Icons.inventory_2_rounded),
+      (0, context.t.navAccueil, Icons.home_outlined, Icons.home_rounded),
+      if (voitVentes) (3, context.t.navVentes, Icons.point_of_sale_outlined, Icons.point_of_sale_rounded),
+      if (voitClients) (4, context.t.navClients, Icons.groups_outlined, Icons.groups_rounded),
+      if (voitProduits) (1, context.t.navProduits, Icons.inventory_2_outlined, Icons.inventory_2_rounded),
       if (session != null && ReglagesPage.accessible(session.peut))
-        (2, 'Réglages', Icons.settings_outlined, Icons.settings_rounded),
+        (2, context.t.navReglages, Icons.settings_outlined, Icons.settings_rounded),
     ];
     final selection = destinations.indexWhere((d) => d.$1 == navigationShell.currentIndex);
     final index = selection < 0 ? 0 : selection;

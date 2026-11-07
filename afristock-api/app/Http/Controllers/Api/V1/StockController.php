@@ -55,12 +55,12 @@ class StockController extends Controller
 
         if ($data['type'] === MouvementStock::CASSE) {
             if ($quantite === null || (float) $quantite <= 0) {
-                throw ValidationException::withMessages(['quantite' => 'Indiquez la quantité cassée ou perdue (supérieure à 0).']);
+                throw ValidationException::withMessages(['quantite' => __('Indiquez la quantité cassée ou perdue (supérieure à 0).')]);
             }
             $quantite = -(float) $quantite;
             $constate = null;
         } elseif (($quantite === null) === ($constate === null)) {
-            throw ValidationException::withMessages(['quantite' => 'Indiquez soit l\'écart, soit le stock constaté.']);
+            throw ValidationException::withMessages(['quantite' => __("Indiquez soit l'écart, soit le stock constaté.")]);
         }
 
         return $this->repondre($this->stock->enregistrer(

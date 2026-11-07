@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'theme.dart';
+import '../core/langue.dart';
 
 /// Contenu centré et plafonné en largeur : propre sur navigateur, inchangé sur téléphone.
 class ContenuCentre extends StatelessWidget {
@@ -153,12 +154,12 @@ class EtatErreur extends StatelessWidget {
   Widget build(BuildContext context) => Center(
         child: EtatVide(
           icone: Icons.cloud_off_rounded,
-          titre: 'Oups, un souci de connexion',
+          titre: context.t.erreurConnexionTitre,
           message: message,
           action: OutlinedButton(
             style: OutlinedButton.styleFrom(minimumSize: const Size(160, 48)),
             onPressed: onRetry,
-            child: const Text('Réessayer'),
+            child: Text(context.t.communReessayer),
           ),
         ),
       );

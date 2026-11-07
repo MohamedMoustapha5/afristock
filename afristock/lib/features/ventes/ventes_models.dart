@@ -1,15 +1,21 @@
+import '../../core/langue.dart';
 import '../stock/models.dart';
 
 /// Modes de paiement enregistrés (VEN-02). Mobile Money : seul le mode est noté en V1, pas d'appel à l'opérateur.
 enum ModePaiement {
-  especes('especes', 'Espèces'),
-  mtnMomo('mtn_momo', 'MTN MoMo'),
-  orangeMoney('orange_money', 'Orange Money');
+  especes('especes'),
+  mtnMomo('mtn_momo'),
+  orangeMoney('orange_money');
 
-  const ModePaiement(this.code, this.libelle);
+  const ModePaiement(this.code);
 
   final String code;
-  final String libelle;
+
+  String libelle(AppLocalizations t) => switch (this) {
+        especes => t.modeEspeces,
+        mtnMomo => 'MTN MoMo',
+        orangeMoney => 'Orange Money',
+      };
 
   bool get estMobileMoney => this != especes;
 
@@ -18,15 +24,21 @@ enum ModePaiement {
 }
 
 enum StatutVente {
-  impayee('impayee', 'Impayée'),
-  partielle('partiellement_payee', 'Partielle'),
-  soldee('soldee', 'Payée'),
-  annulee('annulee', 'Annulée');
+  impayee('impayee'),
+  partielle('partiellement_payee'),
+  soldee('soldee'),
+  annulee('annulee');
 
-  const StatutVente(this.code, this.libelle);
+  const StatutVente(this.code);
 
   final String code;
-  final String libelle;
+
+  String libelle(AppLocalizations t) => switch (this) {
+        impayee => t.statutImpayee,
+        partielle => t.statutPartielle,
+        soldee => t.statutPayee,
+        annulee => t.statutAnnulee,
+      };
 
   static StatutVente depuisCode(String code) =>
       StatutVente.values.firstWhere((s) => s.code == code, orElse: () => soldee);

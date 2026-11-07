@@ -12,6 +12,8 @@ import '../dashboard/dashboard_section.dart';
 import '../stock/stock_providers.dart';
 import 'widgets/alertes_card.dart';
 import 'widgets/dettes_card.dart';
+import '../../core/langue.dart';
+import '../../core/selecteur_langue.dart';
 
 /// Accueil : en-tête de bienvenue, indicateurs de stock, accès rapides et abonnement.
 /// Le tableau de bord complet (ventes, chiffre d'affaires) arrive au Sprint 5.
@@ -57,7 +59,7 @@ class HomePage extends ConsumerWidget {
                           key: const Key('accueil-vendre'),
                           onPressed: () => context.push('/ventes/nouvelle'),
                           icon: const Icon(Icons.point_of_sale_rounded),
-                          label: const Text('Nouvelle vente'),
+                          label: Text(context.t.caisseTitre),
                         ),
                         const SizedBox(height: Espace.l),
                       ],
@@ -68,14 +70,14 @@ class HomePage extends ConsumerWidget {
                       if (voitStock) ...[
                         AlertesCard(onVoir: () => ouvrirProduits(etat: 'alerte')),
                         const SizedBox(height: Espace.l),
-                        const SectionTitre('Accès rapide'),
+                        SectionTitre(context.t.homeAccesRapide),
                         Row(
                           children: [
                             Expanded(
                               child: _Raccourci(
                                 key: const Key('raccourci-produits'),
                                 icone: Icons.inventory_2_outlined,
-                                libelle: 'Produits',
+                                libelle: context.t.navProduits,
                                 onTap: () => ouvrirProduits(),
                               ),
                             ),
@@ -84,7 +86,7 @@ class HomePage extends ConsumerWidget {
                               child: _Raccourci(
                                 key: const Key('raccourci-ruptures'),
                                 icone: Icons.report_gmailerrorred_outlined,
-                                libelle: 'Ruptures',
+                                libelle: context.t.homeRuptures,
                                 couleur: Couleurs.danger,
                                 onTap: () => ouvrirProduits(etat: 'rupture'),
                               ),
@@ -95,7 +97,7 @@ class HomePage extends ConsumerWidget {
                                 child: _Raccourci(
                                   key: const Key('raccourci-nouveau-produit'),
                                   icone: Icons.add_box_outlined,
-                                  libelle: 'Nouveau',
+                                  libelle: context.t.homeNouveau,
                                   couleur: Couleurs.succes,
                                   onTap: () => context.push('/produits/nouveau'),
                                 ),
@@ -131,10 +133,8 @@ class HomePage extends ConsumerWidget {
                         }),
                         const SizedBox(height: Espace.l),
                       ],
-                      const SectionTitre('Abonnement'),
+                      SectionTitre(context.t.homeAbonnement),
                       _CarteAbonnement(session: session),
-                      const SizedBox(height: Espace.m),
-                      const _Bientot(),
                     ],
                   ),
                 ),
@@ -154,8 +154,8 @@ class _TitreRapports extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('Rapports', style: t.titleMedium),
-      Text('Ventes, stock, dettes · export PDF et Excel', style: t.bodyMedium?.copyWith(color: Couleurs.texteSecondaire)),
+      Text(context.t.homeRapportsTitre, style: t.titleMedium),
+      Text(context.t.homeRapportsSous, style: t.bodyMedium?.copyWith(color: Couleurs.texteSecondaire)),
     ]);
   }
 }
@@ -186,9 +186,10 @@ class _EnTete extends ConsumerWidget {
                 Row(
                   children: [
                     const Expanded(child: LogoAfriStock(taille: 20, surFondSombre: true)),
+                    const SelecteurLangue(surFondSombre: true),
                     IconButton(
                       key: const Key('bouton-deconnexion'),
-                      tooltip: 'Se déconnecter',
+                      tooltip: context.t.homeSeDeconnecter,
                       icon: const Icon(Icons.logout_rounded, color: Colors.white),
                       onPressed: () => ref.read(authControllerProvider.notifier).logout(),
                     ),
@@ -200,14 +201,14 @@ class _EnTete extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Bonjour $prenom',
+                      Text(context.t.homeBonjour(prenom),
                           key: const Key('salutation'),
                           style: texte.headlineSmall?.copyWith(color: Colors.white)),
                       const SizedBox(height: Espace.xs),
                       Text(session.entrepriseNom,
                           style: texte.bodyLarge?.copyWith(color: Colors.white.withValues(alpha: 0.85))),
                       const SizedBox(height: Espace.m),
-                      Pastille(session.roleNom,
+                      Pastille(libelleRole(context, session.roleCode, session.roleNom),
                           couleur: Colors.white, fond: Colors.white.withValues(alpha: 0.18), icone: Icons.badge_outlined),
                     ],
                   ),
@@ -280,51 +281,23 @@ class _CarteAbonnement extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(session.abonnementPlan ?? 'Aucun abonnement', style: Theme.of(context).textTheme.titleMedium),
+                  Text(session.abonnementPlan ?? context.t.homeAucunAbonnement, style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: 2),
                   Text(
                     jours == null
-                        ? 'Statut : ${session.abonnementStatut ?? '—'}'
+                        ? context.t.homeStatut(session.abonnementStatut ?? '—')
                         : jours <= 0
-                            ? "Se termine aujourd'hui"
-                            : 'Encore $jours jour${jours > 1 ? 's' : ''}',
+                            ? context.t.homeSeTermineAujourdhui
+                            : context.t.homeEncoreJours(jours),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Couleurs.texteSecondaire),
                   ),
                 ],
               ),
             ),
-            Pastille(essai ? 'Essai' : 'Actif', couleur: couleur),
+            Pastille(essai ? context.t.homeEssai : context.t.homeActif, couleur: couleur),
           ],
         ),
       ),
     );
   }
-}
-
-class _Bientot extends StatelessWidget {
-  const _Bientot();
-
-  @override
-  Widget build(BuildContext context) => Card(
-        color: Couleurs.bleuClair,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Rayon.grand),
-          side: BorderSide(color: Couleurs.bleu.withValues(alpha: 0.18)),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(Espace.l),
-          child: Row(
-            children: [
-              const Icon(Icons.rocket_launch_outlined, color: Couleurs.bleuProfond),
-              const SizedBox(width: Espace.m),
-              Expanded(
-                child: Text(
-                  'Ventes, clients et rapports arrivent bientôt.',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Couleurs.bleuProfond),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
 }

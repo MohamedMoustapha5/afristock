@@ -12,6 +12,7 @@ import '../auth/auth_controller.dart';
 import 'models.dart';
 import 'stock_providers.dart';
 import 'widgets/etat_badge.dart';
+import '../../core/langue.dart';
 
 class ProduitsPage extends ConsumerStatefulWidget {
   const ProduitsPage({super.key});
@@ -65,18 +66,18 @@ class _ProduitsPageState extends ConsumerState<ProduitsPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(filtre.archives ? 'Produits archivés' : 'Produits'),
+        title: Text(filtre.archives ? context.t.produitsTitreArchives : context.t.navProduits),
         actions: [
           if (peutGerer)
             IconButton(
               key: const Key('bouton-categories'),
-              tooltip: 'Catégories',
+              tooltip: context.t.produitsCategories,
               icon: const Icon(Icons.category_outlined),
               onPressed: () => context.push('/categories'),
             ),
           if (peutGerer)
             IconButton(
-              tooltip: filtre.archives ? 'Voir les produits actifs' : 'Voir les archives',
+              tooltip: filtre.archives ? context.t.produitsVoirActifs : context.t.produitsVoirArchives,
               icon: Icon(filtre.archives ? Icons.inventory_2_outlined : Icons.archive_outlined),
               onPressed: () => _modifierFiltre((f) => f.copie(archives: !f.archives)),
             ),
@@ -88,7 +89,7 @@ class _ProduitsPageState extends ConsumerState<ProduitsPage> {
               key: const Key('bouton-nouveau-produit'),
               onPressed: () => context.push('/produits/nouveau'),
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Produit'),
+              label: Text(context.t.produitsBoutonProduit),
             )
           : null,
       body: ContenuCentre(
@@ -106,7 +107,7 @@ class _ProduitsPageState extends ConsumerState<ProduitsPage> {
                       onChanged: _surRecherche,
                       textInputAction: TextInputAction.search,
                       decoration: InputDecoration(
-                        hintText: 'Rechercher un produit',
+                        hintText: context.t.produitsRecherche,
                         prefixIcon: const Icon(Icons.search_rounded),
                         isDense: true,
                         contentPadding: const EdgeInsets.symmetric(vertical: 14),
@@ -120,7 +121,7 @@ class _ProduitsPageState extends ConsumerState<ProduitsPage> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(30),
-                          borderSide: const BorderSide(color: Couleurs.bleu, width: 2),
+                          borderSide: BorderSide(color: Couleurs.bleu, width: 2),
                         ),
                       ),
                     ),
@@ -134,13 +135,13 @@ class _ProduitsPageState extends ConsumerState<ProduitsPage> {
             ),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: Espace.m),
+              padding: EdgeInsets.symmetric(horizontal: Espace.m),
               child: Row(
                 children: [
-                  for (final (libelle, etat) in const [
-                    ('Tous', null),
-                    ('À surveiller', 'alerte'),
-                    ('En rupture', 'rupture'),
+                  for (final (libelle, etat) in [
+                    (context.t.filtreTous, null),
+                    (context.t.filtreASurveiller, 'alerte'),
+                    (context.t.filtreEnRupture, 'rupture'),
                   ])
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: Espace.xs),
@@ -172,7 +173,7 @@ class _ProduitsPageState extends ConsumerState<ProduitsPage> {
               child: produits.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (e, _) => EtatErreur(
-                  message: e is ApiException ? e.message : 'Chargement impossible.',
+                  message: e is ApiException ? e.message : context.t.communChargementImpossible,
                   onRetry: () => ref.invalidate(produitsProvider),
                 ),
                 data: (liste) => RefreshIndicator(
@@ -226,11 +227,11 @@ class _FiltreCategorie extends ConsumerWidget {
       padding: const EdgeInsets.only(left: Espace.s),
       child: PopupMenuButton<int>(
         key: const Key('filtre-categorie'),
-        tooltip: 'Filtrer par catégorie',
+        tooltip: context.t.produitsFiltrerCategorie,
         onSelected: (id) => onChoix(id == _toutes ? null : id),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Rayon.moyen)),
         itemBuilder: (_) => [
-          const PopupMenuItem(value: _toutes, child: Text('Toutes les catégories')),
+          PopupMenuItem(value: _toutes, child: Text(context.t.produitsToutesCategories)),
           for (final c in categories) PopupMenuItem(value: c.id, child: Text(c.nom)),
         ],
         child: Container(
@@ -300,7 +301,7 @@ class _CarteProduit extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    '${formatQuantite(produit.stockActuel)} ${produit.unite}',
+                    '${formatQuantite(produit.stockActuel)} ${libelleUnite(context, produit.unite)}',
                     style: texte.titleSmall?.copyWith(color: alerte ? c : Couleurs.texte),
                   ),
                   const SizedBox(height: 4),
@@ -346,11 +347,11 @@ class _Vide extends StatelessWidget {
     final filtre_ = filtre.q.isNotEmpty || filtre.etat != null || filtre.archives || filtre.categorieId != null;
     return EtatVide(
       icone: filtre_ ? Icons.search_off_rounded : Icons.inventory_2_outlined,
-      titre: filtre_ ? 'Aucun produit ne correspond.' : 'Aucun produit pour le moment.',
+      titre: filtre_ ? context.t.produitsAucunCorrespond : context.t.produitsAucunPourLeMoment,
       message: filtre_
-          ? 'Essayez une autre recherche ou retirez un filtre.'
+          ? context.t.produitsEssayerAutre
           : peutGerer
-              ? 'Appuyez sur « Produit » pour ajouter le premier.'
+              ? context.t.produitsAjouterPremier
               : null,
     );
   }

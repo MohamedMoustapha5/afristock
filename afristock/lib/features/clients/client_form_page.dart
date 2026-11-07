@@ -6,6 +6,7 @@ import '../../core/theme.dart';
 import '../auth/widgets/auth_scaffold.dart' show MessageErreur;
 import '../ventes/ventes_models.dart';
 import 'clients_repository.dart';
+import '../../core/langue.dart';
 
 /// Création (`client == null`) ou modification d'un client (CLI-01). Retourne le client enregistré.
 class ClientFormPage extends ConsumerStatefulWidget {
@@ -68,7 +69,7 @@ class _ClientFormPageState extends ConsumerState<ClientFormPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_modification ? 'Modifier le client' : 'Nouveau client')),
+      appBar: AppBar(title: Text(_modification ? context.t.clientModifier : context.t.clientNouveau)),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -79,22 +80,22 @@ class _ClientFormPageState extends ConsumerState<ClientFormPage> {
                 key: const Key('champ-nom-client-form'),
                 controller: _nom,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(labelText: 'Nom ou entreprise'),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Obligatoire' : _erreursChamps['nom'],
+                decoration: InputDecoration(labelText: context.t.clientChampNom),
+                validator: (v) => (v == null || v.trim().isEmpty) ? context.t.communObligatoire : _erreursChamps['nom'],
               ),
               const SizedBox(height: Espace.m),
               TextFormField(
                 key: const Key('champ-telephone-client-form'),
                 controller: _telephone,
                 keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(labelText: 'Téléphone (facultatif)', helperText: 'Utile pour le rappeler en cas de dette.'),
+                decoration: InputDecoration(labelText: context.t.clientTelephoneFacultatif, helperText: context.t.clientTelephoneAide),
                 validator: (_) => _erreursChamps['telephone'],
               ),
               const SizedBox(height: Espace.m),
               TextFormField(
                 key: const Key('champ-adresse-client-form'),
                 controller: _adresse,
-                decoration: const InputDecoration(labelText: 'Adresse (facultatif)'),
+                decoration: InputDecoration(labelText: context.t.clientAdresse),
                 validator: (_) => _erreursChamps['adresse'],
               ),
               const SizedBox(height: Espace.xl),
@@ -104,7 +105,7 @@ class _ClientFormPageState extends ConsumerState<ClientFormPage> {
                 onPressed: _enCours ? null : _enregistrer,
                 child: _enCours
                     ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
-                    : Text(_modification ? 'Enregistrer' : 'Créer le client'),
+                    : Text(_modification ? context.t.communEnregistrer : context.t.clientCreer),
               ),
             ],
           ),

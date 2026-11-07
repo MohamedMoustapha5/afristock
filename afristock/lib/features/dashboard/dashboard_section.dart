@@ -7,6 +7,7 @@ import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import 'dashboard_models.dart';
 import 'dashboard_repository.dart';
+import '../../core/langue.dart';
 
 /// Bloc « Ventes » de l'accueil : chiffres du jour, courbe du chiffre d'affaires, meilleurs produits.
 class DashboardSection extends ConsumerWidget {
@@ -27,22 +28,22 @@ class DashboardSection extends ConsumerWidget {
             const IconeTeintee(Icons.cloud_off_rounded, couleur: Couleurs.texteSecondaire),
             const SizedBox(width: Espace.m),
             Expanded(
-              child: Text(e is ApiException ? e.message : 'Indicateurs indisponibles',
+              child: Text(e is ApiException ? e.message : context.t.dashboardIndisponible,
                   style: Theme.of(context).textTheme.titleSmall),
             ),
-            TextButton(onPressed: () => ref.invalidate(dashboardProvider), child: const Text('Réessayer')),
+            TextButton(onPressed: () => ref.invalidate(dashboardProvider), child: Text(context.t.communReessayer)),
           ]),
         ),
       ),
       data: (t) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SectionTitre(t.toutesLesVentes ? "Aujourd'hui" : "Mes ventes aujourd'hui"),
+          SectionTitre(t.toutesLesVentes ? context.t.periodeAujourdhui : context.t.dashboardMesVentes),
           IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Expanded(
               child: _Indicateur(
                 cle: const Key('kpi-ca-jour'),
-                libelle: "Chiffre d'affaires",
+                libelle: context.t.dashboardCa,
                 valeur: formatFcfa(t.caAujourdhui),
                 variation: t.variationJour,
                 icone: Icons.trending_up_rounded,
@@ -52,9 +53,9 @@ class DashboardSection extends ConsumerWidget {
             Expanded(
               child: _Indicateur(
                 cle: const Key('kpi-nb-ventes'),
-                libelle: 'Ventes',
+                libelle: context.t.navVentes,
                 valeur: '${t.ventesAujourdhui}',
-                detail: t.ventesAujourdhui > 0 ? 'Panier moyen ${formatFcfa(t.panierMoyen)}' : null,
+                detail: t.ventesAujourdhui > 0 ? context.t.dashboardPanierMoyen(formatFcfa(t.panierMoyen)) : null,
                 icone: Icons.receipt_long_outlined,
                 couleur: Couleurs.succes,
               ),
@@ -105,7 +106,7 @@ class _Indicateur extends StatelessWidget {
             const SizedBox(height: Espace.m),
             Text(libelle, style: texte.bodySmall?.copyWith(color: Couleurs.texteSecondaire)),
             FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(valeur, style: texte.titleLarge)),
-            if (variation != null) Variation(variation!, suffixe: 'vs hier'),
+            if (variation != null) Variation(variation!, suffixe: context.t.dashboardVsHier),
             if (detail != null) Text(detail!, style: texte.bodySmall?.copyWith(color: Couleurs.texteDiscret)),
           ],
         ),
@@ -125,7 +126,7 @@ class Variation extends StatelessWidget {
   Widget build(BuildContext context) {
     final hausse = pct >= 0;
     final couleur = hausse ? Couleurs.succes : Couleurs.danger;
-    final valeur = pct == pct.roundToDouble() ? pct.round().toString() : pct.toStringAsFixed(1).replaceAll('.', ',');
+    final valeur = pct == pct.roundToDouble() ? pct.round().toString() : pct.toStringAsFixed(1).replaceAll('.', Langue.anglais ? '.' : ',');
     return Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(hausse ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded, size: 14, color: couleur),
       const SizedBox(width: 2),
@@ -158,13 +159,13 @@ class _CarteCourbe extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              Expanded(child: Text("Chiffre d'affaires", style: texte.titleMedium)),
+              Expanded(child: Text(context.t.dashboardCa, style: texte.titleMedium)),
               for (final j in const [7, 30])
                 Padding(
                   padding: const EdgeInsets.only(left: Espace.xs),
                   child: ChoiceChip(
                     key: Key('periode-$j'),
-                    label: Text('$j j'),
+                    label: Text(context.t.dashboardJoursCourt(j)),
                     selected: periode == j,
                     showCheckmark: false,
                     visualDensity: VisualDensity.compact,
@@ -174,12 +175,12 @@ class _CarteCourbe extends ConsumerWidget {
             ]),
             const SizedBox(height: Espace.s),
             Text(formatFcfa(t.caPeriode), key: const Key('ca-periode'), style: texte.headlineSmall),
-            if (t.variationPeriode != null) Variation(t.variationPeriode!, suffixe: 'vs ${t.jours} jours avant'),
+            if (t.variationPeriode != null) Variation(t.variationPeriode!, suffixe: context.t.dashboardVsAvant(t.jours)),
             const SizedBox(height: Espace.l),
             SizedBox(
               height: 150,
               child: t.caPeriode == 0
-                  ? Center(child: Text('Aucune vente sur la période', style: texte.bodyMedium?.copyWith(color: Couleurs.texteDiscret)))
+                  ? Center(child: Text(context.t.dashboardAucuneVente, style: texte.bodyMedium?.copyWith(color: Couleurs.texteDiscret)))
                   : CustomPaint(painter: CourbePainter(t.serie), size: Size.infinite),
             ),
           ],
@@ -256,7 +257,7 @@ class _CarteTopProduits extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Meilleurs produits · ${t.jours} jours', style: texte.titleMedium),
+            Text(context.t.dashboardMeilleurs(t.jours), style: texte.titleMedium),
             const SizedBox(height: Espace.m),
             for (final p in t.topProduits)
               Padding(

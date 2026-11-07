@@ -5,6 +5,7 @@ import '../../../core/format.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets.dart';
 import '../../clients/clients_repository.dart';
+import '../../../core/langue.dart';
 
 /// Ce que les clients doivent à l'entreprise (CLI-03). Comme les alertes, elle ne bloque jamais l'accueil.
 class DettesCard extends ConsumerWidget {
@@ -34,9 +35,9 @@ class DettesCard extends ConsumerWidget {
                 const SizedBox(width: Espace.m),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('À recevoir : ${formatFcfa(r.totalDu)}', style: texte.titleMedium),
+                    Text(context.t.dettesCarteARecevoir(formatFcfa(r.totalDu)), style: texte.titleMedium),
                     Text(
-                      '${r.nombreDebiteurs} client${r.nombreDebiteurs > 1 ? 's' : ''} vous doi${r.nombreDebiteurs > 1 ? 'vent' : 't'} de l\'argent',
+                      context.t.dettesCarteDebiteurs(r.nombreDebiteurs),
                       style: texte.bodyMedium?.copyWith(color: Couleurs.texteSecondaire),
                     ),
                   ]),

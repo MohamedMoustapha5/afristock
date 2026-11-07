@@ -50,6 +50,12 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> logout() async => appelsLogout++;
+
+  @override
+  Future<String> demanderCode(String identifiant) async => 'ok';
+
+  @override
+  Future<void> reinitialiserMotDePasse({required String identifiant, required String code, required String password}) async {}
 }
 
 Future<void> _lancer(

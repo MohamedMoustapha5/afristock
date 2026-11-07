@@ -9,6 +9,7 @@ import '../../core/widgets.dart';
 import '../auth/auth_controller.dart';
 import 'ventes_models.dart';
 import 'ventes_repository.dart';
+import '../../core/langue.dart';
 
 /// Onglet « Ventes » : encaissé aujourd'hui, liste des ventes, bouton de nouvelle vente.
 class VentesPage extends ConsumerWidget {
@@ -22,13 +23,13 @@ class VentesPage extends ConsumerWidget {
     final ventes = ref.watch(ventesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Ventes')),
+      appBar: AppBar(title: Text(context.t.navVentes)),
       floatingActionButton: peutVendre
           ? FloatingActionButton.extended(
               key: const Key('bouton-nouvelle-vente'),
               onPressed: () => context.push('/ventes/nouvelle'),
               icon: const Icon(Icons.point_of_sale_rounded),
-              label: const Text('Vendre'),
+              label: Text(context.t.ventesVendre),
             )
           : null,
       body: ContenuCentre(
@@ -42,16 +43,16 @@ class VentesPage extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(Espace.l, Espace.xs, Espace.l, 96),
             children: [
-              const _CarteEncaisse(),
-              const SizedBox(height: Espace.l),
+              _CarteEncaisse(),
+              SizedBox(height: Espace.l),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    for (final (libelle, p) in const [
-                      ("Aujourd'hui", PeriodeVentes.aujourdhui),
-                      ('Toutes', PeriodeVentes.toutes),
-                      ('Annulées', PeriodeVentes.annulees),
+                    for (final (libelle, p) in [
+                      (context.t.periodeAujourdhui, PeriodeVentes.aujourdhui),
+                      (context.t.periodeToutes, PeriodeVentes.toutes),
+                      (context.t.periodeAnnulees, PeriodeVentes.annulees),
                     ])
                       Padding(
                         padding: const EdgeInsets.only(right: Espace.s),
@@ -69,14 +70,14 @@ class VentesPage extends ConsumerWidget {
               ventes.when(
                 loading: () => const Padding(padding: EdgeInsets.all(Espace.xl), child: Center(child: CircularProgressIndicator())),
                 error: (e, _) => EtatErreur(
-                  message: e is ApiException ? e.message : 'Chargement impossible.',
+                  message: e is ApiException ? e.message : context.t.communChargementImpossible,
                   onRetry: () => ref.invalidate(ventesProvider),
                 ),
                 data: (page) => page.items.isEmpty
                     ? EtatVide(
                         icone: Icons.receipt_long_outlined,
-                        titre: periode == PeriodeVentes.annulees ? 'Aucune vente annulée.' : 'Aucune vente pour le moment.',
-                        message: peutVendre && periode != PeriodeVentes.annulees ? 'Appuyez sur « Vendre » pour enregistrer la première.' : null,
+                        titre: periode == PeriodeVentes.annulees ? context.t.ventesAucuneAnnulee : context.t.ventesAucune,
+                        message: peutVendre && periode != PeriodeVentes.annulees ? context.t.ventesAppuyerVendre : null,
                       )
                     : Column(
                         children: [
@@ -87,7 +88,7 @@ class VentesPage extends ConsumerWidget {
                           if (page.aSuite)
                             Padding(
                               padding: const EdgeInsets.all(Espace.m),
-                              child: Text('Seules les ${page.items.length} ventes les plus récentes sont affichées.',
+                              child: Text(context.t.ventesSeulesRecentes(page.items.length),
                                   textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
                             ),
                         ],
@@ -116,17 +117,17 @@ class _CarteEncaisse extends ConsumerWidget {
       child: enc.when(
         loading: () => const SizedBox(height: 70, child: Center(child: CircularProgressIndicator(color: Colors.white))),
         error: (_, _) => Row(children: [
-          const Expanded(child: Text("Encaissements indisponibles", style: TextStyle(color: Colors.white))),
+          Expanded(child: Text(context.t.ventesEncaissementsIndispo, style: const TextStyle(color: Colors.white))),
           TextButton(
             style: TextButton.styleFrom(foregroundColor: Colors.white),
             onPressed: () => ref.invalidate(encaissementsJourProvider),
-            child: const Text('Réessayer'),
+            child: Text(context.t.communReessayer),
           ),
         ]),
         data: (e) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text("Encaissé aujourd'hui", style: texte.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.8))),
+            Text(context.t.ventesEncaisseAujourdhui, style: texte.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.8))),
             const SizedBox(height: Espace.xs),
             Text(formatFcfa(e.total), key: const Key('encaisse-jour'), style: texte.headlineMedium?.copyWith(color: Colors.white)),
             if (e.parMode.isNotEmpty) ...[
@@ -137,7 +138,7 @@ class _CarteEncaisse extends ConsumerWidget {
                 children: [
                   for (final m in e.parMode.entries)
                     Pastille(
-                      '${m.key.libelle} ${formatFcfa(m.value)}',
+                      '${m.key.libelle(context.t)} ${formatFcfa(m.value)}',
                       couleur: Colors.white,
                       fond: Colors.white.withValues(alpha: 0.18),
                     ),
@@ -185,7 +186,7 @@ class _CarteVente extends StatelessWidget {
                     Text(vente.numero, style: texte.titleSmall),
                     const SizedBox(height: 2),
                     Text(
-                      [vente.clientNom ?? 'Client de passage', heure, if (vente.vendeur != null) vente.vendeur!].join(' · '),
+                      [vente.clientNom ?? context.t.clientDePassage, heure, if (vente.vendeur != null) vente.vendeur!].join(' · '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: texte.bodySmall?.copyWith(color: Couleurs.texteSecondaire),
@@ -204,7 +205,7 @@ class _CarteVente extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  if (vente.statut != StatutVente.soldee) Pastille(vente.statut.libelle, couleur: couleur),
+                  if (vente.statut != StatutVente.soldee) Pastille(vente.statut.libelle(context.t), couleur: couleur),
                 ],
               ),
             ],

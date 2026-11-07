@@ -65,7 +65,7 @@ class ProduitController extends Controller
         $plan = $entreprise->abonnementCourant()?->plan;
         if ($plan?->max_produits !== null && Produit::actifs()->count() >= $plan->max_produits) {
             return response()->json([
-                'message' => "Votre plan {$plan->nom} est limité à {$plan->max_produits} produits.",
+                'message' => __('Votre plan :plan est limité à :max produits.', ['plan' => $plan->nom, 'max' => $plan->max_produits]),
                 'code' => 'limite_plan',
             ], 422);
         }
@@ -113,7 +113,7 @@ class ProduitController extends Controller
         $plan = $request->user()->entreprise->abonnementCourant()?->plan;
         if ($plan?->max_produits !== null && Produit::actifs()->count() >= $plan->max_produits) {
             return response()->json([
-                'message' => "Votre plan {$plan->nom} est limité à {$plan->max_produits} produits.",
+                'message' => __('Votre plan :plan est limité à :max produits.', ['plan' => $plan->nom, 'max' => $plan->max_produits]),
                 'code' => 'limite_plan',
             ], 422);
         }

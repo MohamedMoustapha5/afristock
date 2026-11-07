@@ -39,17 +39,17 @@ void main() {
       expect(texteDe(const Key('rv-nb')), contains('3'));
       expect(texteDe(const Key('rv-vendeurs')), allOf(contains('Awa Vendeuse'), contains('40 500')));
       expect(texteDe(const Key('rv-produits')), contains('Riz 25kg'));
-      expect(d.appels.first, 'ventes Ce mois');
+      expect(d.appels.first, 'ventes mois');
     });
 
     testWidgets('changer de période redemande le rapport', (tester) async {
       final d = await ouvrir(tester);
-      await tester.tap(find.byKey(const Key('periode-7 jours')));
+      await tester.tap(find.byKey(const Key('periode-7j')));
       await tester.pumpAndSettle();
-      expect(d.appels.last, 'ventes 7 jours');
-      await tester.tap(find.byKey(const Key('periode-Aujourd\'hui')));
+      expect(d.appels.last, 'ventes 7j');
+      await tester.tap(find.byKey(const Key('periode-aujourdhui')));
       await tester.pumpAndSettle();
-      expect(d.appels.last, 'ventes Aujourd\'hui');
+      expect(d.appels.last, 'ventes aujourdhui');
       expect(find.textContaining('Le '), findsOneWidget);
     });
 
@@ -94,7 +94,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('export-pdf')));
       await tester.pumpAndSettle();
-      expect(d.appels.last, 'export ventes pdf Ce mois');
+      expect(d.appels.last, 'export ventes pdf mois');
       expect(partages.single.$1, matches(RegExp(r'^rapport-ventes-\d{8}\.pdf$')));
       expect(partages.single.$2, 'application/pdf');
     });
@@ -108,7 +108,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('export-xlsx')));
       await tester.pumpAndSettle();
-      expect(d.appels.last, 'export dettes xlsx Ce mois');
+      expect(d.appels.last, 'export dettes xlsx mois');
       expect(partages.single.$1, endsWith('.xlsx'));
       expect(partages.single.$2, contains('spreadsheetml'));
     });

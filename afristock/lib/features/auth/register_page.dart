@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/api_client.dart';
 import 'auth_controller.dart';
 import 'widgets/auth_scaffold.dart';
+import '../../core/langue.dart';
 
 class RegisterPage extends ConsumerStatefulWidget {
   const RegisterPage({super.key});
@@ -68,8 +69,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   @override
   Widget build(BuildContext context) {
     return AuthScaffold(
-      titre: 'Créer mon entreprise',
-      sousTitre: 'Démarrez avec un essai gratuit, en quelques secondes.',
+      titre: context.t.boutonCreerEntreprise,
+      sousTitre: context.t.inscriptionSousTitre,
       enfants: [
         Form(
           key: _formKey,
@@ -81,12 +82,12 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 controller: _entreprise,
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: "Nom de l'entreprise",
+                decoration: InputDecoration(
+                  labelText: context.t.champNomEntreprise,
                   prefixIcon: Icon(Icons.storefront_outlined),
                 ),
                 validator: (v) {
-                  if (v == null || v.trim().isEmpty) return "Saisissez le nom de l'entreprise";
+                  if (v == null || v.trim().isEmpty) return context.t.erreurNomEntreprise;
                   return _erreursChamps['entreprise_nom'];
                 },
               ),
@@ -96,12 +97,12 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 controller: _nom,
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Votre nom',
+                decoration: InputDecoration(
+                  labelText: context.t.champVotreNom,
                   prefixIcon: Icon(Icons.person_outline),
                 ),
                 validator: (v) {
-                  if (v == null || v.trim().isEmpty) return 'Saisissez votre nom';
+                  if (v == null || v.trim().isEmpty) return context.t.erreurVotreNom;
                   return _erreursChamps['nom'];
                 },
               ),
@@ -111,12 +112,12 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 controller: _identifiant,
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'E-mail ou téléphone',
+                decoration: InputDecoration(
+                  labelText: context.t.champIdentifiant,
                   prefixIcon: Icon(Icons.alternate_email),
                 ),
                 validator: (v) {
-                  if (v == null || v.trim().isEmpty) return 'Saisissez votre e-mail ou téléphone';
+                  if (v == null || v.trim().isEmpty) return context.t.erreurIdentifiant;
                   return _erreurIdentifiant;
                 },
               ),
@@ -127,7 +128,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 obscureText: _masque,
                 onFieldSubmitted: (_) => _valider(),
                 decoration: InputDecoration(
-                  labelText: 'Mot de passe (8 caractères minimum)',
+                  labelText: context.t.champMotDePasse8,
                   prefixIcon: const Icon(Icons.lock_outline),
                   suffixIcon: IconButton(
                     icon: Icon(_masque ? Icons.visibility : Icons.visibility_off),
@@ -136,7 +137,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 ),
                 validator: (v) {
                   if (v == null || v.length < 8) {
-                    return 'Au moins 8 caractères';
+                    return context.t.erreurMotDePasse8;
                   }
                   return _erreursChamps['password'];
                 },
@@ -152,12 +153,12 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                         width: 22,
                         child: CircularProgressIndicator(strokeWidth: 2.5),
                       )
-                    : const Text("Démarrer l'essai gratuit"),
+                    : Text(context.t.boutonEssaiGratuit),
               ),
               const SizedBox(height: 12),
               TextButton(
                 onPressed: _enCours ? null : () => context.go('/connexion'),
-                child: const Text("J'ai déjà un compte"),
+                child: Text(context.t.boutonDejaUnCompte),
               ),
             ],
           ),

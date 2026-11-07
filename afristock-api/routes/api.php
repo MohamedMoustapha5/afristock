@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\ClientController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DetteController;
 use App\Http\Controllers\Api\V1\EmployeController;
+use App\Http\Controllers\Api\V1\MotDePasseController;
 use App\Http\Controllers\Api\V1\ParametreController;
 use App\Http\Controllers\Api\V1\ProduitController;
 use App\Http\Controllers\Api\V1\RapportController;
@@ -20,6 +21,10 @@ Route::prefix('v1')->group(function () {
         Route::post('/auth/register', [AuthController::class, 'register']);
         Route::post('/auth/login', [AuthController::class, 'login']);
     });
+
+    // Mot de passe oublié : limité pour empêcher l'envoi massif d'e-mails et les essais de codes.
+    Route::post('/auth/mot-de-passe-oublie', [MotDePasseController::class, 'demander'])->middleware('throttle:5,1');
+    Route::post('/auth/reinitialiser-mot-de-passe', [MotDePasseController::class, 'reinitialiser'])->middleware('throttle:10,1');
 
     Route::middleware(['auth:sanctum', 'compte.actif'])->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout']);

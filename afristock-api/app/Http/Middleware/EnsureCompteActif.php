@@ -27,20 +27,20 @@ class EnsureCompteActif
     public static function motifRefus(\App\Models\User $user): ?string
     {
         if (! $user->estActif()) {
-            return 'Votre compte a été désactivé. Contactez le propriétaire de l\'entreprise.';
+            return __("Votre compte a été désactivé. Contactez le propriétaire de l'entreprise.");
         }
 
         if ($user->is_platform_admin || ! $user->entreprise) {
-            return 'Ce compte n\'a pas accès à l\'application mobile.';
+            return __("Ce compte n'a pas accès à l'application mobile.");
         }
 
         if ($user->entreprise->estSuspendue()) {
-            return 'Le compte de l\'entreprise est suspendu. Contactez AfriStock.';
+            return __("Le compte de l'entreprise est suspendu. Contactez AfriStock.");
         }
 
         $abonnement = $user->entreprise->abonnementCourant();
         if (! $abonnement || ! $abonnement->donneAcces()) {
-            return 'L\'abonnement de l\'entreprise a expiré. Veuillez le renouveler.';
+            return __("L'abonnement de l'entreprise a expiré. Veuillez le renouveler.");
         }
 
         return null;

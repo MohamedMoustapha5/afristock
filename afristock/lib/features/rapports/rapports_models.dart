@@ -1,3 +1,5 @@
+import '../../core/langue.dart';
+
 // Rapports (RAP-01 à RAP-03) : modèles lus depuis l'API.
 
 class LigneVendeur {
@@ -170,14 +172,19 @@ class RapportDettes {
 
 /// Un des trois rapports, pour l'export.
 enum TypeRapport {
-  ventes('ventes', 'Ventes'),
-  stock('stock', 'Stock'),
-  dettes('dettes', 'Dettes');
+  ventes('ventes'),
+  stock('stock'),
+  dettes('dettes');
 
-  const TypeRapport(this.code, this.libelle);
+  const TypeRapport(this.code);
 
   final String code;
-  final String libelle;
+
+  String libelle(AppLocalizations t) => switch (this) {
+        ventes => t.navVentes,
+        stock => t.produitSectionStock,
+        dettes => t.rapportsOngletDettes,
+      };
 }
 
 enum FormatExport {
@@ -191,28 +198,36 @@ enum FormatExport {
   final String mime;
 }
 
-/// Période d'un rapport : bornes incluses, au jour près.
+/// Période d'un rapport : bornes incluses, au jour près. `code` identifie la période
+/// (`aujourdhui`, `7j`, `mois`, `perso`) ; le libellé affiché dépend de la langue.
 class PeriodeRapport {
-  const PeriodeRapport(this.libelle, this.du, this.au);
+  const PeriodeRapport(this.code, this.du, this.au);
 
-  final String libelle;
+  final String code;
   final DateTime du;
   final DateTime au;
+
+  String libelle(AppLocalizations t) => switch (code) {
+        'aujourdhui' => t.periodeAujourdhui,
+        '7j' => t.rapportsPeriode7j,
+        'mois' => t.rapportsPeriodeMois,
+        _ => t.rapportsPeriodePerso,
+      };
 
   static PeriodeRapport aujourdhui([DateTime? now]) {
     final n = now ?? DateTime.now();
     final j = DateTime(n.year, n.month, n.day);
-    return PeriodeRapport("Aujourd'hui", j, j);
+    return PeriodeRapport('aujourdhui', j, j);
   }
 
   static PeriodeRapport septJours([DateTime? now]) {
     final n = now ?? DateTime.now();
     final j = DateTime(n.year, n.month, n.day);
-    return PeriodeRapport('7 jours', j.subtract(const Duration(days: 6)), j);
+    return PeriodeRapport('7j', j.subtract(const Duration(days: 6)), j);
   }
 
   static PeriodeRapport ceMois([DateTime? now]) {
     final n = now ?? DateTime.now();
-    return PeriodeRapport('Ce mois', DateTime(n.year, n.month, 1), DateTime(n.year, n.month, n.day));
+    return PeriodeRapport('mois', DateTime(n.year, n.month, 1), DateTime(n.year, n.month, n.day));
   }
 }

@@ -13,6 +13,7 @@ import 'client_picker.dart';
 import 'panier.dart';
 import 'ventes_models.dart';
 import 'ventes_repository.dart';
+import '../../core/langue.dart';
 
 /// Étape 2 d'une vente : vérifier le panier, choisir le client et encaisser (VEN-01 à VEN-03).
 class EncaissementPage extends ConsumerStatefulWidget {
@@ -81,21 +82,21 @@ class _EncaissementPageState extends ConsumerState<EncaissementPage> {
   Future<void> _credit() async {
     final panier = ref.read(panierProvider);
     if (panier.client == null) {
-      setState(() => _erreur = 'Choisissez un client : une vente à crédit est une dette à son nom.');
+      setState(() => _erreur = context.t.encaissementCreditManque);
       return;
     }
     final confirme = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Vente à crédit'),
-        content: Text('${formatFcfa(panier.total)} seront enregistrés comme dette de ${panier.client!.nom}.'),
+        title: Text(context.t.encaissementCreditTitre),
+        content: Text(context.t.encaissementCreditMessage(formatFcfa(panier.total), panier.client!.nom)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.t.communAnnuler)),
           FilledButton(
             key: const Key('confirmer-credit'),
             style: FilledButton.styleFrom(minimumSize: const Size(110, 44)),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Confirmer'),
+            child: Text(context.t.communConfirmer),
           ),
         ],
       ),
@@ -111,18 +112,18 @@ class _EncaissementPageState extends ConsumerState<EncaissementPage> {
     // Panier vidé (ex. après validation) : on ne reste pas sur un écran vide.
     if (panier.vide && !_enCours) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Panier')),
-        body: const EtatVide(icone: Icons.shopping_basket_outlined, titre: 'Le panier est vide.', message: 'Ajoutez des produits pour vendre.'),
+        appBar: AppBar(title: Text(context.t.encaissementPanier)),
+        body: EtatVide(icone: Icons.shopping_basket_outlined, titre: context.t.encaissementPanierVide, message: context.t.encaissementAjoutezProduits),
       );
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Encaisser')),
+      appBar: AppBar(title: Text(context.t.encaissementTitre)),
       body: ContenuCentre(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(Espace.l, Espace.xs, Espace.l, Espace.xxl),
           children: [
-            const SectionTitre('Articles'),
+            SectionTitre(context.t.encaissementArticles),
             Card(
               child: Column(
                 children: [
@@ -132,7 +133,7 @@ class _EncaissementPageState extends ConsumerState<EncaissementPage> {
               ),
             ),
             const SizedBox(height: Espace.l),
-            const SectionTitre('Client'),
+            SectionTitre(context.t.encaissementClient),
             Card(
               clipBehavior: Clip.antiAlias,
               child: InkWell(
@@ -151,11 +152,11 @@ class _EncaissementPageState extends ConsumerState<EncaissementPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(panier.client?.nom ?? 'Client de passage', style: texte.titleSmall),
+                            Text(panier.client?.nom ?? context.t.clientDePassage, style: texte.titleSmall),
                             Text(
                               panier.client == null
-                                  ? 'Facultatif, obligatoire pour un crédit'
-                                  : (panier.client!.soldeDette > 0 ? 'Doit déjà ${formatFcfa(panier.client!.soldeDette)}' : (panier.client!.telephone ?? 'Aucune dette')),
+                                  ? context.t.encaissementClientAide
+                                  : (panier.client!.soldeDette > 0 ? context.t.encaissementDoitDeja(formatFcfa(panier.client!.soldeDette)) : (panier.client!.telephone ?? context.t.encaissementAucuneDette)),
                               style: texte.bodySmall?.copyWith(color: Couleurs.texteSecondaire),
                             ),
                           ],
@@ -164,7 +165,7 @@ class _EncaissementPageState extends ConsumerState<EncaissementPage> {
                       if (panier.client != null)
                         IconButton(
                           key: const Key('retirer-client'),
-                          tooltip: 'Retirer le client',
+                          tooltip: context.t.encaissementRetirerClient,
                           icon: const Icon(Icons.close_rounded),
                           onPressed: () => ref.read(panierProvider.notifier).choisirClient(null),
                         )
@@ -181,11 +182,11 @@ class _EncaissementPageState extends ConsumerState<EncaissementPage> {
                 padding: const EdgeInsets.all(Espace.l),
                 child: Column(
                   children: [
-                    _Montant('Sous-total', formatFcfa(panier.sousTotal)),
+                    _Montant(context.t.recuSousTotal, formatFcfa(panier.sousTotal)),
                     const SizedBox(height: Espace.s),
                     Row(
                       children: [
-                        Expanded(child: Text('Remise', style: texte.bodyMedium?.copyWith(color: Couleurs.texteSecondaire))),
+                        Expanded(child: Text(context.t.recuRemise, style: texte.bodyMedium?.copyWith(color: Couleurs.texteSecondaire))),
                         SizedBox(
                           width: 150,
                           child: TextField(
@@ -203,13 +204,13 @@ class _EncaissementPageState extends ConsumerState<EncaissementPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Total à payer', style: texte.titleMedium),
+                        Text(context.t.encaissementTotalAPayer, style: texte.titleMedium),
                         Text(formatFcfa(panier.total), key: const Key('total-a-payer'), style: texte.headlineSmall?.copyWith(color: Couleurs.bleuProfond)),
                       ],
                     ),
                     Align(
                       alignment: Alignment.centerRight,
-                      child: Text('TVA incluse', style: texte.bodySmall?.copyWith(color: Couleurs.texteDiscret)),
+                      child: Text(context.t.recuTvaIncluse, style: texte.bodySmall?.copyWith(color: Couleurs.texteDiscret)),
                     ),
                   ],
                 ),
@@ -217,7 +218,7 @@ class _EncaissementPageState extends ConsumerState<EncaissementPage> {
             ),
             const SizedBox(height: Espace.l),
             if (_erreur != null) MessageErreur(_erreur!),
-            const SectionTitre('Encaisser en'),
+            SectionTitre(context.t.encaissementEncaisserEn),
             if (_enCours)
               const Padding(padding: EdgeInsets.all(Espace.l), child: Center(child: CircularProgressIndicator()))
             else ...[
@@ -240,7 +241,7 @@ class _EncaissementPageState extends ConsumerState<EncaissementPage> {
                 key: const Key('payer-credit'),
                 onPressed: _credit,
                 icon: const Icon(Icons.schedule_rounded),
-                label: const Text('Vente à crédit'),
+                label: Text(context.t.encaissementCreditTitre),
               ),
             ],
           ],
@@ -289,7 +290,7 @@ class _BoutonMode extends StatelessWidget {
             children: [
               IconeTeintee(icone, couleur: couleur, taille: 40),
               const SizedBox(height: Espace.s),
-              Text(mode.libelle, textAlign: TextAlign.center, style: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600)),
+              Text(mode.libelle(context.t), textAlign: TextAlign.center, style: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600)),
             ],
           ),
         ),
@@ -328,7 +329,7 @@ class _LignePanier extends ConsumerWidget {
           Text(formatFcfa(ligne.total), key: Key('total-ligne-${p.id}'), style: texte.titleSmall),
           IconButton(
             key: Key('retirer-${p.id}'),
-            tooltip: 'Retirer',
+            tooltip: context.t.communRetirer,
             icon: const Icon(Icons.delete_outline_rounded, color: Couleurs.texteDiscret),
             onPressed: () => notifier.retirer(p.id),
           ),
@@ -383,9 +384,9 @@ class _PaiementSheetState extends State<PaiementSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(widget.mode.libelle, style: texte.titleLarge),
+            Text(widget.mode.libelle(context.t), style: texte.titleLarge),
             const SizedBox(height: Espace.xs),
-            Text('Total à payer : ${formatFcfa(widget.total)}', style: texte.bodyMedium?.copyWith(color: Couleurs.texteSecondaire)),
+            Text(context.t.encaissementTotalAPayerDe(formatFcfa(widget.total)), style: texte.bodyMedium?.copyWith(color: Couleurs.texteSecondaire)),
             const SizedBox(height: Espace.l),
             TextField(
               key: const Key('champ-montant-recu'),
@@ -393,7 +394,7 @@ class _PaiementSheetState extends State<PaiementSheet> {
               autofocus: true,
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
-                labelText: widget.mode == ModePaiement.especes ? 'Montant reçu' : 'Montant payé',
+                labelText: widget.mode == ModePaiement.especes ? context.t.encaissementMontantRecu : context.t.encaissementMontantPaye,
                 suffixText: 'FCFA',
               ),
               onChanged: (_) => setState(() {}),
@@ -403,7 +404,7 @@ class _PaiementSheetState extends State<PaiementSheet> {
               TextField(
                 key: const Key('champ-reference-paiement'),
                 controller: _reference,
-                decoration: const InputDecoration(labelText: 'Référence de la transaction (facultatif)'),
+                decoration: InputDecoration(labelText: context.t.encaissementReference),
               ),
             ],
             const SizedBox(height: Espace.m),
@@ -413,7 +414,7 @@ class _PaiementSheetState extends State<PaiementSheet> {
                 icone: Icons.currency_exchange_rounded,
                 couleur: Couleurs.succes,
                 fond: Couleurs.succesClair,
-                texte: 'Rendu de monnaie : ${formatFcfa(_rendu)}',
+                texte: context.t.encaissementRendu(formatFcfa(_rendu)),
               ),
             if (_recu > 0 && _reste > 0)
               _Bandeau(
@@ -422,8 +423,8 @@ class _PaiementSheetState extends State<PaiementSheet> {
                 couleur: widget.client == null ? Couleurs.danger : Couleurs.attention,
                 fond: widget.client == null ? Couleurs.dangerClair : Couleurs.attentionClair,
                 texte: widget.client == null
-                    ? 'Reste ${formatFcfa(_reste)} : choisissez un client pour l\'enregistrer en dette.'
-                    : 'Reste ${formatFcfa(_reste)} : dette au nom de ${widget.client!.nom}.',
+                    ? context.t.encaissementResteSansClient(formatFcfa(_reste))
+                    : context.t.encaissementResteAvecClient(formatFcfa(_reste), widget.client!.nom),
               ),
             const SizedBox(height: Espace.m),
             FilledButton(
@@ -434,7 +435,7 @@ class _PaiementSheetState extends State<PaiementSheet> {
                         PaiementSaisi(widget.mode, _encaisse, reference: _reference.text.trim().isEmpty ? null : _reference.text.trim()),
                       )
                   : null,
-              child: Text(_reste > 0 && _recu > 0 ? 'Valider (paiement partiel)' : 'Valider la vente'),
+              child: Text(_reste > 0 && _recu > 0 ? context.t.encaissementValiderPartiel : context.t.encaissementValiderVente),
             ),
           ],
         ),

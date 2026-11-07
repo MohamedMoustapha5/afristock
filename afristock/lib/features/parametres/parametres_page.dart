@@ -7,6 +7,7 @@ import '../../core/widgets.dart';
 import '../auth/auth_controller.dart';
 import '../auth/widgets/auth_scaffold.dart' show MessageErreur;
 import 'parametres_repository.dart';
+import '../../core/langue.dart';
 
 /// Profil de l'entreprise, TVA et réglages de facture (PAR-01 à PAR-03).
 class ParametresPage extends ConsumerWidget {
@@ -17,16 +18,16 @@ class ParametresPage extends ConsumerWidget {
     final parametres = ref.watch(parametresProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Paramètres de l'entreprise")),
+      appBar: AppBar(title: Text(context.t.parametresTitre)),
       body: parametres.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(e is ApiException ? e.message : 'Chargement impossible.', textAlign: TextAlign.center),
+              Text(e is ApiException ? e.message : context.t.communChargementImpossible, textAlign: TextAlign.center),
               const SizedBox(height: 12),
-              OutlinedButton(onPressed: () => ref.invalidate(parametresProvider), child: const Text('Réessayer')),
+              OutlinedButton(onPressed: () => ref.invalidate(parametresProvider), child: Text(context.t.communReessayer)),
             ]),
           ),
         ),
@@ -116,39 +117,39 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            const SectionTitre('Entreprise'),
+            SectionTitre(context.t.parametresSectionEntreprise),
             const SizedBox(height: 12),
             TextFormField(
               key: const Key('champ-nom-entreprise'),
               controller: _nom,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(labelText: "Nom de l'entreprise"),
-              validator: (v) => (v == null || v.trim().isEmpty) ? 'Obligatoire' : _erreursChamps['nom'],
+              decoration: InputDecoration(labelText: context.t.champNomEntreprise),
+              validator: (v) => (v == null || v.trim().isEmpty) ? context.t.communObligatoire : _erreursChamps['nom'],
             ),
             const SizedBox(height: 14),
-            TextFormField(controller: _adresse, decoration: const InputDecoration(labelText: 'Adresse')),
+            TextFormField(controller: _adresse, decoration: InputDecoration(labelText: context.t.clientAdresseSimple)),
             const SizedBox(height: 14),
             TextFormField(
               controller: _telephone,
               keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(labelText: 'Téléphone'),
+              decoration: InputDecoration(labelText: context.t.parametresTelephone),
             ),
             const SizedBox(height: 14),
             TextFormField(
               controller: _niu,
-              decoration: const InputDecoration(labelText: 'NIU (numéro de contribuable)'),
+              decoration: InputDecoration(labelText: context.t.parametresNiu),
             ),
             const SizedBox(height: 28),
-            const SectionTitre('Facturation et taxes'),
+            SectionTitre(context.t.parametresSectionFacturation),
             const SizedBox(height: 12),
             TextFormField(
               key: const Key('champ-tva'),
               controller: _tva,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Taux de TVA', suffixText: '%', helperText: '19,25 % au Cameroun'),
+              decoration: InputDecoration(labelText: context.t.parametresTauxTva, suffixText: '%', helperText: context.t.parametresTvaAide),
               validator: (v) {
                 final n = parseNombre(v ?? '');
-                if (n == null || n < 0 || n > 100) return 'Un taux entre 0 et 100';
+                if (n == null || n < 0 || n > 100) return context.t.parametresTauxEntre;
                 return _erreursChamps['taux_tva'];
               },
             ),
@@ -156,14 +157,14 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
             TextFormField(
               key: const Key('champ-prefixe'),
               controller: _prefixe,
-              decoration: const InputDecoration(
-                labelText: 'Préfixe des factures',
-                helperText: 'Ex. FAC donnera FAC-0001. Lettres, chiffres, tirets.',
+              decoration: InputDecoration(
+                labelText: context.t.parametresPrefixe,
+                helperText: context.t.parametresPrefixeAide,
               ),
               validator: (v) {
                 final t = v?.trim() ?? '';
-                if (t.isEmpty || t.length > 10) return '1 à 10 caractères';
-                if (!RegExp(r'^[A-Za-z0-9_-]+$').hasMatch(t)) return 'Lettres, chiffres, tirets uniquement';
+                if (t.isEmpty || t.length > 10) return context.t.parametresPrefixeLongueur;
+                if (!RegExp(r'^[A-Za-z0-9_-]+$').hasMatch(t)) return context.t.parametresPrefixeCaracteres;
                 return _erreursChamps['prefixe_facture'];
               },
             ),
@@ -171,25 +172,25 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
             TextFormField(
               controller: _mentions,
               maxLines: 3,
-              decoration: const InputDecoration(
-                labelText: 'Mentions légales de la facture',
-                helperText: 'Ex. « Merci de votre confiance ».',
+              decoration: InputDecoration(
+                labelText: context.t.parametresMentions,
+                helperText: context.t.parametresMentionsAide,
               ),
             ),
             const SizedBox(height: 28),
-            const SectionTitre('Stock'),
+            SectionTitre(context.t.produitSectionStock),
             const SizedBox(height: 12),
             TextFormField(
               key: const Key('champ-seuil-defaut'),
               controller: _seuil,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                labelText: "Seuil d'alerte par défaut",
-                helperText: 'Appliqué aux nouveaux produits sans seuil.',
+              decoration: InputDecoration(
+                labelText: context.t.produitSeuilDefaut,
+                helperText: context.t.parametresSeuilAide,
               ),
               validator: (v) {
                 final n = parseNombre(v ?? '');
-                return (n == null || n < 0) ? 'Nombre positif' : _erreursChamps['seuil_alerte_defaut'];
+                return (n == null || n < 0) ? context.t.erreurNombrePositif : _erreursChamps['seuil_alerte_defaut'];
               },
             ),
             const SizedBox(height: 24),
@@ -200,14 +201,14 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
                 margin: const EdgeInsets.only(bottom: 16),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(color: Colors.green.shade50, borderRadius: BorderRadius.circular(10)),
-                child: Text('Paramètres enregistrés.', style: TextStyle(color: Colors.green.shade800)),
+                child: Text(context.t.parametresEnregistres, style: TextStyle(color: Colors.green.shade800)),
               ),
             FilledButton(
               key: const Key('bouton-enregistrer-parametres'),
               onPressed: _enCours ? null : _enregistrer,
               child: _enCours
                   ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
-                  : const Text('Enregistrer'),
+                  : Text(context.t.communEnregistrer),
             ),
           ],
         ),

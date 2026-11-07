@@ -39,7 +39,7 @@ class EncaissementService
         $parMode = collect(Paiement::MODES)
             ->map(fn ($m) => [
                 'mode' => $m,
-                'libelle' => Paiement::LIBELLES[$m],
+                'libelle' => Paiement::libelle($m),
                 'montant' => (int) (($modesVentes[$m] ?? 0) + ($modesRemb[$m] ?? 0)),
             ])
             ->filter(fn ($r) => $r['montant'] > 0)->values();
