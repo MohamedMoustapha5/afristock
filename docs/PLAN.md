@@ -1,0 +1,124 @@
+# Plan de développement AfriStock — suivi d'avancement
+
+*Dernière mise à jour : 6 novembre 2026.*
+
+**Légende** : `[x]` fait, testé et documenté · `[ ]` à faire.
+Une exigence est **complète** quand elle existe dans l'API **et** dans l'application, avec tests automatiques et documentation. Quand il ne manque qu'une partie, la partie faite est cochée et le reste est listé à part, sur sa propre ligne.
+
+## Vue d'ensemble
+
+| # | Sprint | Contenu | Avancement | Votre test manuel |
+|---|---|---|---|---|
+| 1 | Socle | API, PostgreSQL, Flutter, authentification, rôles, employés, paramètres | **terminé** (reliquats ci-dessous) | validé (+ écrans Équipe et Paramètres à tester) |
+| 2 | Stock | Produits, catégories, mouvements de stock, alertes | **terminé** (reliquats ci-dessous) | à faire → [TEST-SPRINT-2](tests/TEST-SPRINT-2.md) |
+| 3 | Ventes | Ventes, paiements, factures PDF, annulations | **terminé** (reliquats ci-dessous) | à faire → [TEST-SPRINT-3](tests/TEST-SPRINT-3.md) |
+| 4 | Clients | Clients, dettes, remboursements | à faire | — |
+| 5 | Pilotage | Tableau de bord, rapports, notifications push | à faire | — |
+| 6 | Finalisation | Hors-ligne et synchronisation, console d'administration, abonnements, durcissement | à faire | — |
+
+**Exigences prioritaires (« M ») du MVP : 38 au total.** Complètes : **17** · partielles (il manque un détail précis, listé plus bas) : **5** · pas commencées : **16**.
+Les 5 partielles : UTI-02 (mot de passe oublié), STK-01 (photo du produit), PAR-01 et VEN-04 (logo de l'entreprise), VEN-06 (période et détail par vendeur dans l'application).
+
+Méthode à chaque sprint : migrations + API + écrans → tests automatiques (je les lance) → documentation → **vous testez** avec le scénario fourni → on valide avant de continuer.
+
+---
+
+## Sprint 1 — Socle ✔
+- [x] Projet API Laravel 13 + PostgreSQL 17 + Sanctum ; projet Flutter (Riverpod, go_router, Dio)
+- [x] Script de lancement `serve.ps1` (contourne le bug PHP/WAMP)
+- [x] **UTI-01** Inscription d'une entreprise (entreprise, paramètres, 4 rôles, essai gratuit 14 jours) — [fiche](fonctionnalites/UTI-01-inscription.md)
+- [x] **UTI-02** Connexion e-mail ou téléphone, déconnexion, profil, blocage si compte/abonnement refusé — [fiche](fonctionnalites/UTI-02-connexion.md)
+  - [ ] Mot de passe oublié *(attend le choix d'un canal e-mail ou SMS)*
+- [x] **UTI-03** Rôles et permissions (Propriétaire, Vendeur, Magasinier, Comptable) — [fiche](fonctionnalites/UTI-03-04-roles-et-employes.md)
+- [x] **UTI-04** Employés : création, modification, désactivation, limite du plan (API **et écran Équipe**) — [fiche](fonctionnalites/UTI-03-04-roles-et-employes.md)
+- [x] **UTI-05** (S) Journal d'activité : enregistrement des actions
+  - [ ] Écran / API de consultation du journal
+- [x] **PAR-02 à PAR-04** Devise XAF, TVA 19,25 %, préfixe et mentions de facture, gestion des utilisateurs (API **et écran Paramètres**) — [fiche](fonctionnalites/PAR-parametres-entreprise.md)
+- [x] **PAR-01** Profil de l'entreprise : nom, adresse, téléphone, NIU (API et écran)
+  - [ ] Logo de l'entreprise *(prévu avec les factures PDF, Sprint 3)*
+- [x] Onglet **Réglages** de l'application (Équipe, Paramètres, Catégories), affiché selon les droits du rôle — [fiche](fonctionnalites/REG-reglages-equipe-parametres.md)
+- [x] Application : connexion, inscription, accueil, session restaurée au démarrage, déconnexion — [fiche](fonctionnalites/MOB-authentification-mobile.md)
+- [x] Isolation des données entre entreprises — [fiche](fonctionnalites/TRANSVERSE-isolation-et-session.md)
+- [x] Tests automatiques et test manuel validé par vous ([API](tests/TEST-SPRINT-1.md), [mobile](tests/TEST-SPRINT-1-MOBILE.md))
+
+## Sprint 2 — Produits et stock ✔
+- [x] **STK-02** Catégories de produits — [fiche](fonctionnalites/STK-produits-et-categories.md)
+- [x] **STK-03** Entrées de stock (approvisionnements) — [fiche](fonctionnalites/STK-mouvements-stock.md)
+- [x] **STK-05** Ajustements, inventaire, casse, avec motif obligatoire
+- [x] **STK-07** Alertes de seuil et de rupture à l'écran — [fiche](fonctionnalites/STK-alertes-de-stock.md)
+  - [ ] Notifications push de ces alertes *(Sprint 5, NOT-01)*
+- [x] **STK-08** Historique détaillé des mouvements
+- [x] **STK-01** Fiche produit : créer, modifier, archiver
+  - [ ] Photo du produit
+- [x] **STK-06** Consultation du stock en temps réel par produit et par catégorie (filtre dans la liste)
+- [x] **STK-04** Sortie de stock automatique à chaque vente *(branchée au Sprint 3)*
+- [x] Compte et données de démonstration (`DemoSeeder`) — voir [DEMARRAGE](DEMARRAGE.md)
+- [x] **Refonte du design** : police Poppins, palette de la charte, composants réutilisables, accueil, liste et fiche produit, réglages, grand écran — voir [DESIGN](DESIGN.md)
+- [x] Tests automatiques : 43 API, 67 application, 3 contre la vraie API
+- [ ] **Test manuel par vous** : [TEST-SPRINT-2](tests/TEST-SPRINT-2.md) et [TEST-RELIQUATS](tests/TEST-RELIQUATS.md) *(l'ouverture de l'app et la connexion de démo fonctionnent déjà chez vous)*
+
+## Sprint 3 — Ventes et facturation ✔
+- [x] **VEN-01** Enregistrer une vente : produits, quantités décimales, remise, client facultatif — [fiche](fonctionnalites/VEN-ventes-et-paiements.md)
+- [x] **STK-04** Sorties de stock automatiques à chaque vente (mouvement tracé, refus si stock insuffisant)
+- [x] **VEN-02** Modes de paiement : espèces (avec rendu de monnaie), MTN MoMo, Orange Money (mode et référence enregistrés), crédit
+- [x] **VEN-03** Paiement partiel et vente à crédit : dette au nom du client (client obligatoire), solde du client
+- [x] **VEN-05** Annulation avec motif : stock remis, dette annulée, vente conservée et tracée — [fiche](fonctionnalites/VEN-annulation-facture-encaissements.md)
+- [x] **VEN-04** Facture / reçu PDF numéroté (FAC-00001…), TVA incluse, paiements, mentions légales, partage depuis l'application
+  - [ ] Logo de l'entreprise sur la facture *(envoi de fichier à construire, avec la photo des produits)*
+- [x] **VEN-06** Encaissements par mode de paiement et par vendeur (API) ; carte « encaissé aujourd'hui » dans l'application
+  - [ ] Choix d'une période et détail par vendeur dans l'application *(l'API le gère déjà)*
+- [x] **VEN-10** (S) TVA 19,25 % paramétrable, figée dans chaque vente
+- [x] **VEN-08** (S) Partage du reçu en PDF (WhatsApp, e-mail… via la feuille de partage du système)
+- [x] Clients : choisir ou créer un client pendant la vente (le reste au Sprint 4)
+- [x] Numérotation sans trou ni doublon ; rejeu d'une vente sans doublon ; visibilité par vendeur ; isolation entre entreprises
+- [x] Tests automatiques : 70 API, 104 application, 4 contre la vraie API
+- [ ] **Test manuel par vous** → [TEST-SPRINT-3](tests/TEST-SPRINT-3.md)
+
+## Sprint 4 — Clients et dettes
+- [ ] **CLI-01** Créer, modifier, rechercher un client
+- [ ] **CLI-02** Historique des achats d'un client
+- [ ] **CLI-03** Solde et dettes de chaque client
+- [ ] **CLI-04** Remboursements de dettes, totaux ou partiels
+
+## Sprint 5 — Tableau de bord, rapports, notifications
+- [ ] **DAS-01** Indicateurs clés (ventes du jour, chiffre d'affaires, clients, produits, stock)
+- [ ] **DAS-02** Courbe du chiffre d'affaires avec variation
+- [ ] **RAP-01** Rapport des ventes · **RAP-02** Rapport de stock · **RAP-03** Dettes et encaissements
+- [ ] **RAP-04** Export PDF et Excel
+- [ ] **NOT-01** Notifications push (stock bas, rupture, dette échue)
+- [ ] (S) DAS-03 alertes, DAS-04 classements, RAP-05 marges, RAP-06 clôture de caisse
+
+## Sprint 6 — Hors-ligne, administration, durcissement
+- [ ] **VEN-12 / NOT-02** Mode hors-ligne : base locale (Drift), file d'attente, indicateur de synchronisation
+- [ ] **NOT-03** (S) Résolution des conflits, reprise après coupure *(les identifiants `uuid` et le rejeu idempotent existent déjà côté API)*
+- [ ] **ADM-01** Console web Filament : entreprises, activation / suspension
+- [ ] **ADM-02** Plans d'abonnement et limites · **ADM-03** Essai gratuit configurable
+- [ ] Durcissement : audit de sécurité, sauvegardes testées, performance (NF-01 à NF-13)
+
+---
+
+## Reliquats à replanifier
+Éléments laissés de côté volontairement ; à placer dans un sprint ou à reporter.
+
+| Élément | Exigence | Proposition |
+|---|---|---|
+| Mot de passe oublié | UTI-02 | choisir un canal e-mail/SMS, puis Sprint 5 ou 6 |
+| Photo du produit et logo de l'entreprise (même chantier : envoi et stockage de fichiers) | STK-01, PAR-01, VEN-04 | début du Sprint 4 ou du Sprint 5 |
+| Encaissements par période et par vendeur dans l'application | VEN-06 | Sprint 5 (rapports) |
+| Remise par ligne et paiement en plusieurs modes dans l'écran de vente (l'API les gère) | VEN-01, VEN-02 | à décider selon vos retours de test |
+| Journal d'activité consultable | UTI-05 (S) | Sprint 5 ou 6 |
+
+*Réglés le 6 novembre 2026 : écran Équipe (UTI-04), écran Paramètres (PAR-01 à 03), filtre par catégorie (STK-06).*
+
+## Après le MVP (feuille de route du cahier des charges)
+- **V1.1** : fournisseurs et achats, relances par SMS/WhatsApp, mode caisse rapide, impression thermique, recettes de boulangerie, import/export Excel des produits, connexion biométrique/PIN.
+- **V2** : intégration directe MTN MoMo / Orange Money, multi-dépôts, codes-barres, lots et péremption.
+- **V3** : version tablette/web pour les entreprises, comptabilité, API publique.
+
+## Phases du projet (cahier des charges §9.1)
+- [x] 1. Analyse et cahier des charges
+- [x] 2. Modélisation UML *(diagrammes fournis ; ceux de séquence/déploiement datent de la v1, voir [ANALYSE](ANALYSE.md))*
+- [ ] 3. Maquettes *(non reçues : l'interface suit la charte du cahier des charges)*
+- [ ] 4. Implémentation *(en cours : sprints 1 et 2 sur 6)*
+- [ ] 5. Tests de recette complets
+- [ ] 6. Déploiement : API en production, publication Google Play / App Store, pilote avec les premières PME

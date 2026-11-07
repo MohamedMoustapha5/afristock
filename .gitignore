@@ -1,0 +1,10 @@
+# Fichiers propres au poste de travail
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+
+# Outils d'assistance et éditeurs
+.claude/
+.vscode/
+.idea/

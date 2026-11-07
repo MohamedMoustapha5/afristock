@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
+
+#[Fillable(['entreprise_id', 'role_id', 'nom', 'email', 'telephone', 'password', 'statut', 'is_platform_admin'])]
+#[Hidden(['password', 'remember_token'])]
+class User extends Authenticatable
+{
+    /** @use HasFactory<UserFactory> */
+    use HasApiTokens, HasFactory, Notifiable;
+
+    /** Reflète les valeurs par défaut de la base : sans cela, un utilisateur tout juste créé n'a pas de `statut`. */
+    protected $attributes = ['statut' => 'actif', 'is_platform_admin' => false];
+
+    protected function casts(): array
+    {
+        return [
+            'password' => 'hashed',
+            'is_platform_admin' => 'boolean',
+            'derniere_connexion' => 'datetime',
+        ];
+    }
+
+    public function entreprise(): BelongsTo
+    {
+        return $this->belongsTo(Entreprise::class);
+    }
+
+    public function role(): BelongsTo
+    {
+        return $this->belongsTo(Role::class);
+    }
+
+    public function estActif(): bool
+    {
+        return $this->statut === 'actif';
+    }
+
+    public function aPermission(string $code): bool
+    {
+        return $this->role?->aPermission($code) ?? false;
+    }
+
+    /** Retire les espaces, points et tirets d'un numéro de téléphone saisi librement. */
+    public static function normaliserTelephone(?string $telephone): ?string
+    {
+        if ($telephone === null || trim($telephone) === '') {
+            return null;
+        }
+
+        return preg_replace('/[\s.\-()]/', '', $telephone);
+    }
+}

@@ -1,0 +1,31 @@
+# Documentation AfriStock
+
+## Où en est le projet ?
+- **[PLAN.md](PLAN.md)** — plan de développement avec cases cochées, avancement par sprint, reliquats
+
+## Pour travailler
+- **[DEMARRAGE.md](DEMARRAGE.md)** — lancer l'API et l'application, lancer les tests, problèmes connus de l'environnement
+
+## Comprendre le projet
+- **[ANALYSE.md](ANALYSE.md)** — synthèse du cahier des charges : architecture, base de données, fonctionnalités
+- **[DESIGN.md](DESIGN.md)** — charte, composants et principes visuels de l'application
+
+## Fonctionnalités implémentées
+Une fiche par fonctionnalité (rôle, API, règles, écrans, limites, tests), mise à jour à chaque sprint.
+
+| Module | Fiche |
+|---|---|
+| Utilisateurs | [Inscription](fonctionnalites/UTI-01-inscription.md) · [Connexion et profil](fonctionnalites/UTI-02-connexion.md) · [Rôles, employés, journal](fonctionnalites/UTI-03-04-roles-et-employes.md) |
+| Paramètres | [Paramètres de l'entreprise (API)](fonctionnalites/PAR-parametres-entreprise.md) · [Écrans Équipe et Paramètres](fonctionnalites/REG-reglages-equipe-parametres.md) |
+| Application mobile | [Authentification mobile](fonctionnalites/MOB-authentification-mobile.md) |
+| Stock | [Produits et catégories](fonctionnalites/STK-produits-et-categories.md) · [Mouvements de stock](fonctionnalites/STK-mouvements-stock.md) · [Alertes de stock](fonctionnalites/STK-alertes-de-stock.md) |
+| Ventes | [Ventes, paiements et crédit](fonctionnalites/VEN-ventes-et-paiements.md) · [Annulation, facture PDF, encaissements](fonctionnalites/VEN-annulation-facture-encaissements.md) |
+| Transverse | [Isolation des entreprises et session](fonctionnalites/TRANSVERSE-isolation-et-session.md) |
+
+## Tests manuels (à faire par vous)
+| Sprint | Scénario | État |
+|---|---|---|
+| 1 | [API](tests/TEST-SPRINT-1.md) · [Application mobile](tests/TEST-SPRINT-1-MOBILE.md) | validé |
+| 2 | [Produits, stock, alertes](tests/TEST-SPRINT-2.md) | à faire |
+| 1-2 | [Équipe, Paramètres, filtre par catégorie](tests/TEST-RELIQUATS.md) | à faire |
+| 3 | [Ventes, paiements, facture, annulation](tests/TEST-SPRINT-3.md) | à faire |

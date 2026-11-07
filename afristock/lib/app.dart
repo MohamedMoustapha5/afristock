@@ -1,0 +1,150 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'core/api_client.dart';
+import 'core/theme.dart';
+import 'features/auth/auth_controller.dart';
+import 'features/auth/login_page.dart';
+import 'features/auth/register_page.dart';
+import 'features/equipe/equipe_page.dart';
+import 'features/home/app_shell.dart';
+import 'features/parametres/parametres_page.dart';
+import 'features/reglages/reglages_page.dart';
+import 'features/home/home_page.dart';
+import 'features/stock/categories_page.dart';
+import 'features/stock/produit_detail_page.dart';
+import 'features/stock/produit_form_page.dart';
+import 'features/stock/produits_page.dart';
+import 'features/stock/stock_providers.dart';
+import 'features/ventes/caisse_page.dart';
+import 'features/ventes/encaissement_page.dart';
+import 'features/ventes/vente_detail_page.dart';
+import 'features/ventes/ventes_page.dart';
+
+/// Le routeur écoute l'état d'authentification et redirige en conséquence.
+final routerProvider = Provider<GoRouter>((ref) {
+  final changement = ValueNotifier<int>(0);
+  ref.listen(authControllerProvider, (_, suivant) {
+    // Déconnexion : on oublie les filtres de l'utilisateur précédent.
+    if (suivant.hasValue && suivant.value == null) ref.invalidate(filtreProduitsProvider);
+    changement.value++;
+  });
+  ref.onDispose(changement.dispose);
+
+  return GoRouter(
+    initialLocation: '/',
+    refreshListenable: changement,
+    redirect: (context, state) {
+      final auth = ref.read(authControllerProvider);
+      final chemin = state.matchedLocation;
+
+      if (auth.isLoading && !auth.hasValue) return chemin == '/chargement' ? null : '/chargement';
+      if (auth.hasError && !auth.hasValue) return chemin == '/erreur' ? null : '/erreur';
+
+      final connecte = auth.valueOrNull != null;
+      final publique = chemin == '/connexion' || chemin == '/inscription';
+
+      if (!connecte) return publique ? null : '/connexion';
+      return publique || chemin == '/chargement' || chemin == '/erreur' ? '/' : null;
+    },
+    routes: [
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => AppShell(navigationShell: shell),
+        branches: [
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/',
+              builder: (context, state) => Consumer(builder: (context, ref, _) {
+                final session = ref.watch(authControllerProvider).valueOrNull;
+                return session == null ? const SizedBox.shrink() : HomePage(session: session);
+              }),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/produits', builder: (_, _) => const ProduitsPage()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/reglages', builder: (_, _) => const ReglagesPage()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/ventes', builder: (_, _) => const VentesPage()),
+          ]),
+        ],
+      ),
+      // Parcours de vente et détail (au-dessus de la barre de navigation). `nouvelle` et `encaisser` avant `:id`.
+      GoRoute(path: '/ventes/nouvelle', builder: (_, _) => const CaissePage()),
+      GoRoute(path: '/ventes/encaisser', builder: (_, _) => const EncaissementPage()),
+      GoRoute(
+        path: '/ventes/:id',
+        builder: (_, state) => VenteDetailPage(
+          id: int.parse(state.pathParameters['id']!),
+          nouvelle: state.uri.queryParameters['nouvelle'] == '1',
+        ),
+      ),
+      GoRoute(path: '/equipe', builder: (_, _) => const EquipePage()),
+      GoRoute(path: '/parametres', builder: (_, _) => const ParametresPage()),
+      // Écrans plein écran (au-dessus de la barre de navigation). `nouveau` avant `:id`.
+      GoRoute(path: '/produits/nouveau', builder: (_, _) => const ProduitFormPage()),
+      GoRoute(
+        path: '/produits/:id',
+        builder: (_, state) => ProduitDetailPage(id: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(path: '/categories', builder: (_, _) => const CategoriesPage()),
+      GoRoute(path: '/connexion', builder: (_, _) => const LoginPage()),
+      GoRoute(path: '/inscription', builder: (_, _) => const RegisterPage()),
+      GoRoute(
+        path: '/chargement',
+        builder: (_, _) =>
+            const Scaffold(body: Center(child: CircularProgressIndicator())),
+      ),
+      GoRoute(path: '/erreur', builder: (_, _) => const _ErreurReseauPage()),
+    ],
+  );
+});
+
+class _ErreurReseauPage extends ConsumerWidget {
+  const _ErreurReseauPage();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final erreur = ref.watch(authControllerProvider).error;
+    final message = erreur is ApiException ? erreur.message : 'Une erreur est survenue.';
+
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.cloud_off, size: 48),
+              const SizedBox(height: 16),
+              Text(message, textAlign: TextAlign.center),
+              const SizedBox(height: 16),
+              FilledButton(
+                style: FilledButton.styleFrom(minimumSize: const Size(160, 48)),
+                onPressed: () => ref.read(authControllerProvider.notifier).recharger(),
+                child: const Text('Réessayer'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class AfriStockApp extends ConsumerWidget {
+  const AfriStockApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return MaterialApp.router(
+      title: 'AfriStock',
+      debugShowCheckedModeBanner: false,
+      theme: construireTheme(),
+      routerConfig: ref.watch(routerProvider),
+    );
+  }
+}

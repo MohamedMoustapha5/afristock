@@ -1,0 +1,60 @@
+/// Informations de l'utilisateur connecté, telles que renvoyées par `/auth/me`.
+class Session {
+  const Session({
+    required this.userNom,
+    required this.roleCode,
+    required this.roleNom,
+    required this.permissions,
+    required this.entrepriseNom,
+    this.abonnementStatut,
+    this.abonnementPlan,
+    this.abonnementFin,
+  });
+
+  final String userNom;
+  final String roleCode;
+  final String roleNom;
+  final List<String> permissions;
+  final String entrepriseNom;
+  final String? abonnementStatut;
+  final String? abonnementPlan;
+  final DateTime? abonnementFin;
+
+  /// Le propriétaire possède la permission joker `*`.
+  bool peut(String permission) =>
+      permissions.contains('*') || permissions.contains(permission);
+
+  /// Jours restants avant la fin de l'abonnement (ou de l'essai).
+  int? joursRestants([DateTime? maintenant]) {
+    if (abonnementFin == null) return null;
+    final today = maintenant ?? DateTime.now();
+    final jour = DateTime(today.year, today.month, today.day);
+    return abonnementFin!.difference(jour).inDays;
+  }
+
+  factory Session.fromJson(Map<String, dynamic> json) {
+    final user = json['user'] as Map<String, dynamic>;
+    final role = user['role'] as Map<String, dynamic>;
+    final abonnement = json['abonnement'] as Map<String, dynamic>?;
+    final fin = abonnement?['date_fin'] as String?;
+
+    return Session(
+      userNom: user['nom'] as String,
+      roleCode: role['code'] as String,
+      roleNom: role['nom'] as String,
+      permissions: List<String>.from(role['permissions'] as List),
+      entrepriseNom: (json['entreprise'] as Map<String, dynamic>)['nom'] as String,
+      abonnementStatut: abonnement?['statut'] as String?,
+      abonnementPlan: abonnement?['plan'] as String?,
+      abonnementFin: fin == null ? null : DateTime.parse(fin),
+    );
+  }
+}
+
+/// Réponse de connexion / d'inscription : jeton + session.
+class AuthResult {
+  const AuthResult(this.token, this.session);
+
+  final String token;
+  final Session session;
+}

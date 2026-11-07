@@ -1,0 +1,520 @@
+import 'dart:typed_data';
+
+import 'package:afristock/app.dart';
+import 'package:afristock/core/api_client.dart';
+import 'package:afristock/core/token_storage.dart';
+import 'package:afristock/features/auth/auth_repository.dart';
+import 'package:afristock/features/auth/session.dart';
+import 'package:afristock/features/equipe/equipe_models.dart';
+import 'package:afristock/features/equipe/equipe_repository.dart';
+import 'package:afristock/features/parametres/parametres_repository.dart';
+import 'package:afristock/features/stock/models.dart';
+import 'package:afristock/features/stock/stock_repository.dart';
+import 'package:afristock/features/ventes/vente_detail_page.dart';
+import 'package:afristock/features/ventes/ventes_models.dart';
+import 'package:afristock/features/ventes/ventes_repository.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Session sessionRole(String code, {String entreprise = 'Boutique Mama'}) {
+  final (nom, permissions) = switch (code) {
+    'vendeur' => ('Vendeur / Caissier', ['produits.voir', 'ventes.creer', 'ventes.voir', 'ventes.annuler', 'clients.voir', 'clients.gerer']),
+    'magasinier' => ('Magasinier', ['produits.voir', 'produits.gerer', 'stock.gerer']),
+    'comptable' => ('Comptable', ['ventes.voir', 'ventes.voir_toutes', 'rapports.voir', 'dettes.gerer']),
+    _ => ('Propriétaire', ['*']),
+  };
+  return Session(
+    userNom: 'Utilisateur Test',
+    roleCode: code,
+    roleNom: nom,
+    permissions: permissions,
+    entrepriseNom: entreprise,
+    abonnementStatut: 'essai',
+    abonnementPlan: 'Essai gratuit',
+  );
+}
+
+/// Connecté d'office avec la session donnée (le jeton existe, `me()` répond).
+class FakeAuthRepository implements AuthRepository {
+  FakeAuthRepository(this.session);
+
+  Session session;
+
+  @override
+  Future<AuthResult> login({required String identifiant, required String password}) async =>
+      AuthResult('jeton', session);
+
+  @override
+  Future<AuthResult> register({
+    required String entrepriseNom,
+    required String nom,
+    required String identifiant,
+    required String password,
+  }) async =>
+      AuthResult('jeton', session);
+
+  @override
+  Future<Session> me() async => session;
+
+  @override
+  Future<void> logout() async {}
+}
+
+Produit unProduit(
+  int id,
+  String nom, {
+  double stock = 10,
+  double seuil = 5,
+  String unite = 'pièce',
+  int prixVente = 1000,
+  int? prixAchat = 700,
+  String? reference,
+  String? categorie,
+  bool actif = true,
+}) =>
+    Produit(
+      id: id,
+      nom: nom,
+      reference: reference,
+      unite: unite,
+      prixAchat: prixAchat,
+      prixVente: prixVente,
+      stockActuel: stock,
+      seuilAlerte: seuil,
+      etat: _etat(stock, seuil),
+      actif: actif,
+      categorieId: categorie == null ? null : 1,
+      categorieNom: categorie,
+    );
+
+EtatStock _etat(double stock, double seuil) =>
+    stock <= 0 ? EtatStock.rupture : (seuil > 0 && stock <= seuil ? EtatStock.bas : EtatStock.ok);
+
+/// Dépôt en mémoire qui reproduit les règles du serveur (rupture, stock insuffisant…).
+class FakeStockRepository implements StockRepository {
+  FakeStockRepository({List<Produit>? produits, List<Categorie>? categories})
+      : items = produits ?? [],
+        cats = categories ?? [];
+
+  List<Produit> items;
+  List<Categorie> cats;
+  final List<String> appels = [];
+  final List<Mouvement> historique = [];
+  ApiException? erreur;
+  int _prochainId = 100;
+
+  void _remplacer(Produit p) => items = [for (final i in items) i.id == p.id ? p : i];
+
+  Produit _trouver(int id) => items.firstWhere((p) => p.id == id);
+
+  Produit _avecStock(Produit p, double stock, {int? prixAchat}) => Produit(
+        id: p.id, nom: p.nom, reference: p.reference, unite: p.unite,
+        prixAchat: prixAchat ?? p.prixAchat, prixVente: p.prixVente,
+        stockActuel: stock, seuilAlerte: p.seuilAlerte, etat: _etat(stock, p.seuilAlerte),
+        actif: p.actif, categorieId: p.categorieId, categorieNom: p.categorieNom,
+      );
+
+  @override
+  Future<Resultats<Produit>> produits({String? q, String? etat, int? categorieId, bool archives = false, int page = 1}) async {
+    appels.add('produits q=${q ?? ''} etat=${etat ?? '-'} archives=$archives');
+    if (erreur != null) throw erreur!;
+    final liste = items.where((p) {
+      if (p.actif == archives) return false;
+      if (categorieId != null && p.categorieId != categorieId) return false;
+      if (q != null && q.isNotEmpty && !'${p.nom} ${p.reference ?? ''}'.toLowerCase().contains(q.toLowerCase())) {
+        return false;
+      }
+      return switch (etat) {
+        'alerte' => p.etat != EtatStock.ok,
+        'rupture' => p.etat == EtatStock.rupture,
+        _ => true,
+      };
+    }).toList();
+    return Resultats(liste, page: 1, derniere: 1);
+  }
+
+  @override
+  Future<Produit> produit(int id) async => _trouver(id);
+
+  @override
+  Future<Produit> creerProduit(ProduitDraft d) async {
+    appels.add('creer ${d.nom} vente=${d.prixVente} stock=${d.stockInitial}');
+    if (erreur != null) throw erreur!;
+    final p = Produit(
+      id: _prochainId++, nom: d.nom, reference: d.reference, unite: d.unite,
+      prixAchat: d.prixAchat, prixVente: d.prixVente, stockActuel: d.stockInitial,
+      seuilAlerte: d.seuilAlerte ?? 5, etat: _etat(d.stockInitial, d.seuilAlerte ?? 5), actif: true,
+    );
+    items = [...items, p];
+    return p;
+  }
+
+  @override
+  Future<Produit> modifierProduit(int id, ProduitDraft d) async {
+    appels.add('modifier $id ${d.nom}');
+    final a = _trouver(id);
+    final p = Produit(
+      id: id, nom: d.nom, reference: d.reference, unite: d.unite, prixAchat: d.prixAchat,
+      prixVente: d.prixVente, stockActuel: a.stockActuel, seuilAlerte: d.seuilAlerte ?? a.seuilAlerte,
+      etat: _etat(a.stockActuel, d.seuilAlerte ?? a.seuilAlerte), actif: a.actif,
+    );
+    _remplacer(p);
+    return p;
+  }
+
+  Produit _actif(int id, bool actif) {
+    final a = _trouver(id);
+    final p = Produit(
+      id: a.id, nom: a.nom, reference: a.reference, unite: a.unite, prixAchat: a.prixAchat,
+      prixVente: a.prixVente, stockActuel: a.stockActuel, seuilAlerte: a.seuilAlerte,
+      etat: a.etat, actif: actif, categorieId: a.categorieId, categorieNom: a.categorieNom,
+    );
+    _remplacer(p);
+    return p;
+  }
+
+  @override
+  Future<Produit> archiver(int id) async {
+    appels.add('archiver $id');
+    return _actif(id, false);
+  }
+
+  @override
+  Future<Produit> restaurer(int id) async {
+    appels.add('restaurer $id');
+    return _actif(id, true);
+  }
+
+  @override
+  Future<List<Categorie>> categories() async => cats;
+
+  @override
+  Future<Categorie> creerCategorie(String nom) async {
+    appels.add('categorie+ $nom');
+    final c = Categorie(id: _prochainId++, nom: nom);
+    cats = [...cats, c];
+    return c;
+  }
+
+  @override
+  Future<Categorie> renommerCategorie(int id, String nom) async {
+    appels.add('categorie~ $id $nom');
+    cats = [for (final c in cats) c.id == id ? Categorie(id: id, nom: nom) : c];
+    return cats.firstWhere((c) => c.id == id);
+  }
+
+  @override
+  Future<void> supprimerCategorie(int id) async {
+    appels.add('categorie- $id');
+    cats = cats.where((c) => c.id != id).toList();
+  }
+
+  void _noter(Produit p, TypeMouvement t, double delta, String? motif) => historique.insert(
+        0,
+        Mouvement(
+          id: historique.length + 1, type: t, quantite: delta, stockApres: p.stockActuel + delta,
+          date: DateTime(2026, 11, 6, 9, 30), motif: motif, utilisateur: 'Utilisateur Test',
+        ),
+      );
+
+  @override
+  Future<Produit> entree({required int produitId, required double quantite, int? prixAchat, String? motif}) async {
+    appels.add('entree $produitId $quantite prix=$prixAchat motif=${motif ?? ''}');
+    if (erreur != null) throw erreur!;
+    final p = _trouver(produitId);
+    _noter(p, TypeMouvement.entree, quantite, motif);
+    final nouveau = _avecStock(p, p.stockActuel + quantite, prixAchat: prixAchat);
+    _remplacer(nouveau);
+    return nouveau;
+  }
+
+  @override
+  Future<Produit> ajuster({
+    required int produitId,
+    required String type,
+    required String motif,
+    double? quantite,
+    double? stockConstate,
+  }) async {
+    appels.add('ajuster $produitId $type q=$quantite constate=$stockConstate motif=$motif');
+    final p = _trouver(produitId);
+    final delta = type == 'casse' ? -quantite! : (stockConstate != null ? stockConstate - p.stockActuel : quantite!);
+    if (p.stockActuel + delta < 0) {
+      throw ApiException('Validation', status: 422, fieldErrors: {'quantite': 'Stock insuffisant.'});
+    }
+    _noter(p, type == 'casse' ? TypeMouvement.casse : TypeMouvement.ajustement, delta, motif);
+    final nouveau = _avecStock(p, p.stockActuel + delta);
+    _remplacer(nouveau);
+    return nouveau;
+  }
+
+  @override
+  Future<Resultats<Mouvement>> mouvements({int? produitId, int page = 1}) async =>
+      Resultats(historique, page: 1, derniere: 1);
+
+  @override
+  Future<Alertes> alertes() async {
+    final actifs = items.where((p) => p.actif);
+    final ruptures = actifs.where((p) => p.etat == EtatStock.rupture).toList();
+    final bas = actifs.where((p) => p.etat == EtatStock.bas).toList();
+    return Alertes(
+      ruptures: ruptures.length, bas: bas.length, produitsEnRupture: ruptures, produitsBas: bas,
+    );
+  }
+}
+
+/// Équipe en mémoire, avec les règles du serveur (limite du plan, propriétaire intouchable).
+class FakeEquipeRepository implements EquipeRepository {
+  FakeEquipeRepository({List<Employe>? employes, this.maxUtilisateurs = 99})
+      : items = employes ??
+            [
+              const Employe(id: 1, nom: 'Mama Ngo', email: 'gerant@x.cm', roleCode: 'proprietaire', roleNom: 'Propriétaire', actif: true),
+              const Employe(id: 2, nom: 'Awa Vendeuse', email: 'awa@x.cm', roleCode: 'vendeur', roleNom: 'Vendeur / Caissier', actif: true),
+            ];
+
+  List<Employe> items;
+  final int maxUtilisateurs;
+  final List<String> appels = [];
+  int _prochainId = 50;
+
+  static String _libelle(String code) =>
+      rolesAttribuables.firstWhere((r) => r.$1 == code).$2;
+
+  @override
+  Future<List<Employe>> employes() async => items;
+
+  @override
+  Future<Employe> creer({
+    required String nom,
+    required String identifiant,
+    required String password,
+    required String role,
+  }) async {
+    appels.add('creer $nom $identifiant $role');
+    if (items.where((e) => e.actif).length >= maxUtilisateurs) {
+      throw ApiException('Votre plan est limité à $maxUtilisateurs utilisateur(s).', status: 422, code: 'limite_plan');
+    }
+    if (items.any((e) => e.contact == identifiant)) {
+      throw ApiException('Validation', status: 422, fieldErrors: {
+        identifiant.contains('@') ? 'email' : 'telephone': 'Cet identifiant est déjà utilisé.',
+      });
+    }
+    final e = Employe(
+      id: _prochainId++, nom: nom, roleCode: role, roleNom: _libelle(role), actif: true,
+      email: identifiant.contains('@') ? identifiant : null,
+      telephone: identifiant.contains('@') ? null : identifiant,
+    );
+    items = [...items, e];
+    return e;
+  }
+
+  @override
+  Future<Employe> modifier(int id, {String? nom, String? role, bool? actif, String? password}) async {
+    appels.add('modifier $id nom=$nom role=$role actif=$actif mdp=${password != null}');
+    final a = items.firstWhere((e) => e.id == id);
+    final e = Employe(
+      id: a.id, nom: nom ?? a.nom, email: a.email, telephone: a.telephone,
+      roleCode: role ?? a.roleCode, roleNom: role == null ? a.roleNom : _libelle(role), actif: actif ?? a.actif,
+    );
+    items = [for (final i in items) i.id == id ? e : i];
+    return e;
+  }
+}
+
+class FakeParametresRepository implements ParametresRepository {
+  FakeParametresRepository({this.onEnregistre})
+      : courant = const Parametres(
+          nom: 'Boutique Mama', adresse: 'Rue Joss', tauxTva: 19.25, prefixeFacture: 'FAC', seuilAlerteDefaut: 5,
+        );
+
+  Parametres courant;
+  final void Function(Parametres)? onEnregistre;
+  int enregistrements = 0;
+
+  @override
+  Future<Parametres> lire() async => courant;
+
+  @override
+  Future<Parametres> enregistrer(Parametres p) async {
+    enregistrements++;
+    courant = p;
+    onEnregistre?.call(p);
+    return p;
+  }
+}
+
+Vente uneVente(
+  int id, {
+  String? numero,
+  int total = 13500,
+  int paye = 13500,
+  StatutVente statut = StatutVente.soldee,
+  String? client,
+  DateTime? date,
+  String? motifAnnulation,
+  List<LigneVente>? lignes,
+  List<PaiementVente>? paiements,
+}) =>
+    Vente(
+      id: id,
+      uuid: 'uuid-$id',
+      numero: numero ?? 'FAC-${id.toString().padLeft(5, '0')}',
+      date: date ?? DateTime.now(),
+      statut: statut,
+      sousTotal: total,
+      remise: 0,
+      total: total,
+      tauxTva: 19.25,
+      tva: (total * 19.25 / 119.25).round(),
+      totalHt: total - (total * 19.25 / 119.25).round(),
+      montantPaye: paye,
+      resteAPayer: statut == StatutVente.annulee ? 0 : total - paye,
+      motifAnnulation: motifAnnulation,
+      clientId: client == null ? null : 7,
+      clientNom: client,
+      vendeur: 'Awa Vendeuse',
+      lignes: lignes ??
+          [LigneVente(designation: 'Riz 25kg', unite: 'sac', quantite: 1, prixUnitaire: total, remise: 0, total: total)],
+      paiements: paiements ?? (paye > 0 ? [PaiementVente(mode: ModePaiement.especes, montant: paye)] : []),
+    );
+
+/// Ventes en mémoire. Enregistre ce que l'application envoie, pour le vérifier dans les tests.
+class FakeVentesRepository implements VentesRepository {
+  FakeVentesRepository({List<Vente>? ventes, List<Client>? clients})
+      : items = ventes ?? [],
+        listeClients = clients ?? [const Client(id: 7, nom: 'Chantier Bonabéri', telephone: '699001122', soldeDette: 22000)];
+
+  List<Vente> items;
+  List<Client> listeClients;
+  final List<Map<String, Object?>> creations = [];
+  final List<String> appels = [];
+  ApiException? erreurCreation;
+  int _prochain = 100;
+
+  @override
+  Future<Vente> creer({
+    required String uuid,
+    required List<LignePanier> lignes,
+    required List<PaiementSaisi> paiements,
+    int remise = 0,
+    int? clientId,
+  }) async {
+    creations.add({
+      'uuid': uuid,
+      'lignes': [for (final l in lignes) (l.produit.id, l.quantite)],
+      'paiements': [for (final p in paiements) (p.mode, p.montant, p.reference)],
+      'remise': remise,
+      'clientId': clientId,
+    });
+    if (erreurCreation != null) throw erreurCreation!;
+
+    final sous = lignes.fold<int>(0, (s, l) => s + l.total);
+    final total = sous - remise;
+    final paye = paiements.fold<int>(0, (s, p) => s + p.montant);
+    final client = listeClients.where((c) => c.id == clientId).firstOrNull;
+    final v = uneVente(
+      _prochain++,
+      numero: 'FAC-${(items.length + 1).toString().padLeft(5, '0')}',
+      total: total,
+      paye: paye,
+      statut: paye >= total ? StatutVente.soldee : (paye == 0 ? StatutVente.impayee : StatutVente.partielle),
+      client: client?.nom,
+      lignes: [
+        for (final l in lignes)
+          LigneVente(designation: l.produit.nom, unite: l.produit.unite, quantite: l.quantite, prixUnitaire: l.produit.prixVente, remise: l.remise, total: l.total),
+      ],
+      paiements: [for (final p in paiements) PaiementVente(mode: p.mode, montant: p.montant, reference: p.reference)],
+    );
+    items = [v, ...items];
+    return v;
+  }
+
+  @override
+  Future<Resultats<Vente>> ventes({DateTime? du, DateTime? au, String? statut, int page = 1}) async {
+    appels.add('ventes statut=${statut ?? '-'} du=${du == null ? '-' : 'oui'}');
+    final liste = statut == null ? items : items.where((v) => v.statut.code == statut).toList();
+    return Resultats(liste, page: 1, derniere: 1);
+  }
+
+  @override
+  Future<Vente> vente(int id) async => items.firstWhere((v) => v.id == id);
+
+  @override
+  Future<Vente> annuler(int id, String motif) async {
+    appels.add('annuler $id $motif');
+    final a = items.firstWhere((v) => v.id == id);
+    final v = uneVente(a.id, numero: a.numero, total: a.total, paye: a.montantPaye, statut: StatutVente.annulee, motifAnnulation: motif, lignes: a.lignes);
+    items = [for (final i in items) i.id == id ? v : i];
+    return v;
+  }
+
+  @override
+  Future<Uint8List> pdf(int id) async {
+    appels.add('pdf $id');
+    return Uint8List.fromList([0x25, 0x50, 0x44, 0x46]); // « %PDF »
+  }
+
+  @override
+  Future<Encaissements> encaissements({DateTime? du, DateTime? au}) async {
+    final valides = items.where((v) => !v.annulee);
+    final parMode = <ModePaiement, int>{};
+    for (final v in valides) {
+      for (final p in v.paiements) {
+        parMode[p.mode] = (parMode[p.mode] ?? 0) + p.montant;
+      }
+    }
+    return Encaissements(total: parMode.values.fold(0, (a, b) => a + b), parMode: parMode);
+  }
+
+  @override
+  Future<List<Client>> clients({String? q}) async => [
+        for (final c in listeClients)
+          if (q == null || q.isEmpty || c.nom.toLowerCase().contains(q.toLowerCase())) c,
+      ];
+
+  @override
+  Future<Client> creerClient({required String nom, String? telephone}) async {
+    appels.add('client+ $nom $telephone');
+    final c = Client(id: 50 + listeClients.length, nom: nom, telephone: telephone);
+    listeClients = [...listeClients, c];
+    return c;
+  }
+}
+
+/// Lance l'application connectée avec le rôle donné et des dépôts factices.
+Future<void> lancerApp(
+  WidgetTester tester, {
+  required Session session,
+  required FakeStockRepository stock,
+  FakeEquipeRepository? equipe,
+  FakeParametresRepository? parametres,
+  FakeAuthRepository? auth,
+  double largeur = 600,
+  bool connecte = true,
+  bool configurerVue = true,
+  FakeVentesRepository? ventes,
+  Future<void> Function(Uint8List, String)? partage,
+}) async {
+  // Largeur de téléphone (barre de navigation en bas) ; `largeur` permet de tester le rail des grands écrans.
+  // `configurerVue: false` laisse l'appelant fixer lui-même la taille (captures d'écran).
+  if (configurerVue) {
+    tester.view.physicalSize = Size(largeur, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  }
+
+  await tester.pumpWidget(ProviderScope(
+    overrides: [
+      authRepositoryProvider.overrideWithValue(auth ?? FakeAuthRepository(session)),
+      stockRepositoryProvider.overrideWithValue(stock),
+      equipeRepositoryProvider.overrideWithValue(equipe ?? FakeEquipeRepository()),
+      parametresRepositoryProvider.overrideWithValue(parametres ?? FakeParametresRepository()),
+      ventesRepositoryProvider.overrideWithValue(ventes ?? FakeVentesRepository()),
+      partagePdfProvider.overrideWithValue(partage ?? (octets, nom) async {}),
+      tokenStorageProvider.overrideWithValue(MemoryTokenStorage(connecte ? 'jeton' : null)),
+    ],
+    child: const AfriStockApp(),
+  ));
+  await tester.pumpAndSettle();
+}
