@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategorieController;
 use App\Http\Controllers\Api\V1\ClientController;
+use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DetteController;
 use App\Http\Controllers\Api\V1\EmployeController;
 use App\Http\Controllers\Api\V1\ParametreController;
@@ -64,6 +65,9 @@ Route::prefix('v1')->group(function () {
         });
         Route::post('/ventes/{id}/annuler', [VenteController::class, 'annuler'])
             ->whereNumber('id')->middleware('permission:ventes.annuler');
+
+        // Tableau de bord (Sprint 5)
+        Route::get('/dashboard', [DashboardController::class, 'show'])->middleware('permission:ventes.voir,rapports.voir');
 
         // Clients, dettes et remboursements (Sprint 4)
         Route::middleware('permission:clients.voir,clients.gerer')->group(function () {

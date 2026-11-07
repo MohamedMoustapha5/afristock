@@ -65,6 +65,7 @@ Future<void> _taille(WidgetTester t, double l, double h, {double dpr = 2}) async
 }
 
 void main() {
+  tableauDeBordCaptures();
   setUpAll(() async {
     expect(_sortie, isNotEmpty, reason: 'définir --dart-define=CAPTURE_DIR=...');
     Directory(_sortie).createSync(recursive: true);
@@ -249,4 +250,12 @@ void main() {
 Future<void> _onglet2(WidgetTester t) async {
   await t.tap(find.descendant(of: find.byType(NavigationRail), matching: find.text('Produits')));
   await t.pumpAndSettle();
+}
+
+void tableauDeBordCaptures() {
+  testWidgets('20 accueil avec tableau de bord', (t) async {
+    await _taille(t, 390, 1500);
+    await lancerApp(t, session: sessionRole('proprietaire', entreprise: 'Boutique Démo Mama Ngo'), stock: _depot(), largeur: 390, configurerVue: false);
+    await _photo(t, '20-accueil-tableau-de-bord');
+  });
 }

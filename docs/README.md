@@ -21,6 +21,7 @@ Une fiche par fonctionnalité (rôle, API, règles, écrans, limites, tests), mi
 | Stock | [Produits et catégories](fonctionnalites/STK-produits-et-categories.md) · [Mouvements de stock](fonctionnalites/STK-mouvements-stock.md) · [Alertes de stock](fonctionnalites/STK-alertes-de-stock.md) |
 | Ventes | [Ventes, paiements et crédit](fonctionnalites/VEN-ventes-et-paiements.md) · [Annulation, facture PDF, encaissements](fonctionnalites/VEN-annulation-facture-encaissements.md) |
 | Clients | [Clients, historique, dettes](fonctionnalites/CLI-clients-et-dettes.md) · [Remboursements](fonctionnalites/CLI-remboursements.md) |
+| Tableau de bord | [Indicateurs, courbe, meilleurs produits](fonctionnalites/DAS-tableau-de-bord.md) |
 | Transverse | [Isolation des entreprises et session](fonctionnalites/TRANSVERSE-isolation-et-session.md) |
 
 ## Tests manuels (à faire par vous)
@@ -31,3 +32,4 @@ Une fiche par fonctionnalité (rôle, API, règles, écrans, limites, tests), mi
 | 1-2 | [Équipe, Paramètres, filtre par catégorie](tests/TEST-RELIQUATS.md) | à faire |
 | 3 | [Ventes, paiements, facture, annulation](tests/TEST-SPRINT-3.md) | à faire |
 | 4 | [Clients, dettes, remboursements](tests/TEST-SPRINT-4.md) | validé |
+| 5a | [Tableau de bord](tests/TEST-SPRINT-5A.md) | à faire |

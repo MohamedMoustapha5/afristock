@@ -12,6 +12,8 @@ import 'package:afristock/features/equipe/equipe_repository.dart';
 import 'package:afristock/features/parametres/parametres_repository.dart';
 import 'package:afristock/features/stock/models.dart';
 import 'package:afristock/features/stock/stock_repository.dart';
+import 'package:afristock/features/dashboard/dashboard_models.dart';
+import 'package:afristock/features/dashboard/dashboard_repository.dart';
 import 'package:afristock/features/ventes/vente_detail_page.dart';
 import 'package:afristock/features/ventes/ventes_models.dart';
 import 'package:afristock/features/ventes/ventes_repository.dart';
@@ -597,6 +599,43 @@ class FakeClientsRepository implements ClientsRepository {
   }
 }
 
+/// Tableau de bord en mémoire : renvoie le tableau donné, avec la série tronquée à la période demandée.
+class FakeDashboardRepository implements DashboardRepository {
+  FakeDashboardRepository({TableauDeBord? tableau, this.erreur}) : tableau = tableau ?? unTableau();
+
+  TableauDeBord tableau;
+  ApiException? erreur;
+  final List<int> appels = [];
+
+  @override
+  Future<TableauDeBord> tableauDeBord({int jours = 7}) async {
+    appels.add(jours);
+    if (erreur != null) throw erreur!;
+    return tableau;
+  }
+}
+
+/// 7 jours : 0, 0, 13 500, 0, 27 000, 0, 40 500 (aujourd'hui, 2 ventes).
+TableauDeBord unTableau({bool toutes = true, bool vide = false}) {
+  const cas = [0, 0, 13500, 0, 27000, 0, 40500];
+  final base = DateTime(2026, 11, 1);
+  return TableauDeBord(
+    toutesLesVentes: toutes,
+    caAujourdhui: vide ? 0 : 40500,
+    ventesAujourdhui: vide ? 0 : 2,
+    panierMoyen: vide ? 0 : 20250,
+    variationJour: vide ? null : 50,
+    jours: 7,
+    caPeriode: vide ? 0 : 81000,
+    variationPeriode: vide ? null : -12.5,
+    serie: [for (var i = 0; i < 7; i++) JourVentes(date: base.add(Duration(days: i)), chiffreAffaires: vide ? 0 : cas[i], nombreVentes: 0)],
+    topProduits: vide ? const [] : const [
+      ProduitVendu(designation: 'Riz 25kg', unite: 'sac', quantite: 6, chiffreAffaires: 81000),
+      ProduitVendu(designation: 'Sucre', unite: 'kg', quantite: 10, chiffreAffaires: 8000),
+    ],
+  );
+}
+
 /// Lance l'application connectée avec le rôle donné et des dépôts factices.
 Future<void> lancerApp(
   WidgetTester tester, {
@@ -610,6 +649,7 @@ Future<void> lancerApp(
   bool configurerVue = true,
   FakeVentesRepository? ventes,
   FakeClientsRepository? clients,
+  FakeDashboardRepository? dashboard,
   Future<void> Function(Uint8List, String)? partage,
 }) async {
   final depotClients = clients ?? FakeClientsRepository();
@@ -632,6 +672,7 @@ Future<void> lancerApp(
       parametresRepositoryProvider.overrideWithValue(parametres ?? FakeParametresRepository()),
       ventesRepositoryProvider.overrideWithValue(depotVentes),
       clientsRepositoryProvider.overrideWithValue(depotClients),
+      dashboardRepositoryProvider.overrideWithValue(dashboard ?? FakeDashboardRepository()),
       partagePdfProvider.overrideWithValue(partage ?? (octets, nom) async {}),
       tokenStorageProvider.overrideWithValue(MemoryTokenStorage(connecte ? 'jeton' : null)),
     ],

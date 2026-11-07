@@ -7,6 +7,8 @@ import '../../core/widgets.dart';
 import '../auth/auth_controller.dart';
 import '../auth/session.dart';
 import '../clients/clients_repository.dart';
+import '../dashboard/dashboard_repository.dart';
+import '../dashboard/dashboard_section.dart';
 import '../stock/stock_providers.dart';
 import 'widgets/alertes_card.dart';
 import 'widgets/dettes_card.dart';
@@ -23,6 +25,7 @@ class HomePage extends ConsumerWidget {
     final voitStock = session.peut('produits.voir') || session.peut('produits.gerer');
     final peutEntrer = session.peut('stock.gerer');
     final peutVendre = session.peut('ventes.creer');
+    final voitVentes = session.peut('ventes.voir') || session.peut('rapports.voir');
     final voitClients = session.peut('clients.voir') || session.peut('clients.gerer');
 
     void ouvrirProduits({String? etat}) {
@@ -32,7 +35,11 @@ class HomePage extends ConsumerWidget {
 
     return Scaffold(
       body: RefreshIndicator(
-        onRefresh: () async => ref.invalidate(alertesProvider),
+        onRefresh: () async {
+          ref.invalidate(alertesProvider);
+          ref.invalidate(dashboardProvider);
+          ref.invalidate(resumeDettesProvider);
+        },
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
@@ -51,6 +58,10 @@ class HomePage extends ConsumerWidget {
                           icon: const Icon(Icons.point_of_sale_rounded),
                           label: const Text('Nouvelle vente'),
                         ),
+                        const SizedBox(height: Espace.l),
+                      ],
+                      if (voitVentes) ...[
+                        const DashboardSection(),
                         const SizedBox(height: Espace.l),
                       ],
                       if (voitStock) ...[

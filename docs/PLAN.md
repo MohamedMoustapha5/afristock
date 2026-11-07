@@ -13,10 +13,10 @@ Une exigence est **complète** quand elle existe dans l'API **et** dans l'applic
 | 2 | Stock | Produits, catégories, mouvements de stock, alertes | **terminé** (reliquats ci-dessous) | à faire → [TEST-SPRINT-2](tests/TEST-SPRINT-2.md) |
 | 3 | Ventes | Ventes, paiements, factures PDF, annulations | **terminé** (reliquats ci-dessous) | à faire → [TEST-SPRINT-3](tests/TEST-SPRINT-3.md) |
 | 4 | Clients | Clients, dettes, remboursements | **terminé** | validé → [TEST-SPRINT-4](tests/TEST-SPRINT-4.md) |
-| 5 | Pilotage | Tableau de bord, rapports, notifications push | à faire | — |
+| 5 | Pilotage | Tableau de bord (5a, terminé), rapports (5b), notifications (5c) | **en cours** | 5a à faire → [TEST-SPRINT-5A](tests/TEST-SPRINT-5A.md) |
 | 6 | Finalisation | Hors-ligne et synchronisation, console d'administration, abonnements, durcissement | à faire | — |
 
-**Exigences prioritaires (« M ») du MVP : 38 au total.** Complètes : **21** · partielles (il manque un détail précis, listé plus bas) : **5** · pas commencées : **12**.
+**Exigences prioritaires (« M ») du MVP : 38 au total.** Complètes : **23** · partielles (il manque un détail précis, listé plus bas) : **5** · pas commencées : **10**.
 Les 5 partielles : UTI-02 (mot de passe oublié), STK-01 (photo du produit), PAR-01 et VEN-04 (logo de l'entreprise), VEN-06 (période et détail par vendeur dans l'application).
 
 Méthode à chaque sprint : migrations + API + écrans → tests automatiques (je les lance) → documentation → **vous testez** avec le scénario fourni → on valide avant de continuer.
@@ -82,12 +82,14 @@ Méthode à chaque sprint : migrations + API + écrans → tests automatiques (j
 - [x] **Test manuel par vous** → [TEST-SPRINT-4](tests/TEST-SPRINT-4.md)
 
 ## Sprint 5 — Tableau de bord, rapports, notifications
-- [ ] **DAS-01** Indicateurs clés (ventes du jour, chiffre d'affaires, clients, produits, stock)
-- [ ] **DAS-02** Courbe du chiffre d'affaires avec variation
+- [x] **DAS-01** Indicateurs clés (ventes du jour, chiffre d'affaires, panier moyen, dettes, stock) → [fiche](fonctionnalites/DAS-tableau-de-bord.md)
+- [x] **DAS-02** Courbe du chiffre d'affaires (7 / 30 jours) avec variation
 - [ ] **RAP-01** Rapport des ventes · **RAP-02** Rapport de stock · **RAP-03** Dettes et encaissements
 - [ ] **RAP-04** Export PDF et Excel
 - [ ] **NOT-01** Notifications push (stock bas, rupture, dette échue)
-- [ ] (S) DAS-03 alertes, DAS-04 classements, RAP-05 marges, RAP-06 clôture de caisse
+- [x] (S) DAS-03 alertes de stock (Sprint 2) et DAS-04 meilleurs produits
+- [ ] (S) RAP-05 marges, RAP-06 clôture de caisse
+- [ ] **Test manuel 5a par vous** → [TEST-SPRINT-5A](tests/TEST-SPRINT-5A.md)
 
 ## Sprint 6 — Hors-ligne, administration, durcissement
 - [ ] **VEN-12 / NOT-02** Mode hors-ligne : base locale (Drift), file d'attente, indicateur de synchronisation
