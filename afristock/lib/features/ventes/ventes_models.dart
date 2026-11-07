@@ -145,17 +145,23 @@ class Vente {
 }
 
 class Client {
-  const Client({required this.id, required this.nom, this.telephone, this.soldeDette = 0});
+  const Client({required this.id, required this.nom, this.telephone, this.adresse, this.soldeDette = 0});
 
   final int id;
   final String nom;
   final String? telephone;
+  final String? adresse;
+
+  /// FCFA que le client doit encore (somme des restes à payer de ses dettes ouvertes).
   final int soldeDette;
+
+  bool get doitDeLArgent => soldeDette > 0;
 
   factory Client.fromJson(Map<String, dynamic> j) => Client(
         id: j['id'] as int,
         nom: j['nom'] as String,
         telephone: j['telephone'] as String?,
+        adresse: j['adresse'] as String?,
         soldeDette: (j['solde_dette'] as int?) ?? 0,
       );
 }

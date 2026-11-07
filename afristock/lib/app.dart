@@ -7,6 +7,8 @@ import 'core/theme.dart';
 import 'features/auth/auth_controller.dart';
 import 'features/auth/login_page.dart';
 import 'features/auth/register_page.dart';
+import 'features/clients/client_fiche_page.dart';
+import 'features/clients/clients_page.dart';
 import 'features/equipe/equipe_page.dart';
 import 'features/home/app_shell.dart';
 import 'features/parametres/parametres_page.dart';
@@ -70,7 +72,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(routes: [
             GoRoute(path: '/ventes', builder: (_, _) => const VentesPage()),
           ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/clients', builder: (_, _) => const ClientsPage()),
+          ]),
         ],
+      ),
+      GoRoute(
+        path: '/clients/:id',
+        builder: (_, state) => ClientFichePage(id: int.parse(state.pathParameters['id']!)),
       ),
       // Parcours de vente et détail (au-dessus de la barre de navigation). `nouvelle` et `encaisser` avant `:id`.
       GoRoute(path: '/ventes/nouvelle', builder: (_, _) => const CaissePage()),

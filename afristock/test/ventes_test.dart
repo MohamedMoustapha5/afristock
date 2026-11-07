@@ -212,9 +212,9 @@ void main() {
   });
 
   group('Encaissement', () {
-    Future<FakeVentesRepository> panierRiz(WidgetTester t, {int quantite = 1, FakeVentesRepository? repo}) async {
+    Future<FakeVentesRepository> panierRiz(WidgetTester t, {int quantite = 1, FakeVentesRepository? repo, FakeClientsRepository? clients}) async {
       final ventes = repo ?? FakeVentesRepository();
-      await lancerApp(t, session: sessionRole('vendeur'), stock: _depot(), ventes: ventes);
+      await lancerApp(t, session: sessionRole('vendeur'), stock: _depot(), ventes: ventes, clients: clients);
       await _caisse(t);
       await _toucher(t, 'caisse-produit-1');
       for (var i = 1; i < quantite; i++) {
@@ -305,14 +305,15 @@ void main() {
     });
 
     testWidgets('créer un client à la volée', (tester) async {
-      final ventes = await panierRiz(tester);
+      final clients = FakeClientsRepository();
+      await panierRiz(tester, clients: clients);
       await _toucher(tester, 'choisir-client');
       await _toucher(tester, 'nouveau-client');
       await _saisir(tester, 'champ-nom-client', 'Mme Ngono');
       await _saisir(tester, 'champ-telephone-client', '677334455');
       await _toucher(tester, 'valider-client');
 
-      expect(ventes.appels, ['client+ Mme Ngono 677334455']);
+      expect(clients.appels, contains('client+ Mme Ngono 677334455 null'));
       expect(find.text('Mme Ngono'), findsOneWidget); // choisi pour la vente
     });
 

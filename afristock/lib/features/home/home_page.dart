@@ -6,8 +6,10 @@ import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../auth/auth_controller.dart';
 import '../auth/session.dart';
+import '../clients/clients_repository.dart';
 import '../stock/stock_providers.dart';
 import 'widgets/alertes_card.dart';
+import 'widgets/dettes_card.dart';
 
 /// Accueil : en-tête de bienvenue, indicateurs de stock, accès rapides et abonnement.
 /// Le tableau de bord complet (ventes, chiffre d'affaires) arrive au Sprint 5.
@@ -21,6 +23,7 @@ class HomePage extends ConsumerWidget {
     final voitStock = session.peut('produits.voir') || session.peut('produits.gerer');
     final peutEntrer = session.peut('stock.gerer');
     final peutVendre = session.peut('ventes.creer');
+    final voitClients = session.peut('clients.voir') || session.peut('clients.gerer');
 
     void ouvrirProduits({String? etat}) {
       ref.read(filtreProduitsProvider.notifier).definir(FiltreProduits(etat: etat));
@@ -88,6 +91,13 @@ class HomePage extends ConsumerWidget {
                             ],
                           ],
                         ),
+                        const SizedBox(height: Espace.l),
+                      ],
+                      if (voitClients) ...[
+                        DettesCard(onVoir: () {
+                          ref.read(debiteursSeulsProvider.notifier).state = true;
+                          context.go('/clients');
+                        }),
                         const SizedBox(height: Espace.l),
                       ],
                       const SectionTitre('Abonnement'),

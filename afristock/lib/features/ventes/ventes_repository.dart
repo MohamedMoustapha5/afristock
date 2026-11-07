@@ -27,10 +27,6 @@ abstract class VentesRepository {
   Future<Uint8List> pdf(int id);
 
   Future<Encaissements> encaissements({DateTime? du, DateTime? au});
-
-  Future<List<Client>> clients({String? q});
-
-  Future<Client> creerClient({required String nom, String? telephone});
 }
 
 String _jour(DateTime d) =>
@@ -108,18 +104,6 @@ class ApiVentesRepository implements VentesRepository {
           if (au != null) 'au': _jour(au),
         });
         return Encaissements.fromJson(r.data as Map<String, dynamic>);
-      });
-
-  @override
-  Future<List<Client>> clients({String? q}) => appelApi(() async {
-        final r = await _dio.get('/clients', queryParameters: {if (q != null && q.isNotEmpty) 'q': q});
-        return [for (final c in (r.data as Map)['data'] as List) Client.fromJson(c as Map<String, dynamic>)];
-      });
-
-  @override
-  Future<Client> creerClient({required String nom, String? telephone}) => appelApi(() async {
-        final r = await _dio.post('/clients', data: {'nom': nom, 'telephone': telephone});
-        return Client.fromJson((r.data as Map)['data'] as Map<String, dynamic>);
       });
 }
 

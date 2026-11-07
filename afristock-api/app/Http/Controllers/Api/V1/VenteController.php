@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\VenteResource;
 use App\Models\Paiement;
+use App\Models\Remboursement;
 use App\Models\Vente;
 use App\Services\FactureService;
 use App\Services\VenteService;
@@ -105,25 +106,53 @@ class VenteController extends Controller
         $du = Carbon::parse($request->query('du', today()))->startOfDay();
         $au = Carbon::parse($request->query('au', $du))->endOfDay();
 
-        $base = fn () => Paiement::query()
+        $voirToutes = $request->user()->aPermission('ventes.voir_toutes');
+        $moi = $request->user()->id;
+
+        // Argent encaissé à la vente, puis argent reçu plus tard en remboursement de dettes (CLI-04) :
+        // les deux entrent en caisse. Les ventes annulées sont exclues des deux.
+        $ventes = fn () => Paiement::query()
             ->join('ventes', 'ventes.id', '=', 'paiements.vente_id')
             ->where('ventes.statut', '!=', Vente::ANNULEE)
             ->whereBetween('paiements.date', [$du, $au])
-            ->when(! $request->user()->aPermission('ventes.voir_toutes'), fn ($q) => $q->where('ventes.user_id', $request->user()->id));
+            ->when(! $voirToutes, fn ($q) => $q->where('ventes.user_id', $moi));
 
-        $parMode = $base()->groupBy('paiements.mode')->select('paiements.mode', DB::raw('SUM(paiements.montant) as montant'))->get()
-            ->map(fn ($r) => ['mode' => $r->mode, 'libelle' => Paiement::LIBELLES[$r->mode] ?? $r->mode, 'montant' => (int) $r->montant]);
+        $remboursements = fn () => Remboursement::query()
+            ->join('dettes', 'dettes.id', '=', 'remboursements.dette_id')
+            ->join('ventes', 'ventes.id', '=', 'dettes.vente_id')
+            ->where('ventes.statut', '!=', Vente::ANNULEE)
+            ->whereBetween('remboursements.date', [$du, $au])
+            ->when(! $voirToutes, fn ($q) => $q->where('remboursements.user_id', $moi));
 
-        $parVendeur = $base()->leftJoin('users', 'users.id', '=', 'ventes.user_id')
+        $modesVentes = $ventes()->groupBy('paiements.mode')
+            ->select('paiements.mode', DB::raw('SUM(paiements.montant) as montant'))->pluck('montant', 'mode');
+        $modesRemb = $remboursements()->groupBy('remboursements.mode')
+            ->select('remboursements.mode', DB::raw('SUM(remboursements.montant) as montant'))->pluck('montant', 'mode');
+
+        $parMode = collect(Paiement::MODES)
+            ->map(fn ($m) => [
+                'mode' => $m,
+                'libelle' => Paiement::LIBELLES[$m],
+                'montant' => (int) (($modesVentes[$m] ?? 0) + ($modesRemb[$m] ?? 0)),
+            ])
+            ->filter(fn ($r) => $r['montant'] > 0)->values();
+
+        $vendeursVentes = $ventes()->leftJoin('users', 'users.id', '=', 'ventes.user_id')
             ->groupBy('ventes.user_id', 'users.nom')
-            ->select('users.nom', DB::raw('SUM(paiements.montant) as montant'))->get()
-            ->map(fn ($r) => ['vendeur' => $r->nom ?? 'Inconnu', 'montant' => (int) $r->montant]);
+            ->select('ventes.user_id as uid', 'users.nom', DB::raw('SUM(paiements.montant) as montant'))->get();
+        $vendeursRemb = $remboursements()->leftJoin('users', 'users.id', '=', 'remboursements.user_id')
+            ->groupBy('remboursements.user_id', 'users.nom')
+            ->select('remboursements.user_id as uid', 'users.nom', DB::raw('SUM(remboursements.montant) as montant'))->get();
+
+        $parVendeur = $vendeursVentes->concat($vendeursRemb)->groupBy('uid')
+            ->map(fn ($lignes) => ['vendeur' => $lignes->first()->nom ?? 'Inconnu', 'montant' => (int) $lignes->sum('montant')]);
 
         return response()->json([
             'du' => $du->toDateString(),
             'au' => $au->toDateString(),
             'total' => (int) $parMode->sum('montant'),
-            'par_mode' => $parMode->values(),
+            'dont_remboursements' => (int) $modesRemb->sum(),
+            'par_mode' => $parMode,
             'par_vendeur' => $parVendeur->values(),
         ]);
     }

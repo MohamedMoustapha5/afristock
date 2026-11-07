@@ -5,6 +5,8 @@ import 'package:afristock/core/api_client.dart';
 import 'package:afristock/core/token_storage.dart';
 import 'package:afristock/features/auth/auth_repository.dart';
 import 'package:afristock/features/auth/session.dart';
+import 'package:afristock/features/clients/clients_models.dart';
+import 'package:afristock/features/clients/clients_repository.dart';
 import 'package:afristock/features/equipe/equipe_models.dart';
 import 'package:afristock/features/equipe/equipe_repository.dart';
 import 'package:afristock/features/parametres/parametres_repository.dart';
@@ -19,9 +21,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 Session sessionRole(String code, {String entreprise = 'Boutique Mama'}) {
   final (nom, permissions) = switch (code) {
-    'vendeur' => ('Vendeur / Caissier', ['produits.voir', 'ventes.creer', 'ventes.voir', 'ventes.annuler', 'clients.voir', 'clients.gerer']),
+    'vendeur' => ('Vendeur / Caissier', ['produits.voir', 'ventes.creer', 'ventes.voir', 'ventes.annuler', 'clients.voir', 'clients.gerer', 'dettes.gerer']),
     'magasinier' => ('Magasinier', ['produits.voir', 'produits.gerer', 'stock.gerer']),
-    'comptable' => ('Comptable', ['ventes.voir', 'ventes.voir_toutes', 'rapports.voir', 'dettes.gerer']),
+    'comptable' => ('Comptable', ['ventes.voir', 'ventes.voir_toutes', 'clients.voir', 'dettes.gerer', 'rapports.voir']),
     _ => ('Propriétaire', ['*']),
   };
   return Session(
@@ -381,12 +383,12 @@ Vente uneVente(
 
 /// Ventes en mémoire. Enregistre ce que l'application envoie, pour le vérifier dans les tests.
 class FakeVentesRepository implements VentesRepository {
-  FakeVentesRepository({List<Vente>? ventes, List<Client>? clients})
-      : items = ventes ?? [],
-        listeClients = clients ?? [const Client(id: 7, nom: 'Chantier Bonabéri', telephone: '699001122', soldeDette: 22000)];
+  FakeVentesRepository({List<Vente>? ventes}) : items = ventes ?? [];
 
   List<Vente> items;
-  List<Client> listeClients;
+
+  /// Clients connus : donne leur nom aux ventes créées (renseigné par `lancerApp`).
+  FakeClientsRepository? clients;
   final List<Map<String, Object?>> creations = [];
   final List<String> appels = [];
   ApiException? erreurCreation;
@@ -412,7 +414,7 @@ class FakeVentesRepository implements VentesRepository {
     final sous = lignes.fold<int>(0, (s, l) => s + l.total);
     final total = sous - remise;
     final paye = paiements.fold<int>(0, (s, p) => s + p.montant);
-    final client = listeClients.where((c) => c.id == clientId).firstOrNull;
+    final client = clients?.items.where((c) => c.id == clientId).firstOrNull;
     final v = uneVente(
       _prochain++,
       numero: 'FAC-${(items.length + 1).toString().padLeft(5, '0')}',
@@ -466,19 +468,132 @@ class FakeVentesRepository implements VentesRepository {
     }
     return Encaissements(total: parMode.values.fold(0, (a, b) => a + b), parMode: parMode);
   }
+}
+
+/// Clients, dettes et remboursements en mémoire, avec la règle du serveur : un paiement est réparti
+/// sur les dettes de la plus ancienne à la plus récente, et jamais au-delà de ce que le client doit.
+class FakeClientsRepository implements ClientsRepository {
+  FakeClientsRepository({
+    List<Client>? clients,
+    Map<int, List<DetteOuverte>>? dettes,
+    Map<int, List<Vente>>? achats,
+  })  : items = clients ??
+            [
+              const Client(id: 7, nom: 'Chantier Bonabéri', telephone: '699001122', soldeDette: 22000),
+              const Client(id: 8, nom: 'Mme Ngono', telephone: '677334455'),
+            ],
+        dettes = dettes ??
+            {
+              7: [
+                DetteOuverte(id: 1, venteId: 3, numero: 'FAC-00003', date: DateTime(2026, 11, 6, 10), montantInitial: 52000, resteAPayer: 22000),
+              ],
+            },
+        achats = achats ?? {7: [uneVente(3, total: 52000, paye: 30000, statut: StatutVente.partielle, client: 'Chantier Bonabéri')]};
+
+  List<Client> items;
+  Map<int, List<DetteOuverte>> dettes;
+  Map<int, List<Vente>> achats;
+  final Map<int, List<RemboursementRecu>> remboursements = {};
+  final List<String> appels = [];
+  final List<Map<String, Object?>> versements = [];
+  ApiException? erreurRemboursement;
+  int _prochainId = 50;
+
+  Client _maj(int id, Client Function(Client) f) {
+    final nouveau = f(items.firstWhere((c) => c.id == id));
+    items = [for (final c in items) c.id == id ? nouveau : c];
+    return nouveau;
+  }
 
   @override
-  Future<List<Client>> clients({String? q}) async => [
-        for (final c in listeClients)
-          if (q == null || q.isEmpty || c.nom.toLowerCase().contains(q.toLowerCase())) c,
-      ];
+  Future<Resultats<Client>> clients({String? q, bool debiteurs = false, int page = 1}) async {
+    appels.add('clients q=${q ?? ''} debiteurs=$debiteurs');
+    var liste = items.where((c) => q == null || q.isEmpty || '${c.nom} ${c.telephone ?? ''}'.toLowerCase().contains(q.toLowerCase())).toList();
+    if (debiteurs) {
+      liste = liste.where((c) => c.doitDeLArgent).toList()..sort((a, b) => b.soldeDette.compareTo(a.soldeDette));
+    }
+    return Resultats(liste, page: 1, derniere: 1);
+  }
 
   @override
-  Future<Client> creerClient({required String nom, String? telephone}) async {
-    appels.add('client+ $nom $telephone');
-    final c = Client(id: 50 + listeClients.length, nom: nom, telephone: telephone);
-    listeClients = [...listeClients, c];
+  Future<Client> creer({required String nom, String? telephone, String? adresse}) async {
+    appels.add('client+ $nom $telephone $adresse');
+    final c = Client(id: _prochainId++, nom: nom, telephone: telephone, adresse: adresse);
+    items = [...items, c];
     return c;
+  }
+
+  @override
+  Future<Client> modifier(int id, {required String nom, String? telephone, String? adresse}) async {
+    appels.add('client~ $id $nom $telephone $adresse');
+    return _maj(id, (c) => Client(id: id, nom: nom, telephone: telephone, adresse: adresse, soldeDette: c.soldeDette));
+  }
+
+  @override
+  Future<FicheClient> fiche(int id) async {
+    final c = items.firstWhere((c) => c.id == id);
+    final valides = (achats[id] ?? []).where((v) => !v.annulee);
+    return FicheClient(
+      client: c,
+      nombreVentes: valides.length,
+      totalAchats: valides.fold(0, (s, v) => s + v.total),
+      derniereVente: valides.isEmpty ? null : valides.first.date,
+      dettes: dettes[id] ?? [],
+      remboursements: remboursements[id] ?? [],
+    );
+  }
+
+  @override
+  Future<Resultats<Vente>> ventes(int clientId, {int page = 1}) async =>
+      Resultats(achats[clientId] ?? [], page: 1, derniere: 1);
+
+  @override
+  Future<ResultatRemboursement> rembourser({
+    required int clientId,
+    required String uuid,
+    required int montant,
+    required ModePaiement mode,
+    String? reference,
+  }) async {
+    versements.add({'client': clientId, 'uuid': uuid, 'montant': montant, 'mode': mode, 'reference': reference});
+    appels.add('rembourser $clientId $montant ${mode.code}');
+    if (erreurRemboursement != null) throw erreurRemboursement!;
+
+    final c = items.firstWhere((c) => c.id == clientId);
+    if (montant > c.soldeDette) {
+      throw ApiException('Validation', status: 422, fieldErrors: {'montant': 'Le montant dépasse la dette du client.'});
+    }
+
+    var restant = montant;
+    final repartition = <RepartitionDette>[];
+    final nouvelles = <DetteOuverte>[];
+    for (final d in dettes[clientId] ?? const <DetteOuverte>[]) {
+      final part = restant < d.resteAPayer ? restant : d.resteAPayer;
+      restant -= part;
+      final reste = d.resteAPayer - part;
+      if (part > 0) repartition.add(RepartitionDette(numero: d.numero, montant: part, resteAPayer: reste, soldee: reste == 0));
+      if (reste > 0) {
+        nouvelles.add(DetteOuverte(id: d.id, venteId: d.venteId, numero: d.numero, date: d.date, montantInitial: d.montantInitial, resteAPayer: reste));
+      }
+    }
+    dettes[clientId] = nouvelles;
+    final maj = _maj(clientId, (c) => Client(id: c.id, nom: c.nom, telephone: c.telephone, adresse: c.adresse, soldeDette: c.soldeDette - montant));
+    remboursements[clientId] = [
+      RemboursementRecu(operationUuid: uuid, montant: montant, mode: mode, date: DateTime.now(), reference: reference, utilisateur: 'Awa Vendeuse'),
+      ...?remboursements[clientId],
+    ];
+
+    return ResultatRemboursement(montant: montant, repartition: repartition, soldeClient: maj.soldeDette);
+  }
+
+  @override
+  Future<ResumeDettes> resume() async {
+    final debiteurs = items.where((c) => c.doitDeLArgent);
+    return ResumeDettes(
+      totalDu: debiteurs.fold(0, (s, c) => s + c.soldeDette),
+      nombreDebiteurs: debiteurs.length,
+      nombreDettes: dettes.values.fold(0, (s, l) => s + l.length),
+    );
   }
 }
 
@@ -494,8 +609,13 @@ Future<void> lancerApp(
   bool connecte = true,
   bool configurerVue = true,
   FakeVentesRepository? ventes,
+  FakeClientsRepository? clients,
   Future<void> Function(Uint8List, String)? partage,
 }) async {
+  final depotClients = clients ?? FakeClientsRepository();
+  final depotVentes = ventes ?? FakeVentesRepository();
+  depotVentes.clients ??= depotClients;
+
   // Largeur de téléphone (barre de navigation en bas) ; `largeur` permet de tester le rail des grands écrans.
   // `configurerVue: false` laisse l'appelant fixer lui-même la taille (captures d'écran).
   if (configurerVue) {
@@ -510,7 +630,8 @@ Future<void> lancerApp(
       stockRepositoryProvider.overrideWithValue(stock),
       equipeRepositoryProvider.overrideWithValue(equipe ?? FakeEquipeRepository()),
       parametresRepositoryProvider.overrideWithValue(parametres ?? FakeParametresRepository()),
-      ventesRepositoryProvider.overrideWithValue(ventes ?? FakeVentesRepository()),
+      ventesRepositoryProvider.overrideWithValue(depotVentes),
+      clientsRepositoryProvider.overrideWithValue(depotClients),
       partagePdfProvider.overrideWithValue(partage ?? (octets, nom) async {}),
       tokenStorageProvider.overrideWithValue(MemoryTokenStorage(connecte ? 'jeton' : null)),
     ],

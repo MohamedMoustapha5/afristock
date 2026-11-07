@@ -6,8 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api_client.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
+import '../clients/clients_repository.dart';
 import 'ventes_models.dart';
-import 'ventes_repository.dart';
 
 /// Résultat du sélecteur : le client choisi (ou créé).
 class ChoixClient {
@@ -57,8 +57,8 @@ class _ClientSheetState extends ConsumerState<_ClientSheet> {
 
   Future<void> _charger() async {
     try {
-      final liste = await ref.read(ventesRepositoryProvider).clients(q: _q);
-      if (mounted) setState(() => _clients = liste);
+      final page = await ref.read(clientsRepositoryProvider).clients(q: _q);
+      if (mounted) setState(() => _clients = page.items);
     } on ApiException catch (e) {
       if (mounted) setState(() => _erreur = e.message);
     }
@@ -82,7 +82,7 @@ class _ClientSheetState extends ConsumerState<_ClientSheet> {
       _erreur = null;
     });
     try {
-      final c = await ref.read(ventesRepositoryProvider).creerClient(
+      final c = await ref.read(clientsRepositoryProvider).creer(
             nom: _nom.text.trim(),
             telephone: _telephone.text.trim().isEmpty ? null : _telephone.text.trim(),
           );

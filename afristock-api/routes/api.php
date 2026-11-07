@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategorieController;
 use App\Http\Controllers\Api\V1\ClientController;
+use App\Http\Controllers\Api\V1\DetteController;
 use App\Http\Controllers\Api\V1\EmployeController;
 use App\Http\Controllers\Api\V1\ParametreController;
 use App\Http\Controllers\Api\V1\ProduitController;
@@ -64,8 +65,21 @@ Route::prefix('v1')->group(function () {
         Route::post('/ventes/{id}/annuler', [VenteController::class, 'annuler'])
             ->whereNumber('id')->middleware('permission:ventes.annuler');
 
-        Route::get('/clients', [ClientController::class, 'index'])->middleware('permission:clients.voir,clients.gerer');
-        Route::post('/clients', [ClientController::class, 'store'])->middleware('permission:clients.gerer');
+        // Clients, dettes et remboursements (Sprint 4)
+        Route::middleware('permission:clients.voir,clients.gerer')->group(function () {
+            Route::get('/clients', [ClientController::class, 'index']);
+            Route::get('/clients/{id}', [ClientController::class, 'show'])->whereNumber('id');
+            Route::get('/clients/{id}/ventes', [ClientController::class, 'ventes'])->whereNumber('id');
+            Route::get('/clients/{id}/remboursements', [ClientController::class, 'remboursements'])->whereNumber('id');
+            Route::get('/dettes', [DetteController::class, 'index']);
+            Route::get('/dettes/resume', [DetteController::class, 'resume']);
+        });
+        Route::middleware('permission:clients.gerer')->group(function () {
+            Route::post('/clients', [ClientController::class, 'store']);
+            Route::put('/clients/{id}', [ClientController::class, 'update'])->whereNumber('id');
+        });
+        Route::post('/clients/{id}/remboursements', [DetteController::class, 'rembourser'])
+            ->whereNumber('id')->middleware('permission:dettes.gerer');
 
         Route::middleware('permission:utilisateurs.gerer')->prefix('employes')->group(function () {
             Route::get('/', [EmployeController::class, 'index']);

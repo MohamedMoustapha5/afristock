@@ -23,10 +23,12 @@ class AppShell extends ConsumerWidget {
 
     // (index de la branche dans le routeur, libellé, icône, icône sélectionnée)
     final voitVentes = (session?.peut('ventes.voir') ?? false) || (session?.peut('ventes.creer') ?? false);
+    final voitClients = (session?.peut('clients.voir') ?? false) || (session?.peut('clients.gerer') ?? false);
 
     final destinations = <(int, String, IconData, IconData)>[
       (0, 'Accueil', Icons.home_outlined, Icons.home_rounded),
       if (voitVentes) (3, 'Ventes', Icons.point_of_sale_outlined, Icons.point_of_sale_rounded),
+      if (voitClients) (4, 'Clients', Icons.groups_outlined, Icons.groups_rounded),
       if (voitProduits) (1, 'Produits', Icons.inventory_2_outlined, Icons.inventory_2_rounded),
       if (session != null && ReglagesPage.accessible(session.peut))
         (2, 'Réglages', Icons.settings_outlined, Icons.settings_rounded),

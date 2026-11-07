@@ -39,7 +39,7 @@ cd afristock     ; flutter test ; flutter analyze   # application
 ```
 - API sur PostgreSQL (comme en production) : définir `DB_CONNECTION=pgsql` et `DB_DATABASE=afristock_test` avant `php artisan test`.
 - Tests contre une vraie API en marche (créent une entreprise de démonstration) :
-  `flutter test test/live_api_test.dart test/live_stock_test.dart test/live_equipe_test.dart test/live_ventes_test.dart --dart-define=API_LIVE=http://127.0.0.1:8080/api/v1`
+  `flutter test test/live_api_test.dart test/live_stock_test.dart test/live_equipe_test.dart test/live_ventes_test.dart test/live_clients_test.dart --dart-define=API_LIVE=http://127.0.0.1:8080/api/v1`
 
 ## Problèmes d'environnement connus
 1. **`pdo_pgsql` ne se charge pas** sans `C:\Program Files\PostgreSQL\17\bin` dans le PATH (`serve.ps1` l'ajoute lui-même). Solution durable : ajouter ce dossier au PATH Windows, puis redémarrer le terminal.

@@ -3,6 +3,7 @@
 // (la base doit être migrée et seedée ; le test crée une entreprise de démonstration).
 import 'package:afristock/core/api_client.dart';
 import 'package:afristock/features/auth/auth_repository.dart';
+import 'package:afristock/features/clients/clients_repository.dart';
 import 'package:afristock/features/stock/models.dart';
 import 'package:afristock/features/stock/stock_repository.dart';
 import 'package:afristock/features/ventes/ventes_models.dart';
@@ -63,7 +64,8 @@ void main() {
       ventes.creer(uuid: const Uuid().v4(), lignes: [LignePanier(produit: riz, quantite: 1)], paiements: const []),
       throwsA(isA<ApiException>().having((e) => e.fieldErrors.containsKey('client_id'), 'client_id', isTrue)),
     );
-    final client = await ventes.creerClient(nom: 'Chantier Bonabéri', telephone: '699 00 11 22');
+    final clients = ApiClientsRepository(dio);
+    final client = await clients.creer(nom: 'Chantier Bonabéri', telephone: '699 00 11 22');
     expect(client.telephone, '699001122');
 
     final credit = await ventes.creer(
@@ -74,7 +76,7 @@ void main() {
     );
     expect(credit.statut, StatutVente.partielle);
     expect(credit.resteAPayer, 30500);
-    expect((await ventes.clients(q: 'chantier')).single.soldeDette, 30500);
+    expect((await clients.clients(q: 'chantier')).items.single.soldeDette, 30500);
 
     // --- Stock insuffisant : refusé, rien n'est enregistré.
     await expectLater(
@@ -99,7 +101,7 @@ void main() {
     expect(annulee.statut, StatutVente.annulee);
     expect(annulee.resteAPayer, 0);
     expect((await stock.produit(riz.id)).stockActuel, 8);
-    expect((await ventes.clients(q: 'chantier')).single.soldeDette, 0);
+    expect((await clients.clients(q: 'chantier')).items.single.soldeDette, 0);
     expect((await ventes.encaissements(du: DateTime.now(), au: DateTime.now())).total, 28000);
     await expectLater(ventes.annuler(credit.id, 'Encore'), throwsA(isA<ApiException>()));
 
