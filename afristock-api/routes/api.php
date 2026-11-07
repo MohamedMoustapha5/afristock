@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\DetteController;
 use App\Http\Controllers\Api\V1\EmployeController;
 use App\Http\Controllers\Api\V1\ParametreController;
 use App\Http\Controllers\Api\V1\ProduitController;
+use App\Http\Controllers\Api\V1\RapportController;
 use App\Http\Controllers\Api\V1\StockController;
 use App\Http\Controllers\Api\V1\VenteController;
 use Illuminate\Support\Facades\Route;
@@ -68,6 +69,13 @@ Route::prefix('v1')->group(function () {
 
         // Tableau de bord (Sprint 5)
         Route::get('/dashboard', [DashboardController::class, 'show'])->middleware('permission:ventes.voir,rapports.voir');
+
+        // Rapports et exports (Sprint 5)
+        Route::middleware('permission:rapports.voir')->prefix('rapports')->group(function () {
+            Route::get('/ventes', [RapportController::class, 'ventes']);
+            Route::get('/stock', [RapportController::class, 'stock']);
+            Route::get('/dettes', [RapportController::class, 'dettes']);
+        });
 
         // Clients, dettes et remboursements (Sprint 4)
         Route::middleware('permission:clients.voir,clients.gerer')->group(function () {

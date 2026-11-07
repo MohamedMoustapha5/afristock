@@ -226,7 +226,7 @@ void main() {
       expect(params.courant.prefixeFacture, 'MAMA');
       expect(params.courant.nom, 'Chez Mama & Fils');
 
-      await tester.pageBack();
+      await tester.tap(find.byTooltip('Retour')); // l'application est en français
       await tester.pumpAndSettle();
       await tester.tap(find.descendant(of: _barre, matching: find.text('Accueil')));
       await tester.pumpAndSettle();

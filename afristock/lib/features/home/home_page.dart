@@ -26,6 +26,7 @@ class HomePage extends ConsumerWidget {
     final peutEntrer = session.peut('stock.gerer');
     final peutVendre = session.peut('ventes.creer');
     final voitVentes = session.peut('ventes.voir') || session.peut('rapports.voir');
+    final voitRapports = session.peut('rapports.voir');
     final voitClients = session.peut('clients.voir') || session.peut('clients.gerer');
 
     void ouvrirProduits({String? etat}) {
@@ -104,6 +105,25 @@ class HomePage extends ConsumerWidget {
                         ),
                         const SizedBox(height: Espace.l),
                       ],
+                      if (voitRapports) ...[
+                        Card(
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            key: const Key('accueil-rapports'),
+                            onTap: () => context.push('/rapports'),
+                            child: const Padding(
+                              padding: EdgeInsets.all(Espace.l),
+                              child: Row(children: [
+                                IconeTeintee(Icons.bar_chart_rounded),
+                                SizedBox(width: Espace.m),
+                                Expanded(child: _TitreRapports()),
+                                Icon(Icons.chevron_right_rounded, color: Couleurs.texteDiscret),
+                              ]),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: Espace.l),
+                      ],
                       if (voitClients) ...[
                         DettesCard(onVoir: () {
                           ref.read(debiteursSeulsProvider.notifier).state = true;
@@ -124,6 +144,19 @@ class HomePage extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+class _TitreRapports extends StatelessWidget {
+  const _TitreRapports();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('Rapports', style: t.titleMedium),
+      Text('Ventes, stock, dettes · export PDF et Excel', style: t.bodyMedium?.copyWith(color: Couleurs.texteSecondaire)),
+    ]);
   }
 }
 

@@ -12,6 +12,8 @@ import 'package:afristock/features/equipe/equipe_repository.dart';
 import 'package:afristock/features/parametres/parametres_repository.dart';
 import 'package:afristock/features/stock/models.dart';
 import 'package:afristock/features/stock/stock_repository.dart';
+import 'package:afristock/features/rapports/rapports_models.dart';
+import 'package:afristock/features/rapports/rapports_repository.dart';
 import 'package:afristock/features/dashboard/dashboard_models.dart';
 import 'package:afristock/features/dashboard/dashboard_repository.dart';
 import 'package:afristock/features/ventes/vente_detail_page.dart';
@@ -25,7 +27,7 @@ Session sessionRole(String code, {String entreprise = 'Boutique Mama'}) {
   final (nom, permissions) = switch (code) {
     'vendeur' => ('Vendeur / Caissier', ['produits.voir', 'ventes.creer', 'ventes.voir', 'ventes.annuler', 'clients.voir', 'clients.gerer', 'dettes.gerer']),
     'magasinier' => ('Magasinier', ['produits.voir', 'produits.gerer', 'stock.gerer']),
-    'comptable' => ('Comptable', ['ventes.voir', 'ventes.voir_toutes', 'clients.voir', 'dettes.gerer', 'rapports.voir']),
+    'comptable' => ('Comptable', ['ventes.voir', 'ventes.voir_toutes', 'clients.voir', 'dettes.gerer', 'rapports.voir', 'rapports.exporter']),
     _ => ('Propriétaire', ['*']),
   };
   return Session(
@@ -615,6 +617,61 @@ class FakeDashboardRepository implements DashboardRepository {
   }
 }
 
+/// Rapports en mémoire ; enregistre les périodes demandées et les exports.
+class FakeRapportsRepository implements RapportsRepository {
+  FakeRapportsRepository({this.erreur});
+
+  ApiException? erreur;
+  final List<String> appels = [];
+
+  void _verifie() {
+    if (erreur != null) throw erreur!;
+  }
+
+  @override
+  Future<RapportVentes> ventes(PeriodeRapport p) async {
+    appels.add('ventes ${p.libelle}');
+    _verifie();
+    return const RapportVentes(
+      nombreVentes: 3, chiffreAffaires: 67500, tva: 10900, remises: 1000, panierMoyen: 22500, ventesAnnulees: 1,
+      parVendeur: [LigneVendeur(vendeur: 'Awa Vendeuse', nombreVentes: 2, chiffreAffaires: 40500), LigneVendeur(vendeur: 'Mama Ngo', nombreVentes: 1, chiffreAffaires: 27000)],
+      parProduit: [LigneProduit(designation: 'Riz 25kg', unite: 'sac', quantite: 5, chiffreAffaires: 67500)],
+    );
+  }
+
+  @override
+  Future<RapportStock> stock() async {
+    appels.add('stock');
+    _verifie();
+    return const RapportStock(
+      produits: 3, ruptures: 1, bas: 1, valeurAchat: 250000, valeurVente: 310000, margePotentielle: 60000,
+      detail: [
+        LigneStock(nom: 'Riz 25kg', unite: 'sac', stock: 20, seuil: 5, etat: 'ok', valeurAchat: 220000),
+        LigneStock(nom: 'Huile 5L', unite: 'bidon', stock: 3, seuil: 5, etat: 'bas', valeurAchat: 30000),
+        LigneStock(nom: 'Jus', unite: 'bouteille', stock: 0, seuil: 12, etat: 'rupture', valeurAchat: 0),
+      ],
+    );
+  }
+
+  @override
+  Future<RapportDettes> dettes(PeriodeRapport p) async {
+    appels.add('dettes ${p.libelle}');
+    _verifie();
+    return const RapportDettes(
+      totalDu: 22000,
+      clients: [ClientDebiteur(id: 7, nom: 'Chantier Bonabéri', telephone: '699001122', totalDu: 22000, nombreDettes: 1, ancienneteJours: 45)],
+      totalEncaisse: 35000, dontRemboursements: 5000, parMode: [('Espèces', 30000), ('MTN MoMo', 5000)],
+    );
+  }
+
+  @override
+  Future<Uint8List> exporter(TypeRapport type, FormatExport format, PeriodeRapport p) async {
+    appels.add('export ${type.code} ${format.code} ${p.libelle}');
+    _verifie();
+    return Uint8List.fromList([1, 2, 3]);
+  }
+}
+
 /// 7 jours : 0, 0, 13 500, 0, 27 000, 0, 40 500 (aujourd'hui, 2 ventes).
 TableauDeBord unTableau({bool toutes = true, bool vide = false}) {
   const cas = [0, 0, 13500, 0, 27000, 0, 40500];
@@ -650,7 +707,9 @@ Future<void> lancerApp(
   FakeVentesRepository? ventes,
   FakeClientsRepository? clients,
   FakeDashboardRepository? dashboard,
+  FakeRapportsRepository? rapports,
   Future<void> Function(Uint8List, String)? partage,
+  Future<void> Function(Uint8List, String, String)? partageFichier,
 }) async {
   final depotClients = clients ?? FakeClientsRepository();
   final depotVentes = ventes ?? FakeVentesRepository();
@@ -673,6 +732,8 @@ Future<void> lancerApp(
       ventesRepositoryProvider.overrideWithValue(depotVentes),
       clientsRepositoryProvider.overrideWithValue(depotClients),
       dashboardRepositoryProvider.overrideWithValue(dashboard ?? FakeDashboardRepository()),
+      rapportsRepositoryProvider.overrideWithValue(rapports ?? FakeRapportsRepository()),
+      partageFichierProvider.overrideWithValue(partageFichier ?? (octets, nom, mime) async {}),
       partagePdfProvider.overrideWithValue(partage ?? (octets, nom) async {}),
       tokenStorageProvider.overrideWithValue(MemoryTokenStorage(connecte ? 'jeton' : null)),
     ],

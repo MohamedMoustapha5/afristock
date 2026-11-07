@@ -13,10 +13,10 @@ Une exigence est **complète** quand elle existe dans l'API **et** dans l'applic
 | 2 | Stock | Produits, catégories, mouvements de stock, alertes | **terminé** (reliquats ci-dessous) | à faire → [TEST-SPRINT-2](tests/TEST-SPRINT-2.md) |
 | 3 | Ventes | Ventes, paiements, factures PDF, annulations | **terminé** (reliquats ci-dessous) | à faire → [TEST-SPRINT-3](tests/TEST-SPRINT-3.md) |
 | 4 | Clients | Clients, dettes, remboursements | **terminé** | validé → [TEST-SPRINT-4](tests/TEST-SPRINT-4.md) |
-| 5 | Pilotage | Tableau de bord (5a, terminé), rapports (5b), notifications (5c) | **en cours** | 5a à faire → [TEST-SPRINT-5A](tests/TEST-SPRINT-5A.md) |
+| 5 | Pilotage | Tableau de bord (5a), rapports et exports (5b), notifications (5c) | **en cours** | 5a, 5b à faire → [5A](tests/TEST-SPRINT-5A.md), [5B](tests/TEST-SPRINT-5B.md) |
 | 6 | Finalisation | Hors-ligne et synchronisation, console d'administration, abonnements, durcissement | à faire | — |
 
-**Exigences prioritaires (« M ») du MVP : 38 au total.** Complètes : **23** · partielles (il manque un détail précis, listé plus bas) : **5** · pas commencées : **10**.
+**Exigences prioritaires (« M ») du MVP : 38 au total.** Complètes : **27** · partielles (il manque un détail précis, listé plus bas) : **5** · pas commencées : **6**.
 Les 5 partielles : UTI-02 (mot de passe oublié), STK-01 (photo du produit), PAR-01 et VEN-04 (logo de l'entreprise), VEN-06 (période et détail par vendeur dans l'application).
 
 Méthode à chaque sprint : migrations + API + écrans → tests automatiques (je les lance) → documentation → **vous testez** avec le scénario fourni → on valide avant de continuer.
@@ -84,8 +84,10 @@ Méthode à chaque sprint : migrations + API + écrans → tests automatiques (j
 ## Sprint 5 — Tableau de bord, rapports, notifications
 - [x] **DAS-01** Indicateurs clés (ventes du jour, chiffre d'affaires, panier moyen, dettes, stock) → [fiche](fonctionnalites/DAS-tableau-de-bord.md)
 - [x] **DAS-02** Courbe du chiffre d'affaires (7 / 30 jours) avec variation
-- [ ] **RAP-01** Rapport des ventes · **RAP-02** Rapport de stock · **RAP-03** Dettes et encaissements
-- [ ] **RAP-04** Export PDF et Excel
+- [x] **RAP-01** Rapport des ventes · **RAP-02** Rapport de stock · **RAP-03** Dettes et encaissements → [fiche](fonctionnalites/RAP-rapports-et-exports.md)
+- [x] **RAP-04** Export PDF et Excel
+- [ ] **Test manuel 5b par vous** → [TEST-SPRINT-5B](tests/TEST-SPRINT-5B.md)
+- [ ] **Test manuel 5b par vous** → [TEST-SPRINT-5B](tests/TEST-SPRINT-5B.md)
 - [ ] **NOT-01** Notifications push (stock bas, rupture, dette échue)
 - [x] (S) DAS-03 alertes de stock (Sprint 2) et DAS-04 meilleurs produits
 - [ ] (S) RAP-05 marges, RAP-06 clôture de caisse

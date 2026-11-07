@@ -22,6 +22,7 @@ Une fiche par fonctionnalité (rôle, API, règles, écrans, limites, tests), mi
 | Ventes | [Ventes, paiements et crédit](fonctionnalites/VEN-ventes-et-paiements.md) · [Annulation, facture PDF, encaissements](fonctionnalites/VEN-annulation-facture-encaissements.md) |
 | Clients | [Clients, historique, dettes](fonctionnalites/CLI-clients-et-dettes.md) · [Remboursements](fonctionnalites/CLI-remboursements.md) |
 | Tableau de bord | [Indicateurs, courbe, meilleurs produits](fonctionnalites/DAS-tableau-de-bord.md) |
+| Rapports | [Rapports et exports PDF / Excel](fonctionnalites/RAP-rapports-et-exports.md) |
 | Transverse | [Isolation des entreprises et session](fonctionnalites/TRANSVERSE-isolation-et-session.md) |
 
 ## Tests manuels (à faire par vous)
@@ -33,3 +34,4 @@ Une fiche par fonctionnalité (rôle, API, règles, écrans, limites, tests), mi
 | 3 | [Ventes, paiements, facture, annulation](tests/TEST-SPRINT-3.md) | à faire |
 | 4 | [Clients, dettes, remboursements](tests/TEST-SPRINT-4.md) | validé |
 | 5a | [Tableau de bord](tests/TEST-SPRINT-5A.md) | à faire |
+| 5b | [Rapports et exports](tests/TEST-SPRINT-5B.md) | à faire |

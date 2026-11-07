@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -18,6 +19,7 @@ import 'features/stock/categories_page.dart';
 import 'features/stock/produit_detail_page.dart';
 import 'features/stock/produit_form_page.dart';
 import 'features/stock/produits_page.dart';
+import 'features/rapports/rapports_page.dart';
 import 'features/stock/stock_providers.dart';
 import 'features/ventes/caisse_page.dart';
 import 'features/ventes/encaissement_page.dart';
@@ -91,6 +93,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           nouvelle: state.uri.queryParameters['nouvelle'] == '1',
         ),
       ),
+      GoRoute(path: '/rapports', builder: (_, _) => const RapportsPage()),
       GoRoute(path: '/equipe', builder: (_, _) => const EquipePage()),
       GoRoute(path: '/parametres', builder: (_, _) => const ParametresPage()),
       // Écrans plein écran (au-dessus de la barre de navigation). `nouveau` avant `:id`.
@@ -153,6 +156,10 @@ class AfriStockApp extends ConsumerWidget {
       title: 'AfriStock',
       debugShowCheckedModeBanner: false,
       theme: construireTheme(),
+      // Calendriers, boutons système et sélecteurs de date en français.
+      locale: const Locale('fr'),
+      supportedLocales: const [Locale('fr')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: ref.watch(routerProvider),
     );
   }
