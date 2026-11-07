@@ -30,4 +30,4 @@ Une fiche par fonctionnalité (rôle, API, règles, écrans, limites, tests), mi
 | 2 | [Produits, stock, alertes](tests/TEST-SPRINT-2.md) | à faire |
 | 1-2 | [Équipe, Paramètres, filtre par catégorie](tests/TEST-RELIQUATS.md) | à faire |
 | 3 | [Ventes, paiements, facture, annulation](tests/TEST-SPRINT-3.md) | à faire |
-| 4 | [Clients, dettes, remboursements](tests/TEST-SPRINT-4.md) | à faire |
+| 4 | [Clients, dettes, remboursements](tests/TEST-SPRINT-4.md) | validé |

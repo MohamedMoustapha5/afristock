@@ -12,7 +12,7 @@ Une exigence est **complète** quand elle existe dans l'API **et** dans l'applic
 | 1 | Socle | API, PostgreSQL, Flutter, authentification, rôles, employés, paramètres | **terminé** (reliquats ci-dessous) | validé (+ écrans Équipe et Paramètres à tester) |
 | 2 | Stock | Produits, catégories, mouvements de stock, alertes | **terminé** (reliquats ci-dessous) | à faire → [TEST-SPRINT-2](tests/TEST-SPRINT-2.md) |
 | 3 | Ventes | Ventes, paiements, factures PDF, annulations | **terminé** (reliquats ci-dessous) | à faire → [TEST-SPRINT-3](tests/TEST-SPRINT-3.md) |
-| 4 | Clients | Clients, dettes, remboursements | **terminé** | à faire → [TEST-SPRINT-4](tests/TEST-SPRINT-4.md) |
+| 4 | Clients | Clients, dettes, remboursements | **terminé** | validé → [TEST-SPRINT-4](tests/TEST-SPRINT-4.md) |
 | 5 | Pilotage | Tableau de bord, rapports, notifications push | à faire | — |
 | 6 | Finalisation | Hors-ligne et synchronisation, console d'administration, abonnements, durcissement | à faire | — |
 
@@ -79,7 +79,7 @@ Méthode à chaque sprint : migrations + API + écrans → tests automatiques (j
 - [x] **CLI-02** Historique des achats d'un client
 - [x] **CLI-03** Solde et dettes de chaque client (carte « À recevoir » sur l'accueil et dans l'onglet Clients)
 - [x] **CLI-04** Remboursements de dettes, totaux ou partiels, répartis de la plus ancienne dette à la plus récente → [fiche](fonctionnalites/CLI-remboursements.md)
-- [ ] **Test manuel par vous** → [TEST-SPRINT-4](tests/TEST-SPRINT-4.md)
+- [x] **Test manuel par vous** → [TEST-SPRINT-4](tests/TEST-SPRINT-4.md)
 
 ## Sprint 5 — Tableau de bord, rapports, notifications
 - [ ] **DAS-01** Indicateurs clés (ventes du jour, chiffre d'affaires, clients, produits, stock)
