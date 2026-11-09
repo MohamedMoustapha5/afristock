@@ -61,6 +61,11 @@ class DemoSeeder extends Seeder
             'date_fin' => today()->addYear(),
         ]);
 
+        // Administrateur de la console /admin (développement uniquement : jamais en production, voir plus haut).
+        User::updateOrCreate(['email' => 'admin@afristock.test'], [
+            'nom' => 'Équipe AfriStock', 'password' => 'admin12345', 'is_platform_admin' => true, 'statut' => 'actif',
+        ]);
+
         foreach (['magasinier', 'vendeur', 'comptable'] as $code) {
             [$email, $nom] = self::COMPTES[$code];
             User::create([

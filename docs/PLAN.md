@@ -16,7 +16,7 @@ Une exigence est **complète** quand elle existe dans l'API **et** dans l'applic
 | 5 | Pilotage | Tableau de bord (5a), rapports et exports (5b), notifications (5c) | **terminé** (push : reliquat) | 5a, 5b validés → [5A](tests/TEST-SPRINT-5A.md), [5B](tests/TEST-SPRINT-5B.md) ; 5c à faire → [5C](tests/TEST-SPRINT-5C.md) |
 | 6 | Finalisation | Hors-ligne et synchronisation, console d'administration, abonnements, durcissement | à faire | — |
 
-**Exigences prioritaires (« M ») du MVP : 38 au total.** Complètes : **29** · partielles (il manque un détail précis, listé plus bas) : **4** · pas commencées : **5**.
+**Exigences prioritaires (« M ») du MVP : 38 au total.** Complètes : **32** · partielles (il manque un détail précis, listé plus bas) : **4** · pas commencées : **2**.
 Les 4 partielles : STK-01 (photo du produit), PAR-01 et VEN-04 (logo de l'entreprise), VEN-06 (période et détail par vendeur dans l'application).
 
 Méthode à chaque sprint : migrations + API + écrans → tests automatiques (je les lance) → documentation → **vous testez** avec le scénario fourni → on valide avant de continuer.
@@ -98,8 +98,9 @@ Méthode à chaque sprint : migrations + API + écrans → tests automatiques (j
 ## Sprint 6 — Hors-ligne, administration, durcissement
 - [ ] **VEN-12 / NOT-02** Mode hors-ligne : base locale (Drift), file d'attente, indicateur de synchronisation
 - [ ] **NOT-03** (S) Résolution des conflits, reprise après coupure *(les identifiants `uuid` et le rejeu idempotent existent déjà côté API)*
-- [ ] **ADM-01** Console web Filament : entreprises, activation / suspension
-- [ ] **ADM-02** Plans d'abonnement et limites · **ADM-03** Essai gratuit configurable
+- [x] **ADM-01** Console web Filament : entreprises, activation / suspension → [fiche](fonctionnalites/ADM-console-administration.md)
+- [x] **ADM-02** Plans d'abonnement et limites · **ADM-03** Essai gratuit configurable
+- [ ] **Test manuel 6a par vous** → [TEST-SPRINT-6A](tests/TEST-SPRINT-6A.md)
 - [ ] Durcissement : audit de sécurité, sauvegardes testées, performance (NF-01 à NF-13)
 
 ---

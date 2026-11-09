@@ -25,6 +25,7 @@ Une fiche par fonctionnalité (rôle, API, règles, écrans, limites, tests), mi
 | Rapports | [Rapports et exports PDF / Excel](fonctionnalites/RAP-rapports-et-exports.md) |
 | Langues | [Français et anglais](fonctionnalites/I18N-langues.md) |
 | Notifications | [Stock bas, rupture, dette échue](fonctionnalites/NOT-notifications.md) |
+| Administration | [Console d'administration](fonctionnalites/ADM-console-administration.md) |
 | Transverse | [Isolation des entreprises et session](fonctionnalites/TRANSVERSE-isolation-et-session.md) |
 
 ## Tests manuels (à faire par vous)
@@ -39,3 +40,4 @@ Une fiche par fonctionnalité (rôle, API, règles, écrans, limites, tests), mi
 | 5b | [Rapports et exports](tests/TEST-SPRINT-5B.md) | validé |
 | 5b+ | [Langues et mot de passe oublié](tests/TEST-LANGUES-MDP.md) | validé |
 | 5c | [Notifications](tests/TEST-SPRINT-5C.md) | à faire |
+| 6a | [Console d'administration](tests/TEST-SPRINT-6A.md) | à faire |

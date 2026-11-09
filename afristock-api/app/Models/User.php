@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasName;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,7 +16,7 @@ use Laravel\Sanctum\HasApiTokens;
 
 #[Fillable(['entreprise_id', 'role_id', 'nom', 'email', 'telephone', 'password', 'statut', 'is_platform_admin'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser, HasName
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
@@ -38,6 +41,18 @@ class User extends Authenticatable
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);
+    }
+
+    /** La console /admin est réservée à l'équipe AfriStock : jamais aux comptes d'entreprise. */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->is_platform_admin && $this->estActif();
+    }
+
+    /** Nom affiché dans la console (la colonne s'appelle « nom », pas « name »). */
+    public function getFilamentName(): string
+    {
+        return $this->nom;
     }
 
     public function estActif(): bool

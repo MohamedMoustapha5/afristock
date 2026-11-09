@@ -23,6 +23,7 @@ Un téléphone sur le même Wi-Fi joint l'API à `http://<IP du PC>:8080/api/v1`
 | Magasinier | `magasinier@demo.afristock.test` | `demo12345` |
 | Vendeur / Caissier | `vendeur@demo.afristock.test` | `demo12345` |
 | Comptable | `comptable@demo.afristock.test` | `demo12345` |
+| **Console d'administration** (`/admin`) | `admin@afristock.test` | `admin12345` |
 
 ## 2. L'application (Flutter)
 ```powershell
