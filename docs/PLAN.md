@@ -131,5 +131,5 @@ Méthode à chaque sprint : migrations + API + écrans → tests automatiques (j
 - [x] 2. Modélisation UML *(diagrammes fournis ; ceux de séquence/déploiement datent de la v1, voir [ANALYSE](ANALYSE.md))*
 - [ ] 3. Maquettes *(non reçues : l'interface suit la charte du cahier des charges)*
 - [x] 4. Implémentation *(6 sprints terminés, en attente de vos validations 5c, 6a, 6b, 6c)*
-- [ ] 5. Tests de recette complets
+- [ ] 5. Tests de recette complets *(partie automatique faite : [RECETTE](RECETTE.md) ; reste votre recette manuelle)*
 - [ ] 6. Déploiement : API en production, publication Google Play / App Store, pilote avec les premières PME

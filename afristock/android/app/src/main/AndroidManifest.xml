@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Nécessaire en version « release » : sans elle l'application ne peut pas joindre l'API. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="afristock"
+        android:label="AfriStock"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

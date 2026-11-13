@@ -45,3 +45,24 @@ cd afristock     ; flutter test ; flutter analyze   # application
 ## Problèmes d'environnement connus
 1. **`pdo_pgsql` ne se charge pas** sans `C:\Program Files\PostgreSQL\17\bin` dans le PATH (`serve.ps1` l'ajoute lui-même). Solution durable : ajouter ce dossier au PATH Windows, puis redémarrer le terminal.
 2. **`artisan serve` plante** avec `CarbonPeriod::getIterator() must be compatible with DatePeriod::getIterator()`. Cause : avec le `php.ini` de WAMP, la combinaison Xdebug + opcache + intl + pgsql déclenche un bug de PHP 8.4.27 ; retirer l'une de ces extensions le supprime. `serve.ps1` lance donc PHP sans Xdebug. Avec `artisan serve` ou Apache, désactivez Xdebug (ou une de ces extensions) pour l'API.
+
+
+## 5. Installer l'application sur un téléphone Android (pilote)
+
+À faire une seule fois :
+1. `flutter doctor --android-licenses` puis répondre **y** à chaque licence (c'est vous qui acceptez les licences Google : je ne le fais pas à votre place).
+2. Vérifier avec `flutter doctor` que « Android toolchain » est coché.
+
+Construire l'application :
+```powershell
+cd afristock
+# Le téléphone doit joindre l'API : utilisez l'adresse IP du PC sur le Wi-Fi (ipconfig) ou, en production, l'adresse HTTPS de l'API.
+flutter build apk --release --dart-define=API_URL=http://192.168.1.10:8080/api/v1
+```
+Le fichier est `build\app\outputs\flutter-apk\app-release.apk` : copiez-le sur le téléphone (câble, WhatsApp, Drive) et ouvrez-le (autoriser les sources inconnues).
+
+Points d'attention :
+- **PC + téléphone sur le même Wi-Fi**, serveur lancé avec `.\serve.ps1` (il écoute sur toutes les interfaces) ; autoriser le port 8080 dans le pare-feu Windows si le téléphone n'y arrive pas.
+- Android refuse par défaut le HTTP simple dans une application publiée : pour un test local, le plus simple est de faire passer l'API par HTTPS (hébergement) ; sinon ajouter `android:usesCleartextTraffic="true"` à `<application>` dans `android/app/src/main/AndroidManifest.xml` **pour le test uniquement**.
+- La permission Internet est déjà déclarée dans le manifeste.
+- Pour publier sur Google Play il faudra en plus un identifiant d'application définitif, une signature (keystore) et les visuels du magasin : à traiter avec la mise en production.

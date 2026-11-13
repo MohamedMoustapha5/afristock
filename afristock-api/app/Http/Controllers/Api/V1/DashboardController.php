@@ -100,12 +100,12 @@ class DashboardController extends Controller
     private function topProduits($ventes, Carbon $debut): array
     {
         return DB::table('lignes_vente')
-            ->joinSub($ventes->where('date', '>=', $debut->copy()->startOfDay())->select('id'), 'v', 'v.id', '=', 'lignes_vente.vente_id')
+            ->joinSub($ventes->where('date', '>=', $debut->copy()->startOfDay())->select('id', 'sous_total', 'remise'), 'v', 'v.id', '=', 'lignes_vente.vente_id')
             ->groupBy('lignes_vente.designation', 'lignes_vente.unite')
-            ->orderByDesc(DB::raw('SUM(lignes_vente.total)'))
+            ->orderByDesc(DB::raw('SUM(lignes_vente.total * 1.0 * (v.sous_total - v.remise) / CASE WHEN v.sous_total = 0 THEN 1 ELSE v.sous_total END)'))
             ->limit(5)
             ->select('lignes_vente.designation', 'lignes_vente.unite',
-                DB::raw('SUM(lignes_vente.quantite) as quantite'), DB::raw('SUM(lignes_vente.total) as chiffre_affaires'))
+                DB::raw('SUM(lignes_vente.quantite) as quantite'), DB::raw('ROUND(SUM(lignes_vente.total * 1.0 * (v.sous_total - v.remise) / CASE WHEN v.sous_total = 0 THEN 1 ELSE v.sous_total END)) as chiffre_affaires'))
             ->get()
             ->map(fn ($l) => [
                 'designation' => $l->designation,

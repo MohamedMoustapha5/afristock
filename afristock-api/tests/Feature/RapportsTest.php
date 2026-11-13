@@ -79,6 +79,19 @@ class RapportsTest extends TestCase
         $this->assertSame(40500, $r->json('data.par_jour.0.chiffre_affaires'));
     }
 
+    public function test_la_remise_globale_est_repartie_sur_les_produits(): void
+    {
+        $this->avec($this->vendeur)->postJson('/api/v1/ventes', [
+            'uuid' => (string) Str::uuid(), 'remise' => 3000,
+            'lignes' => [['produit_id' => $this->riz->id, 'quantite' => 2]],   // 27 000 - 3 000 = 24 000
+            'paiements' => [['mode' => 'especes', 'montant' => 24000]],
+        ])->assertCreated();
+
+        $r = $this->rapport($this->proprio, 'ventes')->assertOk();
+        $r->assertJsonPath('data.chiffre_affaires', 24000)->assertJsonPath('data.par_produit.0.chiffre_affaires', 24000);
+        $this->avec($this->proprio)->getJson('/api/v1/dashboard')->assertJsonPath('top_produits.0.chiffre_affaires', 24000);
+    }
+
     public function test_periode_filtre_et_validation(): void
     {
         $ancienne = $this->vendre($this->vendeur, 1);

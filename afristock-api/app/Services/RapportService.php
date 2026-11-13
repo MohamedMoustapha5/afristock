@@ -41,9 +41,10 @@ class RapportService
             ->map(fn ($l) => ['vendeur' => $l->nom ?? 'Inconnu', 'nombre_ventes' => (int) $l->nb, 'chiffre_affaires' => (int) $l->ca])->all();
 
         $parProduit = DB::table('lignes_vente')
-            ->joinSub($valides()->select('ventes.id'), 'v', 'v.id', '=', 'lignes_vente.vente_id')
-            ->groupBy('lignes_vente.designation', 'lignes_vente.unite')->orderByDesc(DB::raw('SUM(lignes_vente.total)'))->limit(50)
-            ->select('lignes_vente.designation', 'lignes_vente.unite', DB::raw('SUM(lignes_vente.quantite) as quantite'), DB::raw('SUM(lignes_vente.total) as ca'))->get()
+            ->joinSub($valides()->select('ventes.id', 'ventes.sous_total', 'ventes.remise'), 'v', 'v.id', '=', 'lignes_vente.vente_id')
+            // La remise globale d'une vente est répartie au prorata de ses lignes : la somme par produit égale le chiffre d'affaires.
+            ->groupBy('lignes_vente.designation', 'lignes_vente.unite')->orderByDesc(DB::raw('SUM(lignes_vente.total * 1.0 * (v.sous_total - v.remise) / CASE WHEN v.sous_total = 0 THEN 1 ELSE v.sous_total END)'))->limit(50)
+            ->select('lignes_vente.designation', 'lignes_vente.unite', DB::raw('SUM(lignes_vente.quantite) as quantite'), DB::raw('ROUND(SUM(lignes_vente.total * 1.0 * (v.sous_total - v.remise) / CASE WHEN v.sous_total = 0 THEN 1 ELSE v.sous_total END)) as ca'))->get()
             ->map(fn ($l) => ['designation' => $l->designation, 'unite' => $l->unite, 'quantite' => (float) $l->quantite, 'chiffre_affaires' => (int) $l->ca])->all();
 
         $annulees = Vente::query()->where('statut', Vente::ANNULEE)->whereBetween('date', [$du, $au])->count();
