@@ -9,6 +9,8 @@ class Session {
     this.abonnementStatut,
     this.abonnementPlan,
     this.abonnementFin,
+    this.userId,
+    this.entrepriseId,
   });
 
   final String userNom;
@@ -19,6 +21,13 @@ class Session {
   final String? abonnementStatut;
   final String? abonnementPlan;
   final DateTime? abonnementFin;
+
+  /// Identifiants serveur : rattachent les opérations hors-ligne à leur auteur (jamais envoyées par un autre compte).
+  final int? userId;
+  final int? entrepriseId;
+
+  /// Clé du stockage local de cet utilisateur.
+  String get proprietaire => '${entrepriseId ?? 0}:${userId ?? 0}';
 
   /// Le propriétaire possède la permission joker `*`.
   bool peut(String permission) =>
@@ -47,6 +56,8 @@ class Session {
       abonnementStatut: abonnement?['statut'] as String?,
       abonnementPlan: abonnement?['plan'] as String?,
       abonnementFin: fin == null ? null : DateTime.parse(fin),
+      userId: user['id'] as int?,
+      entrepriseId: (json['entreprise'] as Map<String, dynamic>)['id'] as int?,
     );
   }
 }

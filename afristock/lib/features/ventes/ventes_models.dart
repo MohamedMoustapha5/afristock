@@ -130,6 +130,9 @@ class Vente {
 
   bool get annulee => statut == StatutVente.annulee;
 
+  /// Vente faite hors ligne, pas encore envoyée au serveur (pas de numéro de facture ni d'identifiant serveur).
+  bool get enAttente => id <= 0;
+
   factory Vente.fromJson(Map<String, dynamic> j) {
     final client = j['client'] as Map<String, dynamic>?;
     return Vente(
@@ -168,6 +171,8 @@ class Client {
   final int soldeDette;
 
   bool get doitDeLArgent => soldeDette > 0;
+
+  Map<String, dynamic> toJson() => {'id': id, 'nom': nom, 'telephone': telephone, 'adresse': adresse, 'solde_dette': soldeDette};
 
   factory Client.fromJson(Map<String, dynamic> j) => Client(
         id: j['id'] as int,

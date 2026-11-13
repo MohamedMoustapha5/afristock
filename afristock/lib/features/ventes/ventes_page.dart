@@ -7,6 +7,8 @@ import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../auth/auth_controller.dart';
+import '../hors_ligne/file_attente.dart';
+import '../hors_ligne/hors_ligne_models.dart';
 import 'ventes_models.dart';
 import 'ventes_repository.dart';
 import '../../core/langue.dart';
@@ -44,6 +46,7 @@ class VentesPage extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(Espace.l, Espace.xs, Espace.l, 96),
             children: [
               _CarteEncaisse(),
+              const _VentesAEnvoyer(),
               SizedBox(height: Espace.l),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -213,5 +216,55 @@ class _CarteVente extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+
+/// Ventes faites hors ligne, pas encore enregistrées sur le serveur : elles restent visibles ici jusqu'à leur envoi.
+class _VentesAEnvoyer extends ConsumerWidget {
+  const _VentesAEnvoyer();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final file = ref.watch(fileAttenteProvider);
+    if (file.isEmpty) return const SizedBox.shrink();
+    final texte = Theme.of(context).textTheme;
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const SizedBox(height: Espace.l),
+      SectionTitre(context.t.ventesAEnvoyer),
+      for (final o in file)
+        Card(
+          key: Key('a-envoyer-${o.id}'),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => context.push('/synchronisation'),
+            child: Padding(
+              padding: const EdgeInsets.all(Espace.m),
+              child: Row(children: [
+                IconeTeintee(
+                  o.etat == EtatOperation.conflit ? Icons.error_outline_rounded : Icons.cloud_upload_outlined,
+                  couleur: o.etat == EtatOperation.conflit ? Couleurs.danger : Couleurs.attention,
+                  taille: 40,
+                ),
+                const SizedBox(width: Espace.m),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(context.t.syncVenteTitre(formatFcfa(o.vente.total)), style: texte.titleSmall),
+                    Text(
+                      [formatDateHeure(o.creeLe), if (o.vente.clientNom != null) o.vente.clientNom!].join(' · '),
+                      style: texte.bodySmall?.copyWith(color: Couleurs.texteDiscret),
+                    ),
+                  ]),
+                ),
+                Pastille(
+                  o.etat == EtatOperation.conflit ? context.t.syncEtatConflit : context.t.syncEtatAttente,
+                  couleur: o.etat == EtatOperation.conflit ? Couleurs.danger : Couleurs.attention,
+                ),
+              ]),
+            ),
+          ),
+        ),
+    ]);
   }
 }

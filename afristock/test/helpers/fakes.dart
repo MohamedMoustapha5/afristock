@@ -1,3 +1,6 @@
+import 'package:dio/dio.dart';
+import 'package:afristock/core/stockage_local.dart';
+import 'package:afristock/features/hors_ligne/synchroniseur.dart';
 import 'package:afristock/features/notifications/notifications_models.dart';
 import 'package:afristock/features/notifications/notifications_repository.dart';
 import 'package:afristock/core/langue.dart';
@@ -748,6 +751,126 @@ TableauDeBord unTableau({bool toutes = true, bool vide = false}) {
   );
 }
 
+/// API des ventes dont on commande le réseau : coupé (`reseau`), refus du serveur (`refus`) ou panne (`panne`).
+/// Toute vente reçue est notée par identifiant : un renvoi du même identifiant ne crée pas de doublon, comme le vrai serveur.
+class VentesApiFactice implements VentesRepository {
+  bool reseau = true;
+  ApiException? refus;
+  bool panne = false;
+  int tentatives = 0;
+  final Map<String, Map<String, Object?>> recues = {};
+  final List<String> ordre = [];
+
+  @override
+  Future<Vente> creer({
+    required String uuid,
+    required List<LignePanier> lignes,
+    required List<PaiementSaisi> paiements,
+    int remise = 0,
+    int? clientId,
+  }) async {
+    tentatives++;
+    if (!reseau) throw ApiException('Impossible de joindre le serveur.', reseau: true);
+    if (panne) throw ApiException('Erreur serveur', status: 500);
+    if (refus != null) throw refus!;
+    if (!recues.containsKey(uuid)) {
+      ordre.add(uuid);
+      recues[uuid] = {'lignes': [for (final l in lignes) (l.produit.id, l.quantite, l.remise)], 'remise': remise, 'clientId': clientId, 'paiements': [for (final p in paiements) (p.mode, p.montant)]};
+    }
+    final total = lignes.fold<int>(0, (s, l) => s + l.total) - remise;
+    return uneVente(recues.length, total: total, paye: paiements.fold(0, (s, p) => s + p.montant));
+  }
+
+  @override
+  Future<Resultats<Vente>> ventes({DateTime? du, DateTime? au, String? statut, int page = 1}) async {
+    if (!reseau) throw ApiException('Impossible de joindre le serveur.', reseau: true);
+    return Resultats(const [], page: 1, derniere: 1);
+  }
+
+  @override
+  Future<Encaissements> encaissements({DateTime? du, DateTime? au}) async {
+    if (!reseau) throw ApiException('Impossible de joindre le serveur.', reseau: true);
+    return const Encaissements(total: 0);
+  }
+
+  @override
+  Future<Vente> vente(int id) => throw UnimplementedError();
+
+  @override
+  Future<Vente> annuler(int id, String motif) => throw UnimplementedError();
+
+  @override
+  Future<Uint8List> pdf(int id) => throw UnimplementedError();
+}
+
+/// API des produits : répond avec [FakeStockRepository] tant que le réseau n'est pas coupé.
+class StockApiFactice extends ApiStockRepository {
+  StockApiFactice(this.depot) : super(Dio());
+
+  final FakeStockRepository depot;
+  bool reseau = true;
+  int copies = 0;
+
+  void _verifie() {
+    if (!reseau) throw ApiException('Impossible de joindre le serveur.', reseau: true);
+  }
+
+  @override
+  Future<Resultats<Produit>> produits({String? q, String? etat, int? categorieId, bool archives = false, int page = 1}) async {
+    _verifie();
+    return depot.produits(q: q, etat: etat, categorieId: categorieId, archives: archives, page: page);
+  }
+
+  @override
+  Future<List<Produit>> catalogueComplet() async {
+    _verifie();
+    copies++;
+    return depot.items.where((p) => p.actif).toList();
+  }
+
+  @override
+  Future<Alertes> alertes() async {
+    _verifie();
+    return depot.alertes();
+  }
+
+  @override
+  Future<List<Categorie>> categories() async {
+    _verifie();
+    return depot.categories();
+  }
+}
+
+/// API des clients : répond avec [FakeClientsRepository] tant que le réseau n'est pas coupé.
+class ClientsApiFactice extends ApiClientsRepository {
+  ClientsApiFactice(this.depot) : super(Dio());
+
+  final FakeClientsRepository depot;
+  bool reseau = true;
+
+  void _verifie() {
+    if (!reseau) throw ApiException('Impossible de joindre le serveur.', reseau: true);
+  }
+
+  @override
+  Future<Resultats<Client>> clients({String? q, bool debiteurs = false, int page = 1}) async {
+    _verifie();
+    return depot.clients(q: q, debiteurs: debiteurs, page: page);
+  }
+
+  @override
+  Future<List<Client>> tousLesClients() async {
+    _verifie();
+    return depot.items;
+  }
+
+  @override
+  Future<ResumeDettes> resume() async {
+    _verifie();
+    return depot.resume();
+  }
+}
+
 /// Lance l'application connectée avec le rôle donné et des dépôts factices.
 Future<void> lancerApp(
   WidgetTester tester, {
@@ -768,6 +891,11 @@ Future<void> lancerApp(
   Future<void> Function(Uint8List, String, String)? partageFichier,
   Locale langue = const Locale('fr'),
   PreferencesLangue? preferencesLangue,
+  StockageLocal? stockageLocal,
+  List<Override> surcharges = const [],
+
+  /// `true` : garde les vrais dépôts avec copie locale et file d'attente ; fournir alors les API via [surcharges].
+  bool depotsHorsLigne = false,
 }) async {
   final depotClients = clients ?? FakeClientsRepository();
   final depotVentes = ventes ?? FakeVentesRepository();
@@ -784,17 +912,20 @@ Future<void> lancerApp(
   await tester.pumpWidget(ProviderScope(
     overrides: [
       authRepositoryProvider.overrideWithValue(auth ?? FakeAuthRepository(session)),
-      stockRepositoryProvider.overrideWithValue(stock),
+      if (!depotsHorsLigne) stockRepositoryProvider.overrideWithValue(stock),
       equipeRepositoryProvider.overrideWithValue(equipe ?? FakeEquipeRepository()),
       parametresRepositoryProvider.overrideWithValue(parametres ?? FakeParametresRepository()),
-      ventesRepositoryProvider.overrideWithValue(depotVentes),
-      clientsRepositoryProvider.overrideWithValue(depotClients),
+      if (!depotsHorsLigne) ventesRepositoryProvider.overrideWithValue(depotVentes),
+      if (!depotsHorsLigne) clientsRepositoryProvider.overrideWithValue(depotClients),
       langueInitialeProvider.overrideWithValue(langue),
       preferencesLangueProvider.overrideWithValue(preferencesLangue ?? PreferencesLangueMemoire()),
       dashboardRepositoryProvider.overrideWithValue(dashboard ?? FakeDashboardRepository()),
       rapportsRepositoryProvider.overrideWithValue(rapports ?? FakeRapportsRepository()),
       notificationsRepositoryProvider.overrideWithValue(notifications ?? FakeNotificationsRepository()),
       intervalleNotificationsProvider.overrideWithValue(null),
+      intervalleSyncProvider.overrideWithValue(null),
+      stockageLocalProvider.overrideWithValue(stockageLocal ?? StockageLocalMemoire()),
+      ...surcharges,
       partageFichierProvider.overrideWithValue(partageFichier ?? (octets, nom, mime) async {}),
       partagePdfProvider.overrideWithValue(partage ?? (octets, nom) async {}),
       tokenStorageProvider.overrideWithValue(MemoryTokenStorage(connecte ? 'jeton' : null)),

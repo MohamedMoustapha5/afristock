@@ -16,7 +16,7 @@ Une exigence est **complète** quand elle existe dans l'API **et** dans l'applic
 | 5 | Pilotage | Tableau de bord (5a), rapports et exports (5b), notifications (5c) | **terminé** (push : reliquat) | 5a, 5b validés → [5A](tests/TEST-SPRINT-5A.md), [5B](tests/TEST-SPRINT-5B.md) ; 5c à faire → [5C](tests/TEST-SPRINT-5C.md) |
 | 6 | Finalisation | Hors-ligne et synchronisation, console d'administration, abonnements, durcissement | à faire | — |
 
-**Exigences prioritaires (« M ») du MVP : 38 au total.** Complètes : **32** · partielles (il manque un détail précis, listé plus bas) : **4** · pas commencées : **2**.
+**Exigences prioritaires (« M ») du MVP : 38 au total.** Complètes : **34** · partielles (il manque un détail précis, listé plus bas) : **4** · pas commencées : **0**.
 Les 4 partielles : STK-01 (photo du produit), PAR-01 et VEN-04 (logo de l'entreprise), VEN-06 (période et détail par vendeur dans l'application).
 
 Méthode à chaque sprint : migrations + API + écrans → tests automatiques (je les lance) → documentation → **vous testez** avec le scénario fourni → on valide avant de continuer.
@@ -96,8 +96,9 @@ Méthode à chaque sprint : migrations + API + écrans → tests automatiques (j
 - [x] **Test manuel 5a par vous** → [TEST-SPRINT-5A](tests/TEST-SPRINT-5A.md)
 
 ## Sprint 6 — Hors-ligne, administration, durcissement
-- [ ] **VEN-12 / NOT-02** Mode hors-ligne : base locale (Drift), file d'attente, indicateur de synchronisation
-- [ ] **NOT-03** (S) Résolution des conflits, reprise après coupure *(les identifiants `uuid` et le rejeu idempotent existent déjà côté API)*
+- [x] **VEN-12 / NOT-02** Mode hors-ligne : copie locale du catalogue, file d'attente des ventes, indicateur de synchronisation → [fiche](fonctionnalites/HOR-mode-hors-ligne.md)
+- [x] **NOT-03** (S) Conflits (écran « À vérifier »), reprise après coupure sans doublon
+- [ ] **Test manuel 6c par vous** → [TEST-SPRINT-6C](tests/TEST-SPRINT-6C.md)
 - [x] **ADM-01** Console web Filament : entreprises, activation / suspension → [fiche](fonctionnalites/ADM-console-administration.md)
 - [x] **ADM-02** Plans d'abonnement et limites · **ADM-03** Essai gratuit configurable
 - [ ] **Test manuel 6a par vous** → [TEST-SPRINT-6A](tests/TEST-SPRINT-6A.md)
@@ -115,6 +116,7 @@ Méthode à chaque sprint : migrations + API + écrans → tests automatiques (j
 | Encaissements par période et par vendeur dans l'application | VEN-06 | Sprint 5 (rapports) |
 | Remise par ligne et paiement en plusieurs modes dans l'écran de vente (l'API les gère) | VEN-01, VEN-02 | à décider selon vos retours de test |
 | Notifications push du téléphone (Firebase) | NOT-01 | dès que le projet Firebase existe |
+| Hors ligne : stock, clients, remboursements ; base Drift chiffrée | VEN-12 | après le pilote, selon les besoins constatés |
 | Journal d'activité consultable | UTI-05 (S) | Sprint 5 ou 6 |
 
 *Réglés le 7 novembre 2026 : mot de passe oublié (par e-mail), application en français et anglais. Réglés le 6 novembre 2026 : écran Équipe (UTI-04), écran Paramètres (PAR-01 à 03), filtre par catégorie (STK-06).*
@@ -128,6 +130,6 @@ Méthode à chaque sprint : migrations + API + écrans → tests automatiques (j
 - [x] 1. Analyse et cahier des charges
 - [x] 2. Modélisation UML *(diagrammes fournis ; ceux de séquence/déploiement datent de la v1, voir [ANALYSE](ANALYSE.md))*
 - [ ] 3. Maquettes *(non reçues : l'interface suit la charte du cahier des charges)*
-- [ ] 4. Implémentation *(en cours : sprints 1 et 2 sur 6)*
+- [x] 4. Implémentation *(6 sprints terminés, en attente de vos validations 5c, 6a, 6b, 6c)*
 - [ ] 5. Tests de recette complets
 - [ ] 6. Déploiement : API en production, publication Google Play / App Store, pilote avec les premières PME

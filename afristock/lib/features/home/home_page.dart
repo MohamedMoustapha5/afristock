@@ -9,6 +9,7 @@ import '../auth/session.dart';
 import '../clients/clients_repository.dart';
 import '../dashboard/dashboard_repository.dart';
 import '../dashboard/dashboard_section.dart';
+import '../hors_ligne/file_attente.dart';
 import '../notifications/notifications_page.dart';
 import '../notifications/notifications_repository.dart';
 import '../stock/stock_providers.dart';
@@ -168,6 +169,27 @@ class _EnTete extends ConsumerWidget {
 
   final Session session;
 
+  /// Des ventes faites hors ligne et pas encore envoyées restent sur l'appareil : on prévient avant de quitter.
+  Future<void> _seDeconnecter(BuildContext context, WidgetRef ref) async {
+    final enFile = ref.read(fileAttenteProvider).length;
+    if (enFile > 0) {
+      final confirme = await showDialog<bool>(
+        context: context,
+        // L'accueil est dans un onglet (navigateur imbriqué) : on ferme la boîte avec SON contexte, sinon on fermerait l'accueil.
+        builder: (dialogue) => AlertDialog(
+          title: Text(context.t.deconnexionAttenteTitre),
+          content: Text(context.t.deconnexionAttenteMessage(enFile)),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogue, false), child: Text(context.t.communAnnuler)),
+            FilledButton(key: const Key('confirmer-deconnexion'), onPressed: () => Navigator.pop(dialogue, true), child: Text(context.t.deconnexionAttenteConfirmer)),
+          ],
+        ),
+      );
+      if (confirme != true) return;
+    }
+    await ref.read(authControllerProvider.notifier).logout();
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final texte = Theme.of(context).textTheme;
@@ -195,7 +217,7 @@ class _EnTete extends ConsumerWidget {
                       key: const Key('bouton-deconnexion'),
                       tooltip: context.t.homeSeDeconnecter,
                       icon: const Icon(Icons.logout_rounded, color: Colors.white),
-                      onPressed: () => ref.read(authControllerProvider.notifier).logout(),
+                      onPressed: () => _seDeconnecter(context, ref),
                     ),
                   ],
                 ),

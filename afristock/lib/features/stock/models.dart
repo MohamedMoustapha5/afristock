@@ -50,6 +50,37 @@ class Produit {
   final int? categorieId;
   final String? categorieNom;
 
+  /// Même forme que la réponse de l'API : sert au catalogue gardé sur l'appareil (mode hors-ligne).
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'nom': nom,
+        'reference': reference,
+        'unite': unite,
+        'prix_achat': prixAchat,
+        'prix_vente': prixVente,
+        'stock_actuel': stockActuel,
+        'seuil_alerte': seuilAlerte,
+        'etat': etat.name,
+        'actif': actif,
+        'categorie': categorieId == null ? null : {'id': categorieId, 'nom': categorieNom},
+      };
+
+  /// Copie avec un nouveau stock (l'état est recalculé).
+  Produit avecStock(double stock) => Produit(
+        id: id,
+        nom: nom,
+        unite: unite,
+        prixVente: prixVente,
+        stockActuel: stock,
+        seuilAlerte: seuilAlerte,
+        etat: stock <= 0 ? EtatStock.rupture : (seuilAlerte > 0 && stock <= seuilAlerte ? EtatStock.bas : EtatStock.ok),
+        actif: actif,
+        reference: reference,
+        prixAchat: prixAchat,
+        categorieId: categorieId,
+        categorieNom: categorieNom,
+      );
+
   factory Produit.fromJson(Map<String, dynamic> j) {
     final categorie = j['categorie'] as Map<String, dynamic>?;
     return Produit(

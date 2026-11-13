@@ -7,7 +7,7 @@ import 'token_storage.dart';
 
 /// Erreur renvoyée par l'API, déjà traduite en message affichable.
 class ApiException implements Exception {
-  ApiException(this.message, {this.status, this.code, this.fieldErrors = const {}});
+  ApiException(this.message, {this.status, this.code, this.fieldErrors = const {}, this.reseau = false});
 
   final String message;
   final int? status;
@@ -18,15 +18,17 @@ class ApiException implements Exception {
   /// Erreurs de validation par champ (HTTP 422).
   final Map<String, String> fieldErrors;
 
+  /// Aucune réponse du serveur (pas de connexion, serveur éteint, délai dépassé) : l'opération n'a pas été traitée
+  /// et peut être rejouée plus tard. C'est ce qui déclenche le mode hors-ligne.
+  final bool reseau;
+
   /// Le jeton n'est plus valable ou le compte n'a plus accès : il faut se reconnecter.
   bool get sessionInvalide => status == 401 || code == 'compte_inactif';
 
   factory ApiException.fromDio(DioException e) {
     final data = e.response?.data;
     if (e.response == null) {
-      return ApiException(
-        Langue.textes.erreurReseau,
-      );
+      return ApiException(Langue.textes.erreurReseau, reseau: true);
     }
 
     final champs = <String, String>{};
@@ -65,6 +67,10 @@ Future<T> appelApi<T>(Future<T> Function() action) async {
 /// abonnement expiré) : le contrôleur d'authentification renvoie alors à la connexion.
 final sessionRefuseeProvider = StateProvider<int>((ref) => 0);
 
+/// `true` quand le dernier appel au serveur n'a reçu aucune réponse (hors connexion) : mode hors-ligne.
+/// Mis à jour par chaque requête, réussie ou non, et par la synchronisation.
+final horsLigneProvider = StateProvider<bool>((ref) => false);
+
 final dioProvider = Provider<Dio>((ref) {
   final dio = Dio(BaseOptions(
     baseUrl: apiBaseUrl,
@@ -79,8 +85,14 @@ final dioProvider = Provider<Dio>((ref) {
     final token = await ref.read(tokenStorageProvider).read();
     if (token != null) options.headers['Authorization'] = 'Bearer $token';
     handler.next(options);
+  }, onResponse: (reponse, handler) {
+    if (ref.read(horsLigneProvider)) ref.read(horsLigneProvider.notifier).state = false;
+    handler.next(reponse);
   }, onError: (erreur, handler) {
     final reponse = erreur.response;
+    // Une réponse d'erreur (401, 422, 500...) prouve que le serveur est joignable ; sans réponse, on est hors ligne.
+    final horsLigne = reponse == null;
+    if (ref.read(horsLigneProvider) != horsLigne) ref.read(horsLigneProvider.notifier).state = horsLigne;
     final aEnvoyeUnJeton = erreur.requestOptions.headers.containsKey('Authorization');
     final donnees = reponse?.data;
     final refusee = reponse?.statusCode == 401 ||

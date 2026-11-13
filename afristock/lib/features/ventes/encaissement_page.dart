@@ -50,6 +50,27 @@ class _EncaissementPageState extends ConsumerState<EncaissementPage> {
             clientId: panier.client?.id,
           );
 
+      if (vente.enAttente) {
+        // Pas de connexion : la vente est gardée sur l'appareil et partira dès que le réseau revient.
+        ref.read(panierProvider.notifier).vider();
+        ref.invalidate(caisseProduitsProvider);
+        if (!mounted) return;
+        setState(() => _enCours = false); // le bouton ne tourne plus pendant que la confirmation est affichée
+        await showDialog<void>(
+          context: context,
+          builder: (_) => AlertDialog(
+            icon: const Icon(Icons.cloud_off_rounded, color: Couleurs.attention, size: 36),
+            title: Text(context.t.venteHorsLigneTitre),
+            content: Text(context.t.venteHorsLigneMessage(formatFcfa(vente.total))),
+            actions: [
+              FilledButton(key: const Key('ok-vente-hors-ligne'), onPressed: () => Navigator.pop(context), child: Text(context.t.venteHorsLigneOk)),
+            ],
+          ),
+        );
+        if (mounted) GoRouter.of(context).go('/ventes');
+        return;
+      }
+
       ref.read(panierProvider.notifier).vider();
       ref.invalidate(ventesProvider);
       ref.invalidate(encaissementsJourProvider);

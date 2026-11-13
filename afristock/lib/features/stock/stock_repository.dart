@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api_client.dart';
+import '../hors_ligne/catalogue_local.dart';
+import '../hors_ligne/repositories_hors_ligne.dart';
 import 'models.dart';
 
 abstract class StockRepository {
@@ -157,7 +159,25 @@ class ApiStockRepository implements StockRepository {
         final r = await _dio.get('/produits/alertes');
         return Alertes.fromJson(r.data as Map<String, dynamic>);
       });
+
+  /// Tous les produits actifs (200 par page) : copie gardée sur l'appareil pour vendre sans connexion.
+  Future<List<Produit>> catalogueComplet() => appelApi(() async {
+        final tous = <Produit>[];
+        var page = 1;
+        while (true) {
+          final r = await _dio.get('/produits', queryParameters: {'page': page, 'per_page': 200});
+          final p = _page(r, Produit.fromJson);
+          tous.addAll(p.items);
+          if (!p.aSuite) return tous;
+          page++;
+        }
+      });
 }
 
-final stockRepositoryProvider =
-    Provider<StockRepository>((ref) => ApiStockRepository(ref.watch(dioProvider)));
+/// Accès direct au serveur, sans copie locale : utilisé par la synchronisation.
+final stockApiProvider = Provider<ApiStockRepository>((ref) => ApiStockRepository(ref.watch(dioProvider)));
+
+/// Hors ligne, les produits viennent de la copie gardée sur l'appareil (voir `hors_ligne/`).
+final stockRepositoryProvider = Provider<StockRepository>(
+  (ref) => StockRepositoryHorsLigne(ref.watch(stockApiProvider), ref.watch(catalogueLocalProvider)),
+);

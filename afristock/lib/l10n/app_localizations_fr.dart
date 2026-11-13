@@ -362,6 +362,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboardVsHier => 'vs hier';
 
   @override
+  String get deconnexionAttenteConfirmer => 'Se déconnecter';
+
+  @override
+  String deconnexionAttenteMessage(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ventes sont gardées',
+      one: '1 vente est gardée',
+    );
+    return '$_temp0 sur cet appareil et sera envoyée à votre prochaine connexion avec ce compte.';
+  }
+
+  @override
+  String get deconnexionAttenteTitre => 'Des ventes n\'ont pas été envoyées';
+
+  @override
   String dettesCarteARecevoir(String montant) {
     return 'À recevoir : $montant';
   }
@@ -1299,6 +1316,112 @@ class AppLocalizationsFr extends AppLocalizations {
   String get statutPayee => 'Payée';
 
   @override
+  String syncAEnvoyer(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ventes à envoyer',
+      one: '1 vente à envoyer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncAVerifier(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ventes à vérifier',
+      one: '1 vente à vérifier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncAbandonner => 'Abandonner';
+
+  @override
+  String get syncAbandonnerMessage =>
+      'Elle n\'a pas été enregistrée sur le serveur : elle disparaît de cet appareil et le stock n\'est pas modifié.';
+
+  @override
+  String get syncAbandonnerTitre => 'Abandonner cette vente ?';
+
+  @override
+  String get syncConflitExplication =>
+      'Le serveur a refusé cette vente. Corrigez la cause (par exemple réapprovisionnez le stock) puis réessayez, ou abandonnez-la.';
+
+  @override
+  String get syncConnecte => 'Connecté au serveur';
+
+  @override
+  String syncCreeLe(String date) {
+    return 'Faite le $date';
+  }
+
+  @override
+  String syncDerniere(String date) {
+    return 'Dernière synchronisation : $date';
+  }
+
+  @override
+  String get syncEnCours => 'Synchronisation en cours…';
+
+  @override
+  String get syncEtatAttente => 'En attente';
+
+  @override
+  String get syncEtatConflit => 'À vérifier';
+
+  @override
+  String get syncHorsLigne => 'Hors ligne';
+
+  @override
+  String syncHorsLigneAttente(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ventes en attente',
+      one: '1 vente en attente',
+    );
+    return 'Hors ligne · $_temp0';
+  }
+
+  @override
+  String get syncJamais => 'Pas encore de synchronisation';
+
+  @override
+  String get syncMaintenant => 'Synchroniser maintenant';
+
+  @override
+  String syncPaye(String paye) {
+    return 'Payé : $paye';
+  }
+
+  @override
+  String syncPayeReste(String paye, String reste) {
+    return 'Payé : $paye · reste $reste';
+  }
+
+  @override
+  String get syncReessayer => 'Réessayer';
+
+  @override
+  String get syncTitre => 'Synchronisation';
+
+  @override
+  String get syncToutAJour => 'Tout est synchronisé';
+
+  @override
+  String get syncToutAJourAide =>
+      'Les ventes faites sans connexion apparaîtront ici jusqu\'à leur envoi.';
+
+  @override
+  String syncVenteTitre(String montant) {
+    return 'Vente de $montant';
+  }
+
+  @override
   String get uniteBouteille => 'bouteille';
 
   @override
@@ -1344,10 +1467,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String get venteGarder => 'Garder la vente';
 
   @override
+  String venteHorsLigneMessage(String montant) {
+    return '$montant : la vente est gardée sur cet appareil et sera envoyée dès le retour de la connexion.';
+  }
+
+  @override
+  String get venteHorsLigneOk => 'Compris';
+
+  @override
+  String get venteHorsLigneTitre => 'Vente enregistrée hors ligne';
+
+  @override
   String get venteMotifCourt => 'Expliquez le motif (3 caractères minimum)';
 
   @override
   String get venteTitreDefaut => 'Vente';
+
+  @override
+  String get ventesAEnvoyer => 'À envoyer';
+
+  @override
+  String get ventesAEnvoyerAide =>
+      'Faites hors ligne, pas encore enregistrées sur le serveur';
 
   @override
   String get ventesAppuyerVendre =>

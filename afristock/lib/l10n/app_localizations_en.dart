@@ -360,6 +360,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardVsHier => 'vs yesterday';
 
   @override
+  String get deconnexionAttenteConfirmer => 'Sign out';
+
+  @override
+  String deconnexionAttenteMessage(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n sales are kept',
+      one: '1 sale is kept',
+    );
+    return '$_temp0 on this device and will be sent the next time you sign in with this account.';
+  }
+
+  @override
+  String get deconnexionAttenteTitre => 'Some sales have not been sent';
+
+  @override
   String dettesCarteARecevoir(String montant) {
     return 'To receive: $montant';
   }
@@ -1288,6 +1305,112 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statutPayee => 'Paid';
 
   @override
+  String syncAEnvoyer(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n sales to send',
+      one: '1 sale to send',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncAVerifier(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n sales to check',
+      one: '1 sale to check',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncAbandonner => 'Abandon';
+
+  @override
+  String get syncAbandonnerMessage =>
+      'It was not saved on the server: it disappears from this device and the stock is not changed.';
+
+  @override
+  String get syncAbandonnerTitre => 'Abandon this sale?';
+
+  @override
+  String get syncConflitExplication =>
+      'The server refused this sale. Fix the cause (for example restock the item) then try again, or abandon it.';
+
+  @override
+  String get syncConnecte => 'Connected to the server';
+
+  @override
+  String syncCreeLe(String date) {
+    return 'Made on $date';
+  }
+
+  @override
+  String syncDerniere(String date) {
+    return 'Last synchronization: $date';
+  }
+
+  @override
+  String get syncEnCours => 'Synchronizing…';
+
+  @override
+  String get syncEtatAttente => 'Waiting';
+
+  @override
+  String get syncEtatConflit => 'To check';
+
+  @override
+  String get syncHorsLigne => 'Offline';
+
+  @override
+  String syncHorsLigneAttente(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n sales waiting',
+      one: '1 sale waiting',
+    );
+    return 'Offline · $_temp0';
+  }
+
+  @override
+  String get syncJamais => 'Not synchronized yet';
+
+  @override
+  String get syncMaintenant => 'Synchronize now';
+
+  @override
+  String syncPaye(String paye) {
+    return 'Paid: $paye';
+  }
+
+  @override
+  String syncPayeReste(String paye, String reste) {
+    return 'Paid: $paye · $reste remaining';
+  }
+
+  @override
+  String get syncReessayer => 'Try again';
+
+  @override
+  String get syncTitre => 'Synchronization';
+
+  @override
+  String get syncToutAJour => 'Everything is synchronized';
+
+  @override
+  String get syncToutAJourAide =>
+      'Sales made without a connection will appear here until they are sent.';
+
+  @override
+  String syncVenteTitre(String montant) {
+    return 'Sale of $montant';
+  }
+
+  @override
   String get uniteBouteille => 'bottle';
 
   @override
@@ -1333,10 +1456,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get venteGarder => 'Keep the sale';
 
   @override
+  String venteHorsLigneMessage(String montant) {
+    return '$montant: the sale is kept on this device and will be sent as soon as the connection is back.';
+  }
+
+  @override
+  String get venteHorsLigneOk => 'Got it';
+
+  @override
+  String get venteHorsLigneTitre => 'Sale saved offline';
+
+  @override
   String get venteMotifCourt => 'Explain the reason (3 characters minimum)';
 
   @override
   String get venteTitreDefaut => 'Sale';
+
+  @override
+  String get ventesAEnvoyer => 'To send';
+
+  @override
+  String get ventesAEnvoyerAide => 'Made offline, not yet saved on the server';
 
   @override
   String get ventesAppuyerVendre => 'Tap “Sell” to record the first one.';

@@ -4,6 +4,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api_client.dart';
+import '../hors_ligne/catalogue_local.dart';
+import '../hors_ligne/file_attente.dart';
+import '../hors_ligne/repositories_hors_ligne.dart';
 import '../stock/models.dart';
 import 'ventes_models.dart';
 
@@ -107,8 +110,18 @@ class ApiVentesRepository implements VentesRepository {
       });
 }
 
-final ventesRepositoryProvider =
-    Provider<VentesRepository>((ref) => ApiVentesRepository(ref.watch(dioProvider)));
+/// Accès direct au serveur, sans file d'attente : utilisé par la synchronisation (qui gère elle-même les échecs).
+final ventesApiProvider = Provider<VentesRepository>((ref) => ApiVentesRepository(ref.watch(dioProvider)));
+
+/// Sans connexion, une vente est gardée sur l'appareil puis renvoyée (voir `hors_ligne/`).
+final ventesRepositoryProvider = Provider<VentesRepository>(
+  (ref) => VentesRepositoryHorsLigne(
+    ref.watch(ventesApiProvider),
+    ref.watch(catalogueLocalProvider),
+    ref.watch(proprietaireProvider),
+    (operation) => ref.read(fileAttenteProvider.notifier).ajouter(operation),
+  ),
+);
 
 /// Ventes de la période choisie ; `null` = toutes.
 enum PeriodeVentes { aujourdhui, toutes, annulees }

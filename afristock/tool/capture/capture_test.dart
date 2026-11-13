@@ -10,7 +10,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'dart:convert';
+
+import 'package:afristock/core/api_client.dart';
+import 'package:afristock/core/stockage_local.dart';
+import 'package:afristock/features/clients/clients_repository.dart';
+import 'package:afristock/features/hors_ligne/hors_ligne_models.dart';
 import 'package:afristock/features/notifications/notifications_models.dart';
+import 'package:afristock/features/stock/stock_repository.dart';
+import 'package:afristock/features/ventes/panier.dart';
+import 'package:afristock/features/ventes/ventes_repository.dart';
 
 import '../../test/helpers/fakes.dart';
 
@@ -70,6 +79,7 @@ void main() {
   tableauDeBordCaptures();
   languesCaptures();
   notificationsCaptures();
+  horsLigneCaptures();
   setUpAll(() async {
     expect(_sortie, isNotEmpty, reason: 'définir --dart-define=CAPTURE_DIR=...');
     Directory(_sortie).createSync(recursive: true);
@@ -307,5 +317,37 @@ void notificationsCaptures() {
     await t.tap(find.byKey(const Key('cloche-notifications')));
     await t.pumpAndSettle();
     await _photo(t, '41-notifications');
+  });
+}
+
+void horsLigneCaptures() {
+  testWidgets('50 hors ligne', (t) async {
+    await _taille(t, 390, 900);
+    final riz = unProduit(1, 'Riz 25kg', stock: 20, unite: 'sac', prixVente: 13500);
+    OperationEnAttente op(String id, {EtatOperation etat = EtatOperation.enAttente, String? erreur, int q = 2}) => OperationEnAttente(
+          id: id, proprietaire: '0:0', creeLe: DateTime.now().subtract(const Duration(minutes: 12)), etat: etat, erreur: erreur,
+          vente: VenteHorsLigne(
+            lignes: [LigneHorsLigne.depuis(LignePanier(produit: riz, quantite: q.toDouble()))],
+            paiements: [PaiementSaisi(ModePaiement.especes, 13500)],
+            total: 13500 * q, clientNom: 'Chantier Bonabéri', clientId: 7,
+          ),
+        );
+    final stockage = StockageLocalMemoire()
+      ..donnees['file_attente'] = jsonEncode([
+        op('a').toJson(),
+        op('b', etat: EtatOperation.conflit, erreur: 'Stock insuffisant pour « Riz 25kg » : il en reste 1 sac.', q: 3).toJson(),
+      ]);
+    final stockApi = StockApiFactice(_depot());
+    await lancerApp(t, session: sessionRole('vendeur', entreprise: 'Boutique Démo Mama Ngo'), stock: stockApi.depot, largeur: 390, configurerVue: false,
+        stockageLocal: stockage, depotsHorsLigne: true, surcharges: [
+          ventesApiProvider.overrideWithValue(VentesApiFactice()),
+          stockApiProvider.overrideWithValue(stockApi),
+          clientsApiProvider.overrideWithValue(ClientsApiFactice(FakeClientsRepository())),
+          horsLigneProvider.overrideWith((ref) => true),
+        ]);
+    await _photo(t, '50-accueil-hors-ligne');
+    await t.tap(find.byKey(const Key('bandeau-reseau')));
+    await t.pumpAndSettle();
+    await _photo(t, '51-synchronisation');
   });
 }

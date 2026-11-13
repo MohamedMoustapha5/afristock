@@ -28,6 +28,7 @@ Une fiche par fonctionnalité (rôle, API, règles, écrans, limites, tests), mi
 | Langues | [Français et anglais](fonctionnalites/I18N-langues.md) |
 | Notifications | [Stock bas, rupture, dette échue](fonctionnalites/NOT-notifications.md) |
 | Administration | [Console d'administration](fonctionnalites/ADM-console-administration.md) |
+| Hors ligne | [Ventes sans connexion et synchronisation](fonctionnalites/HOR-mode-hors-ligne.md) |
 | Transverse | [Isolation des entreprises et session](fonctionnalites/TRANSVERSE-isolation-et-session.md) |
 
 ## Tests manuels (à faire par vous)
@@ -44,3 +45,4 @@ Une fiche par fonctionnalité (rôle, API, règles, écrans, limites, tests), mi
 | 5c | [Notifications](tests/TEST-SPRINT-5C.md) | à faire |
 | 6a | [Console d'administration](tests/TEST-SPRINT-6A.md) | à faire |
 | 6b | [Sécurité, sauvegardes, performance](tests/TEST-SPRINT-6B.md) | à faire |
+| 6c | [Mode hors-ligne](tests/TEST-SPRINT-6C.md) | à faire |

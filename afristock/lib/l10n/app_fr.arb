@@ -201,6 +201,16 @@
         }
     },
     "dashboardVsHier": "vs hier",
+    "deconnexionAttenteConfirmer": "Se déconnecter",
+    "deconnexionAttenteMessage": "{n, plural, =1{1 vente est gardée} other{{n} ventes sont gardées}} sur cet appareil et sera envoyée à votre prochaine connexion avec ce compte.",
+    "@deconnexionAttenteMessage": {
+        "placeholders": {
+            "n": {
+                "type": "int"
+            }
+        }
+    },
+    "deconnexionAttenteTitre": "Des ventes n'ont pas été envoyées",
     "dettesCarteARecevoir": "À recevoir : {montant}",
     "@dettesCarteARecevoir": {
         "placeholders": {
@@ -788,6 +798,88 @@
     "statutImpayee": "Impayée",
     "statutPartielle": "Partielle",
     "statutPayee": "Payée",
+    "syncAEnvoyer": "{n, plural, =1{1 vente à envoyer} other{{n} ventes à envoyer}}",
+    "@syncAEnvoyer": {
+        "placeholders": {
+            "n": {
+                "type": "int"
+            }
+        }
+    },
+    "syncAVerifier": "{n, plural, =1{1 vente à vérifier} other{{n} ventes à vérifier}}",
+    "@syncAVerifier": {
+        "placeholders": {
+            "n": {
+                "type": "int"
+            }
+        }
+    },
+    "syncAbandonner": "Abandonner",
+    "syncAbandonnerMessage": "Elle n'a pas été enregistrée sur le serveur : elle disparaît de cet appareil et le stock n'est pas modifié.",
+    "syncAbandonnerTitre": "Abandonner cette vente ?",
+    "syncConflitExplication": "Le serveur a refusé cette vente. Corrigez la cause (par exemple réapprovisionnez le stock) puis réessayez, ou abandonnez-la.",
+    "syncConnecte": "Connecté au serveur",
+    "syncCreeLe": "Faite le {date}",
+    "@syncCreeLe": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "syncDerniere": "Dernière synchronisation : {date}",
+    "@syncDerniere": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "syncEnCours": "Synchronisation en cours…",
+    "syncEtatAttente": "En attente",
+    "syncEtatConflit": "À vérifier",
+    "syncHorsLigne": "Hors ligne",
+    "syncHorsLigneAttente": "Hors ligne · {n, plural, =1{1 vente en attente} other{{n} ventes en attente}}",
+    "@syncHorsLigneAttente": {
+        "placeholders": {
+            "n": {
+                "type": "int"
+            }
+        }
+    },
+    "syncJamais": "Pas encore de synchronisation",
+    "syncMaintenant": "Synchroniser maintenant",
+    "syncPaye": "Payé : {paye}",
+    "@syncPaye": {
+        "placeholders": {
+            "paye": {
+                "type": "String"
+            }
+        }
+    },
+    "syncPayeReste": "Payé : {paye} · reste {reste}",
+    "@syncPayeReste": {
+        "placeholders": {
+            "paye": {
+                "type": "String"
+            },
+            "reste": {
+                "type": "String"
+            }
+        }
+    },
+    "syncReessayer": "Réessayer",
+    "syncTitre": "Synchronisation",
+    "syncToutAJour": "Tout est synchronisé",
+    "syncToutAJourAide": "Les ventes faites sans connexion apparaîtront ici jusqu'à leur envoi.",
+    "syncVenteTitre": "Vente de {montant}",
+    "@syncVenteTitre": {
+        "placeholders": {
+            "montant": {
+                "type": "String"
+            }
+        }
+    },
     "uniteBouteille": "bouteille",
     "uniteCarton": "carton",
     "uniteLitre": "litre",
@@ -809,8 +901,20 @@
     "venteAnnulerTitre": "Annuler cette vente ?",
     "venteEnregistree": "Vente enregistrée.",
     "venteGarder": "Garder la vente",
+    "venteHorsLigneMessage": "{montant} : la vente est gardée sur cet appareil et sera envoyée dès le retour de la connexion.",
+    "@venteHorsLigneMessage": {
+        "placeholders": {
+            "montant": {
+                "type": "String"
+            }
+        }
+    },
+    "venteHorsLigneOk": "Compris",
+    "venteHorsLigneTitre": "Vente enregistrée hors ligne",
     "venteMotifCourt": "Expliquez le motif (3 caractères minimum)",
     "venteTitreDefaut": "Vente",
+    "ventesAEnvoyer": "À envoyer",
+    "ventesAEnvoyerAide": "Faites hors ligne, pas encore enregistrées sur le serveur",
     "ventesAppuyerVendre": "Appuyez sur « Vendre » pour enregistrer la première.",
     "ventesAucune": "Aucune vente pour le moment.",
     "ventesAucuneAnnulee": "Aucune vente annulée.",

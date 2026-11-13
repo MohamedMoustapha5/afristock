@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api_client.dart';
+import '../hors_ligne/catalogue_local.dart';
+import '../hors_ligne/repositories_hors_ligne.dart';
 import '../stock/models.dart';
 import '../ventes/ventes_models.dart';
 import 'clients_models.dart';
@@ -55,6 +57,18 @@ class ApiClientsRepository implements ClientsRepository {
         );
       });
 
+  /// Tous les clients (50 par page) : copie gardée sur l'appareil pour vendre à crédit sans connexion.
+  Future<List<Client>> tousLesClients() => appelApi(() async {
+        final tous = <Client>[];
+        var page = 1;
+        while (true) {
+          final p = await clients(page: page);
+          tous.addAll(p.items);
+          if (!p.aSuite) return tous;
+          page++;
+        }
+      });
+
   @override
   Future<Client> creer({required String nom, String? telephone, String? adresse}) =>
       appelApi(() async => _client(await _dio.post('/clients', data: {'nom': nom, 'telephone': telephone, 'adresse': adresse})));
@@ -104,8 +118,12 @@ class ApiClientsRepository implements ClientsRepository {
       appelApi(() async => ResumeDettes.fromJson((await _dio.get('/dettes/resume')).data as Map<String, dynamic>));
 }
 
-final clientsRepositoryProvider =
-    Provider<ClientsRepository>((ref) => ApiClientsRepository(ref.watch(dioProvider)));
+/// Accès direct au serveur, sans copie locale : utilisé par la synchronisation.
+final clientsApiProvider = Provider<ApiClientsRepository>((ref) => ApiClientsRepository(ref.watch(dioProvider)));
+
+final clientsRepositoryProvider = Provider<ClientsRepository>(
+  (ref) => ClientsRepositoryHorsLigne(ref.watch(clientsApiProvider), ref.watch(catalogueLocalProvider)),
+);
 
 /// Texte saisi dans la recherche de la liste des clients.
 final rechercheClientsProvider = StateProvider<String>((ref) => '');

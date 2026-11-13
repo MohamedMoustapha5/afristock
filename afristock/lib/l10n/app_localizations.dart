@@ -698,6 +698,24 @@ abstract class AppLocalizations {
   /// **'vs hier'**
   String get dashboardVsHier;
 
+  /// No description provided for @deconnexionAttenteConfirmer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se déconnecter'**
+  String get deconnexionAttenteConfirmer;
+
+  /// No description provided for @deconnexionAttenteMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{1 vente est gardée} other{{n} ventes sont gardées}} sur cet appareil et sera envoyée à votre prochaine connexion avec ce compte.'**
+  String deconnexionAttenteMessage(int n);
+
+  /// No description provided for @deconnexionAttenteTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des ventes n\'ont pas été envoyées'**
+  String get deconnexionAttenteTitre;
+
   /// No description provided for @dettesCarteARecevoir.
   ///
   /// In fr, this message translates to:
@@ -2293,6 +2311,144 @@ abstract class AppLocalizations {
   /// **'Payée'**
   String get statutPayee;
 
+  /// No description provided for @syncAEnvoyer.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{1 vente à envoyer} other{{n} ventes à envoyer}}'**
+  String syncAEnvoyer(int n);
+
+  /// No description provided for @syncAVerifier.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{1 vente à vérifier} other{{n} ventes à vérifier}}'**
+  String syncAVerifier(int n);
+
+  /// No description provided for @syncAbandonner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abandonner'**
+  String get syncAbandonner;
+
+  /// No description provided for @syncAbandonnerMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Elle n\'a pas été enregistrée sur le serveur : elle disparaît de cet appareil et le stock n\'est pas modifié.'**
+  String get syncAbandonnerMessage;
+
+  /// No description provided for @syncAbandonnerTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abandonner cette vente ?'**
+  String get syncAbandonnerTitre;
+
+  /// No description provided for @syncConflitExplication.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le serveur a refusé cette vente. Corrigez la cause (par exemple réapprovisionnez le stock) puis réessayez, ou abandonnez-la.'**
+  String get syncConflitExplication;
+
+  /// No description provided for @syncConnecte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connecté au serveur'**
+  String get syncConnecte;
+
+  /// No description provided for @syncCreeLe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faite le {date}'**
+  String syncCreeLe(String date);
+
+  /// No description provided for @syncDerniere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernière synchronisation : {date}'**
+  String syncDerniere(String date);
+
+  /// No description provided for @syncEnCours.
+  ///
+  /// In fr, this message translates to:
+  /// **'Synchronisation en cours…'**
+  String get syncEnCours;
+
+  /// No description provided for @syncEtatAttente.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get syncEtatAttente;
+
+  /// No description provided for @syncEtatConflit.
+  ///
+  /// In fr, this message translates to:
+  /// **'À vérifier'**
+  String get syncEtatConflit;
+
+  /// No description provided for @syncHorsLigne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors ligne'**
+  String get syncHorsLigne;
+
+  /// No description provided for @syncHorsLigneAttente.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors ligne · {n, plural, =1{1 vente en attente} other{{n} ventes en attente}}'**
+  String syncHorsLigneAttente(int n);
+
+  /// No description provided for @syncJamais.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de synchronisation'**
+  String get syncJamais;
+
+  /// No description provided for @syncMaintenant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Synchroniser maintenant'**
+  String get syncMaintenant;
+
+  /// No description provided for @syncPaye.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé : {paye}'**
+  String syncPaye(String paye);
+
+  /// No description provided for @syncPayeReste.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé : {paye} · reste {reste}'**
+  String syncPayeReste(String paye, String reste);
+
+  /// No description provided for @syncReessayer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get syncReessayer;
+
+  /// No description provided for @syncTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Synchronisation'**
+  String get syncTitre;
+
+  /// No description provided for @syncToutAJour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout est synchronisé'**
+  String get syncToutAJour;
+
+  /// No description provided for @syncToutAJourAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les ventes faites sans connexion apparaîtront ici jusqu\'à leur envoi.'**
+  String get syncToutAJourAide;
+
+  /// No description provided for @syncVenteTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vente de {montant}'**
+  String syncVenteTitre(String montant);
+
   /// No description provided for @uniteBouteille.
   ///
   /// In fr, this message translates to:
@@ -2377,6 +2533,24 @@ abstract class AppLocalizations {
   /// **'Garder la vente'**
   String get venteGarder;
 
+  /// No description provided for @venteHorsLigneMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'{montant} : la vente est gardée sur cet appareil et sera envoyée dès le retour de la connexion.'**
+  String venteHorsLigneMessage(String montant);
+
+  /// No description provided for @venteHorsLigneOk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compris'**
+  String get venteHorsLigneOk;
+
+  /// No description provided for @venteHorsLigneTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vente enregistrée hors ligne'**
+  String get venteHorsLigneTitre;
+
   /// No description provided for @venteMotifCourt.
   ///
   /// In fr, this message translates to:
@@ -2388,6 +2562,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vente'**
   String get venteTitreDefaut;
+
+  /// No description provided for @ventesAEnvoyer.
+  ///
+  /// In fr, this message translates to:
+  /// **'À envoyer'**
+  String get ventesAEnvoyer;
+
+  /// No description provided for @ventesAEnvoyerAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faites hors ligne, pas encore enregistrées sur le serveur'**
+  String get ventesAEnvoyerAide;
 
   /// No description provided for @ventesAppuyerVendre.
   ///

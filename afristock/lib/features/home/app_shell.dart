@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/theme.dart';
 import '../auth/auth_controller.dart';
+import '../hors_ligne/hors_ligne_widgets.dart';
 import '../reglages/reglages_page.dart';
 import '../../core/langue.dart';
 
@@ -42,12 +43,15 @@ class AppShell extends ConsumerWidget {
           initialLocation: destinations[i].$1 == navigationShell.currentIndex,
         );
 
-    if (destinations.length < 2) return Scaffold(body: navigationShell);
+    // Bandeau « hors ligne / à envoyer » au-dessus de l'écran courant ; la synchronisation tourne tant que l'utilisateur est connecté.
+    final contenu = ContenuAvecBandeau(child: navigationShell);
+
+    if (destinations.length < 2) return DeclencheurSync(child: Scaffold(body: contenu));
 
     final large = MediaQuery.sizeOf(context).width >= largeurRail;
 
     if (large) {
-      return Scaffold(
+      return DeclencheurSync(child: Scaffold(
         body: Row(
           children: [
             NavigationRail(
@@ -64,14 +68,14 @@ class AppShell extends ConsumerWidget {
               ],
             ),
             const VerticalDivider(width: 1),
-            Expanded(child: navigationShell),
+            Expanded(child: contenu),
           ],
         ),
-      );
+      ));
     }
 
-    return Scaffold(
-      body: navigationShell,
+    return DeclencheurSync(child: Scaffold(
+      body: contenu,
       bottomNavigationBar: DecoratedBox(
         decoration: const BoxDecoration(border: Border(top: BorderSide(color: Couleurs.bordure))),
         child: NavigationBar(
@@ -83,6 +87,6 @@ class AppShell extends ConsumerWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }
