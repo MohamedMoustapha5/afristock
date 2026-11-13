@@ -18,7 +18,6 @@ import 'package:afristock/features/clients/clients_repository.dart';
 import 'package:afristock/features/hors_ligne/hors_ligne_models.dart';
 import 'package:afristock/features/notifications/notifications_models.dart';
 import 'package:afristock/features/stock/stock_repository.dart';
-import 'package:afristock/features/ventes/panier.dart';
 import 'package:afristock/features/ventes/ventes_repository.dart';
 
 import '../../test/helpers/fakes.dart';
