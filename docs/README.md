@@ -6,6 +6,8 @@
 ## Pour travailler
 - **[DEMARRAGE.md](DEMARRAGE.md)** — lancer l'API et l'application, lancer les tests, problèmes connus de l'environnement
 
+- **[SECURITE-SAUVEGARDE-PERFORMANCE.md](SECURITE-SAUVEGARDE-PERFORMANCE.md)** — audit de sécurité, liste de mise en production, sauvegardes, mesures de performance
+
 ## Comprendre le projet
 - **[ANALYSE.md](ANALYSE.md)** — synthèse du cahier des charges : architecture, base de données, fonctionnalités
 - **[DESIGN.md](DESIGN.md)** — charte, composants et principes visuels de l'application
@@ -41,3 +43,4 @@ Une fiche par fonctionnalité (rôle, API, règles, écrans, limites, tests), mi
 | 5b+ | [Langues et mot de passe oublié](tests/TEST-LANGUES-MDP.md) | validé |
 | 5c | [Notifications](tests/TEST-SPRINT-5C.md) | à faire |
 | 6a | [Console d'administration](tests/TEST-SPRINT-6A.md) | à faire |
+| 6b | [Sécurité, sauvegardes, performance](tests/TEST-SPRINT-6B.md) | à faire |

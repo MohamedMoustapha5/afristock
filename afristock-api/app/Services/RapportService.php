@@ -19,8 +19,11 @@ class RapportService
 {
     public function __construct(private readonly EncaissementService $encaissements) {}
 
-    /** RAP-01 : ventes de la période (annulées exclues des totaux, listées dans le détail). */
-    public function ventes(Carbon $du, Carbon $au): array
+    /**
+     * RAP-01 : ventes de la période (annulées exclues des totaux, listées dans le détail).
+     * Le détail ligne par ligne (jusqu'à des dizaines de milliers de ventes) n'est construit que pour les exports.
+     */
+    public function ventes(Carbon $du, Carbon $au, bool $detail = false): array
     {
         $valides = fn () => Vente::query()->where('ventes.statut', '!=', Vente::ANNULEE)->whereBetween('ventes.date', [$du, $au]);
 
@@ -45,15 +48,7 @@ class RapportService
 
         $annulees = Vente::query()->where('statut', Vente::ANNULEE)->whereBetween('date', [$du, $au])->count();
 
-        $detail = Vente::query()->with(['client:id,nom', 'vendeur:id,nom'])->whereBetween('date', [$du, $au])->orderBy('date')->orderBy('id')->get();
-        $libelles = [Vente::SOLDEE => __('Soldée'), Vente::PARTIELLE => __('Partielle'), Vente::IMPAYEE => __('Impayée'), Vente::ANNULEE => __('Annulée')];
-
-        $lignes = $detail->map(fn (Vente $v) => [
-            $v->numero, $v->date->format('d/m/Y H:i'), $v->client?->nom ?? __('Client de passage'), $v->vendeur?->nom ?? '—',
-            $v->total, $v->tva, $v->montant_paye, $v->estAnnulee() ? 0 : $v->resteAPayer(), $libelles[$v->statut] ?? $v->statut,
-        ])->all();
-
-        $actives = $detail->reject(fn (Vente $v) => $v->estAnnulee());
+        $sections = $detail ? [$this->detailVentes($du, $au)] : [];
 
         return [
             'donnees' => [
@@ -65,15 +60,7 @@ class RapportService
             'titre' => __('Rapport des ventes'),
             'periode' => $this->libellePeriode($du, $au),
             'sections' => [
-                [
-                    'titre' => __('Détail des ventes'),
-                    'colonnes' => [
-                        [__('Facture'), 'texte'], [__('Date'), 'texte'], [__('Client'), 'texte'], [__('Vendeur'), 'texte'],
-                        [__('Total TTC'), 'fcfa'], [__('TVA incluse'), 'fcfa'], [__('Payé'), 'fcfa'], [__('Reste à payer'), 'fcfa'], [__('Statut'), 'texte'],
-                    ],
-                    'lignes' => $lignes,
-                    'total' => [__('Total (hors ventes annulées)'), '', '', '', $actives->sum('total'), $actives->sum('tva'), $actives->sum('montant_paye'), $actives->sum(fn ($v) => $v->resteAPayer()), ''],
-                ],
+                ...$sections,
                 [
                     'titre' => __('Par produit'),
                     'colonnes' => [[__('Produit'), 'texte'], [__('Unité'), 'texte'], [__('Quantité'), 'nombre'], [__("Chiffre d'affaires"), 'fcfa']],
@@ -88,46 +75,110 @@ class RapportService
         ];
     }
 
-    /** RAP-02 : état du stock et valeur du stock. */
-    public function stock(): array
+    /** Une ligne par vente, lue au fil de l'eau (curseur) : la mémoire ne dépend pas du nombre de ventes. */
+    private function detailVentes(Carbon $du, Carbon $au): array
     {
-        $produits = Produit::actifs()->with('categorie:id,nom')->orderBy('nom')->get();
+        $libelles = [Vente::SOLDEE => __('Soldée'), Vente::PARTIELLE => __('Partielle'), Vente::IMPAYEE => __('Impayée'), Vente::ANNULEE => __('Annulée')];
+        $passage = __('Client de passage');
+        $total = $tva = $paye = $reste = 0;
+        $lignes = [];
 
-        $lignes = $produits->map(fn (Produit $p) => [
-            'id' => $p->id, 'nom' => $p->nom, 'categorie' => $p->categorie?->nom, 'unite' => $p->unite,
-            'stock' => (float) $p->stock_actuel, 'seuil_alerte' => (float) $p->seuil_alerte, 'etat' => $p->etat(),
-            'prix_achat' => (int) $p->prix_achat, 'prix_vente' => (int) $p->prix_vente,
-            'valeur_achat' => (int) round(max(0, (float) $p->stock_actuel) * $p->prix_achat),
-            'valeur_vente' => (int) round(max(0, (float) $p->stock_actuel) * $p->prix_vente),
-        ]);
+        $requete = DB::table('ventes')
+            ->leftJoin('clients', 'clients.id', '=', 'ventes.client_id')
+            ->leftJoin('users', 'users.id', '=', 'ventes.user_id')
+            ->whereBetween('ventes.date', [$du, $au])
+            ->where('ventes.entreprise_id', auth()->user()->entreprise_id)
+            ->orderBy('ventes.date')->orderBy('ventes.id')
+            ->select('ventes.numero', 'ventes.date', 'ventes.total', 'ventes.tva', 'ventes.montant_paye', 'ventes.statut', 'clients.nom as client', 'users.nom as vendeur');
+
+        foreach ($requete->cursor() as $v) {
+            $annulee = $v->statut === Vente::ANNULEE;
+            $r = $annulee ? 0 : max($v->total - $v->montant_paye, 0);
+            $lignes[] = [$v->numero, Carbon::parse($v->date)->format('d/m/Y H:i'), $v->client ?? $passage, $v->vendeur ?? '—', $v->total, $v->tva, $v->montant_paye, $r, $libelles[$v->statut] ?? $v->statut];
+            if (! $annulee) {
+                $total += $v->total;
+                $tva += $v->tva;
+                $paye += $v->montant_paye;
+                $reste += $r;
+            }
+        }
+
+        return [
+            'titre' => __('Détail des ventes'),
+            'colonnes' => [
+                [__('Facture'), 'texte'], [__('Date'), 'texte'], [__('Client'), 'texte'], [__('Vendeur'), 'texte'],
+                [__('Total TTC'), 'fcfa'], [__('TVA incluse'), 'fcfa'], [__('Payé'), 'fcfa'], [__('Reste à payer'), 'fcfa'], [__('Statut'), 'texte'],
+            ],
+            'lignes' => $lignes,
+            'total' => [__('Total (hors ventes annulées)'), '', '', '', $total, $tva, $paye, $reste, ''],
+        ];
+    }
+
+    /**
+     * RAP-02 : état du stock et valeur du stock. Les totaux sont calculés par la base ; l'écran ne reçoit que les
+     * produits à surveiller (rupture, stock bas), la liste complète n'étant construite que pour les exports.
+     */
+    public function stock(bool $detail = false): array
+    {
+        $etat = "CASE WHEN stock_actuel <= 0 THEN 'rupture' WHEN seuil_alerte > 0 AND stock_actuel <= seuil_alerte THEN 'bas' ELSE 'ok' END";
+
+        $t = Produit::actifs()->selectRaw(
+            "COUNT(*) as n, "
+            ."COALESCE(SUM(CASE WHEN stock_actuel <= 0 THEN 1 ELSE 0 END),0) as ruptures, "
+            ."COALESCE(SUM(CASE WHEN stock_actuel > 0 AND seuil_alerte > 0 AND stock_actuel <= seuil_alerte THEN 1 ELSE 0 END),0) as bas, "
+            ."COALESCE(SUM(CASE WHEN stock_actuel > 0 THEN ROUND(stock_actuel * prix_achat) ELSE 0 END),0) as va, "
+            ."COALESCE(SUM(CASE WHEN stock_actuel > 0 THEN ROUND(stock_actuel * prix_vente) ELSE 0 END),0) as vv"
+        )->first();
 
         $resume = [
-            'produits' => $lignes->count(),
-            'ruptures' => $lignes->where('etat', 'rupture')->count(),
-            'bas' => $lignes->where('etat', 'bas')->count(),
-            'valeur_achat' => (int) $lignes->sum('valeur_achat'),
-            'valeur_vente' => (int) $lignes->sum('valeur_vente'),
+            'produits' => (int) $t->n, 'ruptures' => (int) $t->ruptures, 'bas' => (int) $t->bas,
+            'valeur_achat' => (int) $t->va, 'valeur_vente' => (int) $t->vv,
         ];
         $resume['marge_potentielle'] = $resume['valeur_vente'] - $resume['valeur_achat'];
 
-        $etats = ['ok' => __('Normal'), 'bas' => __('Stock bas'), 'rupture' => __('Rupture')];
+        $ligne = fn ($p) => [
+            'id' => (int) $p->id, 'nom' => $p->nom, 'categorie' => $p->categorie, 'unite' => $p->unite,
+            'stock' => (float) $p->stock_actuel, 'seuil_alerte' => (float) $p->seuil_alerte, 'etat' => $p->etat,
+            'prix_achat' => (int) $p->prix_achat, 'prix_vente' => (int) $p->prix_vente,
+            'valeur_achat' => (int) round(max(0, (float) $p->stock_actuel) * $p->prix_achat),
+            'valeur_vente' => (int) round(max(0, (float) $p->stock_actuel) * $p->prix_vente),
+        ];
+        $requete = fn () => DB::table('produits')
+            ->leftJoin('categories', 'categories.id', '=', 'produits.categorie_id')
+            ->where('produits.entreprise_id', auth()->user()->entreprise_id)->where('produits.actif', true)
+            ->select('produits.id', 'produits.nom', 'produits.unite', 'produits.stock_actuel', 'produits.seuil_alerte', 'produits.prix_achat', 'produits.prix_vente',
+                'categories.nom as categorie', DB::raw(str_replace(['stock_actuel', 'seuil_alerte'], ['produits.stock_actuel', 'produits.seuil_alerte'], $etat).' as etat'));
 
-        return [
-            'donnees' => $resume + ['produits_detail' => $lignes->values()->all()],
-            'titre' => __('Rapport de stock'),
-            'periode' => __('Situation au :date', ['date' => now()->format('d/m/Y H:i')]),
-            'sections' => [[
+        $aSurveiller = $requete()->whereRaw('produits.stock_actuel <= 0 OR (produits.seuil_alerte > 0 AND produits.stock_actuel <= produits.seuil_alerte)')
+            ->orderBy('produits.stock_actuel')->orderBy('produits.nom')->limit(200)->get()->map($ligne)->all();
+
+        $sections = [];
+        if ($detail) {
+            $etats = ['ok' => __('Normal'), 'bas' => __('Stock bas'), 'rupture' => __('Rupture')];
+            $lignes = [];
+            foreach ($requete()->orderBy('produits.nom')->cursor() as $p) {
+                $l = $ligne($p);
+                $lignes[] = [
+                    $l['nom'], $l['categorie'] ?? '—', $l['unite'], $l['stock'], $l['seuil_alerte'], $etats[$l['etat']] ?? $l['etat'],
+                    $l['prix_achat'], $l['prix_vente'], $l['valeur_achat'], $l['valeur_vente'],
+                ];
+            }
+            $sections[] = [
                 'titre' => __('État du stock'),
                 'colonnes' => [
                     [__('Produit'), 'texte'], [__('Catégorie'), 'texte'], [__('Unité'), 'texte'], [__('Stock'), 'nombre'], [__('Seuil'), 'nombre'], [__('État'), 'texte'],
                     [__("Prix d'achat"), 'fcfa'], [__('Prix de vente'), 'fcfa'], [__('Valeur (achat)'), 'fcfa'], [__('Valeur (vente)'), 'fcfa'],
                 ],
-                'lignes' => $lignes->map(fn ($l) => [
-                    $l['nom'], $l['categorie'] ?? '—', $l['unite'], $l['stock'], $l['seuil_alerte'], $etats[$l['etat']] ?? $l['etat'],
-                    $l['prix_achat'], $l['prix_vente'], $l['valeur_achat'], $l['valeur_vente'],
-                ])->all(),
+                'lignes' => $lignes,
                 'total' => [__('Total'), '', '', '', '', '', '', '', $resume['valeur_achat'], $resume['valeur_vente']],
-            ]],
+            ];
+        }
+
+        return [
+            'donnees' => $resume + ['produits_detail' => $aSurveiller],
+            'titre' => __('Rapport de stock'),
+            'periode' => __('Situation au :date', ['date' => now()->format('d/m/Y H:i')]),
+            'sections' => $sections,
         ];
     }
 

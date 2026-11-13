@@ -50,7 +50,8 @@ return [
     |
     */
 
-    'expiration' => null,
+    // Un jeton expire au bout de 90 jours sans reconnexion (en minutes). Le mode hors-ligne reste donc utilisable longtemps.
+    'expiration' => (int) env('SANCTUM_EXPIRATION', 129600),
 
     /*
     |--------------------------------------------------------------------------

@@ -143,8 +143,8 @@ class RapportsTest extends TestCase
 
         $this->assertSame(3, $classeur->getSheetCount());
         $feuille = $classeur->getSheet(0);
-        $this->assertSame('Facture', $feuille->getCell('A4')->getValue());
-        $this->assertSame('FAC-00001', $feuille->getCell('A5')->getValue());
+        $this->assertSame('Facture', (string) $feuille->getCell('A4')->getValue());
+        $this->assertSame('FAC-00001', (string) $feuille->getCell('A5')->getValue());
         $this->assertSame(27000, $feuille->getCell('E5')->getValue());   // un nombre, pas un texte
         $this->assertSame(27000, $feuille->getCell('E6')->getValue());   // ligne de total
     }
@@ -160,8 +160,10 @@ class RapportsTest extends TestCase
         $cellule = IOFactory::load($fichier)->getSheet(0)->getCell('C5');
         unlink($fichier);
 
-        $this->assertSame('s', $cellule->getDataType());
-        $this->assertSame('=SOMME(A1:A9)', $cellule->getValue());
+        // Texte (chaîne en ligne), jamais une formule (type « f »).
+        $this->assertNotSame('f', $cellule->getDataType());
+        $this->assertFalse($cellule->isFormula());
+        $this->assertSame('=SOMME(A1:A9)', (string) $cellule->getValue());
     }
 
     public function test_export_pdf(): void

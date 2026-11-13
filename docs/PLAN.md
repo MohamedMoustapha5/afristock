@@ -101,7 +101,8 @@ Méthode à chaque sprint : migrations + API + écrans → tests automatiques (j
 - [x] **ADM-01** Console web Filament : entreprises, activation / suspension → [fiche](fonctionnalites/ADM-console-administration.md)
 - [x] **ADM-02** Plans d'abonnement et limites · **ADM-03** Essai gratuit configurable
 - [ ] **Test manuel 6a par vous** → [TEST-SPRINT-6A](tests/TEST-SPRINT-6A.md)
-- [ ] Durcissement : audit de sécurité, sauvegardes testées, performance (NF-01 à NF-13)
+- [x] Durcissement : audit de sécurité, sauvegardes testées, performance → [détails](SECURITE-SAUVEGARDE-PERFORMANCE.md)
+- [ ] **Test manuel 6b par vous** → [TEST-SPRINT-6B](tests/TEST-SPRINT-6B.md)
 
 ---
 

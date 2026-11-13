@@ -18,10 +18,8 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
     Route::get('/ping', fn () => ['app' => 'AfriStock', 'status' => 'ok']);
 
-    Route::middleware('throttle:10,1')->group(function () {
-        Route::post('/auth/register', [AuthController::class, 'register']);
-        Route::post('/auth/login', [AuthController::class, 'login']);
-    });
+    Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+    Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:connexion');
 
     // Mot de passe oublié : limité pour empêcher l'envoi massif d'e-mails et les essais de codes.
     Route::post('/auth/mot-de-passe-oublie', [MotDePasseController::class, 'demander'])->middleware('throttle:5,1');

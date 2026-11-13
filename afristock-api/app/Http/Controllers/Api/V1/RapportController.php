@@ -20,12 +20,12 @@ class RapportController extends Controller
     {
         [$du, $au] = $this->periode($request);
 
-        return $this->repondre($request, $this->rapports->ventes($du, $au), 'rapport-ventes');
+        return $this->repondre($request, $this->rapports->ventes($du, $au, $request->query('format', 'json') !== 'json'), 'rapport-ventes');
     }
 
     public function stock(Request $request): JsonResponse|Response
     {
-        return $this->repondre($request, $this->rapports->stock(), 'rapport-stock');
+        return $this->repondre($request, $this->rapports->stock($request->query('format', 'json') !== 'json'), 'rapport-stock');
     }
 
     public function dettes(Request $request): JsonResponse|Response

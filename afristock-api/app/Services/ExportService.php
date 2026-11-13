@@ -4,12 +4,16 @@ namespace App\Services;
 
 use Dompdf\Dompdf;
 use Dompdf\Options;
-use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
-use PhpOffice\PhpSpreadsheet\Cell\DataType;
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Style\Alignment;
-use PhpOffice\PhpSpreadsheet\Style\Fill;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use OpenSpout\Common\Entity\Cell;
+use OpenSpout\Common\Entity\Row;
+use OpenSpout\Common\Entity\Style\Border;
+use OpenSpout\Common\Entity\Style\CellAlignment;
+use OpenSpout\Common\Entity\Style\Color;
+use OpenSpout\Common\Entity\Style\Style;
+use OpenSpout\Writer\Common\Entity\Sheet;
+use OpenSpout\Writer\XLSX\Entity\SheetView;
+use OpenSpout\Writer\XLSX\Options as OptionsXlsx;
+use OpenSpout\Writer\XLSX\Writer;
 
 /** RAP-04 : exporte un rapport (`titre`, `periode`, `sections`) en PDF ou en classeur Excel. */
 class ExportService
@@ -28,68 +32,80 @@ class ExportService
         return $dompdf->output();
     }
 
-    /** Une feuille par section ; les montants sont de vrais nombres (sommes et filtres possibles dans Excel). */
+    /**
+     * Une feuille par section. Le classeur est écrit **au fil de l'eau** (OpenSpout) : la mémoire reste constante,
+     * même pour des dizaines de milliers de lignes. Les montants sont de vrais nombres (sommes et filtres possibles).
+     */
     public function xlsx(array $rapport, string $entreprise): string
     {
-        $classeur = new Spreadsheet;
-        $classeur->removeSheetByIndex(0);
+        $fichier = tempnam(sys_get_temp_dir(), 'afr');
+
+        $options = new OptionsXlsx;
+        $writer = new Writer($options);
+        $writer->openToFile($fichier);
+
+        $titre = (new Style)->setFontBold()->setFontSize(14);
+        $italique = (new Style)->setFontItalic();
+        $entete = (new Style)->setFontBold()->setBackgroundColor('E8F1FF')->setFontColor(Color::BLACK);
+        $gras = (new Style)->setFontBold();
+        $fcfa = (new Style)->setFormat('#,##0 "FCFA"')->setCellAlignment(CellAlignment::RIGHT);
+        $nombre = (new Style)->setFormat('#,##0.###')->setCellAlignment(CellAlignment::RIGHT);
+        $fcfaGras = (clone $fcfa)->setFontBold();
+        $nombreGras = (clone $nombre)->setFontBold();
 
         foreach ($rapport['sections'] as $i => $section) {
-            $feuille = $classeur->createSheet($i);
-            // Excel limite le nom d'une feuille à 31 caractères et refuse certains symboles.
-            $feuille->setTitle(mb_substr(preg_replace('/[\\\\\/\?\*\[\]:\']/', ' ', $section['titre']), 0, 31));
+            $feuille = $i === 0 ? $writer->getCurrentSheet() : $writer->addNewSheetAndMakeItCurrent();
+            $this->preparer($feuille, $section);
 
-            $feuille->setCellValueExplicit('A1', $entreprise.' — '.$rapport['titre'], DataType::TYPE_STRING);
-            $feuille->setCellValueExplicit('A2', $rapport['periode'], DataType::TYPE_STRING);
-            $feuille->getStyle('A1')->getFont()->setBold(true)->setSize(14);
-            $feuille->getStyle('A2')->getFont()->setItalic(true);
+            $writer->addRow(Row::fromValues([$entreprise.' — '.$rapport['titre']], $titre));
+            $writer->addRow(Row::fromValues([$rapport['periode']], $italique));
+            $writer->addRow(new Row([]));
 
-            $ligne = 4;
-            foreach ($section['colonnes'] as $c => [$libelle]) {
-                $feuille->setCellValueExplicit([$c + 1, $ligne], $libelle, DataType::TYPE_STRING);
-            }
-            $entete = 'A'.$ligne.':'.Coordinate::stringFromColumnIndex(count($section['colonnes'])).$ligne;
-            $feuille->getStyle($entete)->getFont()->setBold(true);
-            $feuille->getStyle($entete)->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('E8F1FF');
-
-            $ecrire = function (array $valeurs, int $l, bool $gras) use ($feuille, $section) {
-                foreach ($valeurs as $c => $v) {
-                    $type = $section['colonnes'][$c][1];
-                    $cellule = [$c + 1, $l];
-                    if (in_array($type, ['fcfa', 'nombre'], true) && is_numeric($v)) {
-                        $feuille->setCellValueExplicit($cellule, $v + 0, DataType::TYPE_NUMERIC);
-                        $feuille->getStyle($cellule)->getNumberFormat()->setFormatCode($type === 'fcfa' ? '#,##0 "FCFA"' : '#,##0.###');
-                        $feuille->getStyle($cellule)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
-                    } else {
-                        // Texte brut : un contenu comme « =SOMME(...) » ne doit jamais être interprété comme une formule.
-                        $feuille->setCellValueExplicit($cellule, (string) $v, DataType::TYPE_STRING);
-                    }
-                    if ($gras) {
-                        $feuille->getStyle($cellule)->getFont()->setBold(true);
-                    }
-                }
-            };
+            $writer->addRow(new Row(array_map(fn ($c) => Cell::fromValue((string) $c[0], $entete), $section['colonnes'])));
 
             foreach ($section['lignes'] as $valeurs) {
-                $ecrire($valeurs, ++$ligne, false);
+                $writer->addRow($this->ligne($section, $valeurs, $fcfa, $nombre, null));
             }
             if (isset($section['total'])) {
-                $ecrire($section['total'], ++$ligne, true);
+                $writer->addRow($this->ligne($section, $section['total'], $fcfaGras, $nombreGras, $gras));
             }
-
-            foreach (range(1, count($section['colonnes'])) as $col) {
-                $feuille->getColumnDimensionByColumn($col)->setAutoSize(true);
-            }
-            $feuille->freezePane('A5');
         }
 
-        $classeur->setActiveSheetIndex(0);
-        $flux = fopen('php://temp', 'w+');
-        (new Xlsx($classeur))->save($flux);
-        rewind($flux);
-        $contenu = stream_get_contents($flux);
-        fclose($flux);
+        $writer->close();
+        $contenu = file_get_contents($fichier);
+        unlink($fichier);
 
         return $contenu;
+    }
+
+    /** Nom de feuille (31 caractères, sans symboles interdits), largeur des colonnes et en-tête figé. */
+    private function preparer(Sheet $feuille, array $section): void
+    {
+        $feuille->setName(mb_substr(preg_replace('/[\\\\\/\?\*\[\]:\']/', ' ', $section['titre']), 0, 31));
+        $feuille->setSheetView((new SheetView)->setFreezeRow(5));
+
+        foreach ($section['colonnes'] as $c => [$libelle]) {
+            $largeur = mb_strlen((string) $libelle);
+            foreach (array_slice($section['lignes'], 0, 200) as $ligne) {
+                $largeur = max($largeur, mb_strlen((string) ($ligne[$c] ?? '')) + (in_array($section['colonnes'][$c][1], ['fcfa'], true) ? 6 : 0));
+            }
+            $feuille->setColumnWidth(max(10, min(42, $largeur + 2)), $c + 1);
+        }
+    }
+
+    /** Montants et quantités en nombres ; tout le reste en TEXTE : un nom comme « =SOMME(A1:A9) » n'est jamais une formule. */
+    private function ligne(array $section, array $valeurs, Style $fcfa, Style $nombre, ?Style $texteGras): Row
+    {
+        $cellules = [];
+        foreach ($valeurs as $c => $v) {
+            $type = $section['colonnes'][$c][1];
+            if (in_array($type, ['fcfa', 'nombre'], true) && is_numeric($v)) {
+                $cellules[] = Cell::fromValue($v + 0, $type === 'fcfa' ? $fcfa : $nombre);
+            } else {
+                $cellules[] = new Cell\StringCell((string) $v, $texteGras);
+            }
+        }
+
+        return new Row($cellules);
     }
 }

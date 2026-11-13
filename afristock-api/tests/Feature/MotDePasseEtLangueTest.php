@@ -223,7 +223,7 @@ class MotDePasseEtLangueTest extends TestCase
         unlink($fichier);
 
         $this->assertSame('Sales detail', $classeur->getSheet(0)->getTitle());
-        $this->assertSame('Invoice', $classeur->getSheet(0)->getCell('A4')->getValue());
+        $this->assertSame('Invoice', (string) $classeur->getSheet(0)->getCell('A4')->getValue());
         $this->assertSame('By product', $classeur->getSheet(1)->getTitle());
     }
 }

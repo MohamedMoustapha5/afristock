@@ -31,3 +31,4 @@ Thumbs.db
 
 # Généré par serve.ps1 (copie du php.ini de la machine, sans Xdebug) : propre à chaque poste
 /storage/php-dev.ini
+/storage/backups
