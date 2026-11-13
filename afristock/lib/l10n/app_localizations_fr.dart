@@ -430,6 +430,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get encaissementEncaisserEn => 'Encaisser en';
 
   @override
+  String get encaissementMixte => 'Paiement mixte (plusieurs modes)';
+
+  @override
   String get encaissementMontantPaye => 'Montant payé';
 
   @override
@@ -444,6 +447,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get encaissementReference =>
       'Référence de la transaction (facultatif)';
+
+  @override
+  String get encaissementRemiseAction => 'Remise sur cette ligne';
+
+  @override
+  String encaissementRemiseLigne(String montant) {
+    return 'Remise : − $montant';
+  }
 
   @override
   String encaissementRendu(String montant) {
@@ -762,6 +773,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mdpOublieTitreNouveau => 'Nouveau mot de passe';
+
+  @override
+  String get mixteAjouter => 'Ajouter ce paiement';
+
+  @override
+  String get mixteSoldee => 'Tout est payé.';
+
+  @override
+  String get mixteTitre => 'Paiement en plusieurs modes';
 
   @override
   String get modeEspeces => 'Espèces';
@@ -1290,6 +1310,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get remboursementToutSolder => 'Tout solder';
+
+  @override
+  String get remiseLigneChamp => 'Montant de la remise';
+
+  @override
+  String remiseLigneMax(String montant) {
+    return 'Au plus $montant';
+  }
+
+  @override
+  String remiseLigneTitre(String produit) {
+    return 'Remise sur $produit';
+  }
 
   @override
   String get roleComptable => 'Comptable';

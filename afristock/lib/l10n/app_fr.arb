@@ -254,11 +254,21 @@
         }
     },
     "encaissementEncaisserEn": "Encaisser en",
+    "encaissementMixte": "Paiement mixte (plusieurs modes)",
     "encaissementMontantPaye": "Montant payé",
     "encaissementMontantRecu": "Montant reçu",
     "encaissementPanier": "Panier",
     "encaissementPanierVide": "Le panier est vide.",
     "encaissementReference": "Référence de la transaction (facultatif)",
+    "encaissementRemiseAction": "Remise sur cette ligne",
+    "encaissementRemiseLigne": "Remise : − {montant}",
+    "@encaissementRemiseLigne": {
+        "placeholders": {
+            "montant": {
+                "type": "String"
+            }
+        }
+    },
     "encaissementRendu": "Rendu de monnaie : {montant}",
     "@encaissementRendu": {
         "placeholders": {
@@ -461,6 +471,9 @@
     "mdpOublieSucces": "Mot de passe modifié. Connectez-vous avec le nouveau.",
     "mdpOublieTitre": "Mot de passe oublié",
     "mdpOublieTitreNouveau": "Nouveau mot de passe",
+    "mixteAjouter": "Ajouter ce paiement",
+    "mixteSoldee": "Tout est payé.",
+    "mixteTitre": "Paiement en plusieurs modes",
     "modeEspeces": "Espèces",
     "montantEntierFcfa": "Montant entier en FCFA",
     "mouvementAjustement": "Ajustement",
@@ -790,6 +803,23 @@
     "remboursementSoldeTout": "Cette somme solde toute la dette.",
     "remboursementTitre": "Remboursement",
     "remboursementToutSolder": "Tout solder",
+    "remiseLigneChamp": "Montant de la remise",
+    "remiseLigneMax": "Au plus {montant}",
+    "@remiseLigneMax": {
+        "placeholders": {
+            "montant": {
+                "type": "String"
+            }
+        }
+    },
+    "remiseLigneTitre": "Remise sur {produit}",
+    "@remiseLigneTitre": {
+        "placeholders": {
+            "produit": {
+                "type": "String"
+            }
+        }
+    },
     "roleComptable": "Comptable",
     "roleMagasinier": "Magasinier",
     "roleProprietaire": "Propriétaire",

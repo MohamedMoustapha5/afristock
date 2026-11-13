@@ -268,7 +268,7 @@ class _VuePeriodeVentes extends StatelessWidget {
                 cle: const Key('rv-vendeurs')),
             const SizedBox(height: Espace.l),
             SectionTitre(context.t.rapportsParProduit),
-            _lignes(context, [for (final p in r.parProduit) (p.designation, '${formatQuantite(p.quantite)} ${p.unite}', formatFcfa(p.chiffreAffaires))],
+            _lignes(context, [for (final p in r.parProduit) (p.designation, '${formatQuantite(p.quantite)} ${libelleUnite(context, p.unite)}', formatFcfa(p.chiffreAffaires))],
                 cle: const Key('rv-produits')),
           ],
         ],

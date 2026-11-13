@@ -788,6 +788,12 @@ abstract class AppLocalizations {
   /// **'Encaisser en'**
   String get encaissementEncaisserEn;
 
+  /// No description provided for @encaissementMixte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement mixte (plusieurs modes)'**
+  String get encaissementMixte;
+
   /// No description provided for @encaissementMontantPaye.
   ///
   /// In fr, this message translates to:
@@ -817,6 +823,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Référence de la transaction (facultatif)'**
   String get encaissementReference;
+
+  /// No description provided for @encaissementRemiseAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remise sur cette ligne'**
+  String get encaissementRemiseAction;
+
+  /// No description provided for @encaissementRemiseLigne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remise : − {montant}'**
+  String encaissementRemiseLigne(String montant);
 
   /// No description provided for @encaissementRendu.
   ///
@@ -1369,6 +1387,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Nouveau mot de passe'**
   String get mdpOublieTitreNouveau;
+
+  /// No description provided for @mixteAjouter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter ce paiement'**
+  String get mixteAjouter;
+
+  /// No description provided for @mixteSoldee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout est payé.'**
+  String get mixteSoldee;
+
+  /// No description provided for @mixteTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement en plusieurs modes'**
+  String get mixteTitre;
 
   /// No description provided for @modeEspeces.
   ///
@@ -2262,6 +2298,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Tout solder'**
   String get remboursementToutSolder;
+
+  /// No description provided for @remiseLigneChamp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant de la remise'**
+  String get remiseLigneChamp;
+
+  /// No description provided for @remiseLigneMax.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au plus {montant}'**
+  String remiseLigneMax(String montant);
+
+  /// No description provided for @remiseLigneTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remise sur {produit}'**
+  String remiseLigneTitre(String produit);
 
   /// No description provided for @roleComptable.
   ///

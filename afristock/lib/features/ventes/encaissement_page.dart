@@ -11,6 +11,7 @@ import '../stock/stock_providers.dart';
 import 'caisse_page.dart';
 import 'client_picker.dart';
 import 'panier.dart';
+import 'remise_et_mixte.dart';
 import 'ventes_models.dart';
 import 'ventes_repository.dart';
 import '../../core/langue.dart';
@@ -98,6 +99,17 @@ class _EncaissementPageState extends ConsumerState<EncaissementPage> {
       builder: (_) => PaiementSheet(mode: mode, total: panier.total, client: panier.client),
     );
     if (paiement != null) await _valider([paiement]);
+  }
+
+  /// Paiement en plusieurs modes (par exemple une partie en espèces et le reste en Mobile Money).
+  Future<void> _mixte() async {
+    final panier = ref.read(panierProvider);
+    final paiements = await showModalBottomSheet<List<PaiementSaisi>>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => PaiementMixteSheet(total: panier.total, client: panier.client),
+    );
+    if (paiements != null && paiements.isNotEmpty) await _valider(paiements);
   }
 
   Future<void> _credit() async {
@@ -259,6 +271,13 @@ class _EncaissementPageState extends ConsumerState<EncaissementPage> {
               ),
               const SizedBox(height: Espace.m),
               OutlinedButton.icon(
+                key: const Key('payer-mixte'),
+                onPressed: _mixte,
+                icon: const Icon(Icons.call_split_rounded),
+                label: Text(context.t.encaissementMixte),
+              ),
+              const SizedBox(height: Espace.s),
+              OutlinedButton.icon(
                 key: const Key('payer-credit'),
                 onPressed: _credit,
                 icon: const Icon(Icons.schedule_rounded),
@@ -342,12 +361,24 @@ class _LignePanier extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(p.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: texte.titleSmall),
-                Text('${formatQuantite(ligne.quantite)} ${p.unite} × ${formatFcfa(p.prixVente)}',
+                Text('${formatQuantite(ligne.quantite)} ${libelleUnite(context, p.unite)} × ${formatFcfa(p.prixVente)}',
                     style: texte.bodySmall?.copyWith(color: Couleurs.texteSecondaire)),
+                if (ligne.remise > 0)
+                  Text(context.t.encaissementRemiseLigne(formatFcfa(ligne.remise)),
+                      key: Key('remise-affichee-${p.id}'), style: texte.bodySmall?.copyWith(color: Couleurs.succes, fontWeight: FontWeight.w600)),
               ],
             ),
           ),
           Text(formatFcfa(ligne.total), key: Key('total-ligne-${p.id}'), style: texte.titleSmall),
+          IconButton(
+            key: Key('remise-ligne-${p.id}'),
+            tooltip: context.t.encaissementRemiseAction,
+            icon: Icon(Icons.sell_outlined, color: ligne.remise > 0 ? Couleurs.succes : Couleurs.texteDiscret),
+            onPressed: () async {
+              final r = await showDialog<int>(context: context, builder: (_) => DialogueRemiseLigne(ligne: ligne));
+              if (r != null) notifier.remiseLigne(p.id, r);
+            },
+          ),
           IconButton(
             key: Key('retirer-${p.id}'),
             tooltip: context.t.communRetirer,

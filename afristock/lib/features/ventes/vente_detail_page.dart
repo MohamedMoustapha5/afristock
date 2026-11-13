@@ -164,7 +164,7 @@ class _RecuState extends ConsumerState<_Recu> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(l.designation, style: texte.titleSmall),
-                              Text('${formatQuantite(l.quantite)} ${l.unite} × ${formatFcfa(l.prixUnitaire)}${l.remise > 0 ? ' − ${formatFcfa(l.remise)}' : ''}',
+                              Text('${formatQuantite(l.quantite)} ${libelleUnite(context, l.unite)} × ${formatFcfa(l.prixUnitaire)}${l.remise > 0 ? ' − ${formatFcfa(l.remise)}' : ''}',
                                   style: texte.bodySmall?.copyWith(color: Couleurs.texteSecondaire)),
                             ],
                           ),

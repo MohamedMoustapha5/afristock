@@ -428,6 +428,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get encaissementEncaisserEn => 'Collect in';
 
   @override
+  String get encaissementMixte => 'Split payment (several methods)';
+
+  @override
   String get encaissementMontantPaye => 'Amount paid';
 
   @override
@@ -441,6 +444,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get encaissementReference => 'Transaction reference (optional)';
+
+  @override
+  String get encaissementRemiseAction => 'Discount on this line';
+
+  @override
+  String encaissementRemiseLigne(String montant) {
+    return 'Discount: − $montant';
+  }
 
   @override
   String encaissementRendu(String montant) {
@@ -756,6 +767,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mdpOublieTitreNouveau => 'New password';
+
+  @override
+  String get mixteAjouter => 'Add this payment';
+
+  @override
+  String get mixteSoldee => 'Everything is paid.';
+
+  @override
+  String get mixteTitre => 'Payment in several methods';
 
   @override
   String get modeEspeces => 'Cash';
@@ -1279,6 +1299,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get remboursementToutSolder => 'Settle in full';
+
+  @override
+  String get remiseLigneChamp => 'Discount amount';
+
+  @override
+  String remiseLigneMax(String montant) {
+    return 'At most $montant';
+  }
+
+  @override
+  String remiseLigneTitre(String produit) {
+    return 'Discount on $produit';
+  }
 
   @override
   String get roleComptable => 'Accountant';

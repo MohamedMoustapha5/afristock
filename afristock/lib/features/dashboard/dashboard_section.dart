@@ -267,7 +267,7 @@ class _CarteTopProduits extends StatelessWidget {
                     Expanded(child: Text(p.designation, maxLines: 1, overflow: TextOverflow.ellipsis, style: texte.titleSmall)),
                     Text(formatFcfa(p.chiffreAffaires), style: texte.titleSmall),
                   ]),
-                  Text('${formatQuantite(p.quantite)} ${p.unite}', style: texte.bodySmall?.copyWith(color: Couleurs.texteDiscret)),
+                  Text('${formatQuantite(p.quantite)} ${libelleUnite(context, p.unite)}', style: texte.bodySmall?.copyWith(color: Couleurs.texteDiscret)),
                   const SizedBox(height: Espace.xs),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(6),

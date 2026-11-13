@@ -430,6 +430,7 @@ class FakeVentesRepository implements VentesRepository {
     creations.add({
       'uuid': uuid,
       'lignes': [for (final l in lignes) (l.produit.id, l.quantite)],
+      'remises': [for (final l in lignes) if (l.remise > 0) (l.produit.id, l.remise)],
       'paiements': [for (final p in paiements) (p.mode, p.montant, p.reference)],
       'remise': remise,
       'clientId': clientId,
