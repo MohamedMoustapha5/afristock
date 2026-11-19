@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api_client.dart';
 import '../../core/format.dart';
+import '../../core/images.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../auth/auth_controller.dart';
@@ -123,6 +124,11 @@ class _Contenu extends ConsumerWidget {
               SizedBox(width: Espace.s),
               Text(context.t.produitArchive),
             ]),
+          ),
+        if (produit.photoUrl != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Espace.m),
+            child: Center(child: ImageApi(key: const Key('photo-produit'), adresse: produit.photoUrl, taille: 180, rayon: Rayon.grand, repli: const SizedBox.shrink())),
           ),
         _CarteStock(produit),
         const SizedBox(height: Espace.m),

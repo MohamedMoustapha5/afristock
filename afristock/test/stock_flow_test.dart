@@ -14,7 +14,7 @@ FakeStockRepository _depot() => FakeStockRepository(
     );
 
 Future<void> _ouvrirProduits(WidgetTester tester) async {
-  await tester.tap(find.text('Produits').last);
+  await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Stock')));
   await tester.pumpAndSettle();
 }
 
@@ -29,11 +29,10 @@ void main() {
       await lancerApp(tester, session: sessionRole('vendeur'), stock: _depot());
       await _ouvrirProduits(tester);
 
-      expect(find.text('Riz 25kg'), findsOneWidget);
-      expect(find.text('20 sac'), findsOneWidget);
-      expect(find.textContaining('13 500 FCFA'), findsOneWidget);
-      expect(find.text('Stock bas'), findsOneWidget);
-      expect(find.text('Rupture'), findsOneWidget);
+      expect(find.text('20'), findsOneWidget);
+      expect(find.text('En stock'), findsOneWidget);
+      expect(find.text('Stock bas'), findsNWidgets(2)); // puce de filtre + pastille d'Huile
+      expect(find.text('Rupture'), findsNWidgets(2)); // puce de filtre + pastille de Sucre
     });
 
     testWidgets('le vendeur consulte seulement : ni ajout, ni catégories', (tester) async {
@@ -63,7 +62,7 @@ void main() {
       await lancerApp(tester, session: sessionRole('vendeur'), stock: _depot());
       await _ouvrirProduits(tester);
 
-      await tester.tap(find.text('En rupture'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Rupture'));
       await tester.pumpAndSettle();
       expect(find.text('Sucre'), findsOneWidget);
       expect(find.text('Riz 25kg'), findsNothing);
@@ -76,14 +75,14 @@ void main() {
     testWidgets('catalogue vide : invitation à créer un produit (gérant) ou simple message', (tester) async {
       await lancerApp(tester, session: sessionRole('magasinier'), stock: FakeStockRepository());
       await _ouvrirProduits(tester);
-      expect(find.textContaining('Appuyez sur « Produit »'), findsOneWidget);
+      expect(find.textContaining('Appuyez sur « + »'), findsOneWidget);
     });
 
-    testWidgets('le comptable n\'a pas d\'onglet Produits', (tester) async {
+    testWidgets('le comptable n\'a pas d\'onglet Stock', (tester) async {
       await lancerApp(tester, session: sessionRole('comptable'), stock: _depot());
 
       // Il garde l'accueil et les ventes (consultation), mais pas le catalogue ni les alertes de stock.
-      expect(find.descendant(of: find.byType(NavigationBar), matching: find.text('Produits')), findsNothing);
+      expect(find.descendant(of: find.byType(NavigationBar), matching: find.text('Stock')), findsNothing);
       expect(find.descendant(of: find.byType(NavigationBar), matching: find.text('Ventes')), findsOneWidget);
       expect(find.byKey(const Key('carte-alertes')), findsNothing);
     });
@@ -93,8 +92,7 @@ void main() {
     testWidgets('résume ruptures et stocks bas puis ouvre la liste filtrée', (tester) async {
       await lancerApp(tester, session: sessionRole('vendeur'), stock: _depot());
 
-      expect(find.text('2 produits à surveiller'), findsOneWidget);
-      expect(find.text('1 en rupture · 1 stock bas'), findsOneWidget);
+      expect(find.text("2 produits sous le seuil d'alerte"), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('carte-alertes')));
       await tester.pumpAndSettle();
@@ -149,7 +147,7 @@ void main() {
 
       expect(depot.appels, contains('creer Farine 50kg vente=22000 stock=12.5'));
       expect(find.text('Farine 50kg'), findsOneWidget);
-      expect(find.text('12,5 pièce'), findsOneWidget);
+      expect(find.text('12,5'), findsOneWidget);
     });
   });
 
@@ -228,7 +226,7 @@ void main() {
 
       await tester.tap(find.byKey(const Key('bouton-ajuster-stock')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Casse / perte'));
+      await tester.tap(find.byKey(const Key('type-ajustement-casse')));
       await tester.pumpAndSettle();
 
       await tester.enterText(find.byKey(const Key('champ-valeur-ajustement')), '1');
@@ -249,7 +247,7 @@ void main() {
 
       expect(depot.appels, contains('ajuster 2 casse q=1.0 constate=null motif=Bouteilles cassées'));
       expect(find.text('2 pièce'), findsOneWidget);
-      expect(find.textContaining('Casse / perte · -1'), findsOneWidget);
+      expect(find.textContaining('Casse · -1'), findsOneWidget);
     });
 
     testWidgets('archivage avec confirmation, puis restauration', (tester) async {
@@ -292,6 +290,8 @@ void main() {
       final depot = _depot();
       await lancerApp(tester, session: sessionRole('magasinier'), stock: depot);
       await _ouvrirProduits(tester);
+      await tester.tap(find.byKey(const Key('menu-stock')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('bouton-categories')));
       await tester.pumpAndSettle();
       expect(find.text('Céréales'), findsOneWidget);

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Dette;
 use App\Models\NotificationApp;
+use App\Models\Parametre;
 use App\Models\Produit;
 use App\Models\User;
 use Illuminate\Support\Collection;
@@ -30,29 +31,35 @@ class NotificationService
         }
     }
 
-    /** Parcourt les dettes ouvertes de toutes les entreprises (tâche quotidienne). Retourne le nombre de notifications créées. */
+    /**
+     * Parcourt les dettes ouvertes de toutes les entreprises (tâche quotidienne). Retourne le nombre de notifications créées.
+     * Chaque entreprise a son propre délai (Paramètres, 30 jours par défaut) ; `$delaiJours` impose le même délai à toutes (tests, commande).
+     */
     public function dettesEchues(?int $delaiJours = null): int
     {
-        $limite = now()->subDays($delaiJours ?? self::DELAI_DETTE_JOURS);
         $creees = 0;
+        $delais = Parametre::query()->withoutGlobalScopes()->pluck('delai_dette_jours', 'entreprise_id');
 
-        Dette::query()->withoutGlobalScopes()->where('statut', Dette::OUVERTE)
-            ->whereHas('vente', fn ($q) => $q->withoutGlobalScopes()->where('date', '<=', $limite))
-            ->with(['client' => fn ($q) => $q->withoutGlobalScopes(), 'vente' => fn ($q) => $q->withoutGlobalScopes()])
-            ->orderBy('id')
-            ->each(function (Dette $dette) use (&$creees) {
-                $creees += $this->envoyer($dette->entreprise_id, ['dettes.gerer', 'clients.voir'], NotificationApp::DETTE_ECHUE, 'dette:'.$dette->id, [
-                    'client_id' => $dette->client_id,
-                    'client' => $dette->client->nom,
-                    'numero' => $dette->vente->numero,
-                    'montant' => $dette->reste_a_payer,
-                    'jours' => (int) $dette->vente->date->startOfDay()->diffInDays(today()),
-                ]);
-            });
+        foreach ($delais as $entrepriseId => $delai) {
+            $limite = now()->subDays($delaiJours ?? ($delai ?: self::DELAI_DETTE_JOURS));
+
+            Dette::query()->withoutGlobalScopes()->where('entreprise_id', $entrepriseId)->where('statut', Dette::OUVERTE)
+                ->whereHas('vente', fn ($q) => $q->withoutGlobalScopes()->where('date', '<=', $limite))
+                ->with(['client' => fn ($q) => $q->withoutGlobalScopes(), 'vente' => fn ($q) => $q->withoutGlobalScopes()])
+                ->orderBy('id')
+                ->each(function (Dette $dette) use (&$creees) {
+                    $creees += $this->envoyer($dette->entreprise_id, ['dettes.gerer', 'clients.voir'], NotificationApp::DETTE_ECHUE, 'dette:'.$dette->id, [
+                        'client_id' => $dette->client_id,
+                        'client' => $dette->client->nom,
+                        'numero' => $dette->vente->numero,
+                        'montant' => $dette->reste_a_payer,
+                        'jours' => (int) $dette->vente->date->startOfDay()->diffInDays(today()),
+                    ]);
+                });
+        }
 
         return $creees;
     }
-
     /** Supprime les notifications de plus de 90 jours. */
     public function purger(): int
     {

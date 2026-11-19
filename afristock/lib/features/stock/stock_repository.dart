@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -32,6 +34,11 @@ abstract class StockRepository {
 
   Future<Resultats<Mouvement>> mouvements({int? produitId, int page = 1});
   Future<Alertes> alertes();
+
+  /// Photo du produit (JPEG, PNG ou WebP) ; renvoie la nouvelle adresse de l'image.
+  Future<String?> envoyerPhoto(int produitId, Uint8List octets);
+
+  Future<void> supprimerPhoto(int produitId);
 }
 
 class ApiStockRepository implements StockRepository {
@@ -159,6 +166,18 @@ class ApiStockRepository implements StockRepository {
         final r = await _dio.get('/produits/alertes');
         return Alertes.fromJson(r.data as Map<String, dynamic>);
       });
+
+  @override
+  Future<String?> envoyerPhoto(int produitId, Uint8List octets) => appelApi(() async {
+        final r = await _dio.post(
+          '/produits/$produitId/photo',
+          data: FormData.fromMap({'image': MultipartFile.fromBytes(octets, filename: 'photo.jpg')}),
+        );
+        return (r.data as Map<String, dynamic>)['photo_url'] as String?;
+      });
+
+  @override
+  Future<void> supprimerPhoto(int produitId) => appelApi(() => _dio.delete('/produits/$produitId/photo'));
 
   /// Tous les produits actifs (200 par page) : copie gardée sur l'appareil pour vendre sans connexion.
   Future<List<Produit>> catalogueComplet() => appelApi(() async {

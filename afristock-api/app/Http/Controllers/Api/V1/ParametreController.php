@@ -28,6 +28,7 @@ class ParametreController extends Controller
             'modele_facture' => ['sometimes', 'string', 'max:50'],
             'mentions_legales' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'seuil_alerte_defaut' => ['sometimes', 'numeric', 'min:0'],
+            'delai_dette_jours' => ['sometimes', 'integer', 'between:1,365'],
         ]);
 
         $entreprise = $request->user()->entreprise;
@@ -44,9 +45,9 @@ class ParametreController extends Controller
         $entreprise = $request->user()->entreprise->fresh(['parametre']);
 
         return [
-            'entreprise' => $entreprise->only(['id', 'nom', 'logo', 'adresse', 'telephone', 'niu', 'devise']),
+            'entreprise' => $entreprise->only(['id', 'nom', 'adresse', 'telephone', 'niu', 'devise']) + ['logo_url' => ImageController::urlLogo($entreprise)],
             'parametres' => $entreprise->parametre->only([
-                'taux_tva', 'prefixe_facture', 'modele_facture', 'mentions_legales', 'seuil_alerte_defaut',
+                'taux_tva', 'prefixe_facture', 'modele_facture', 'mentions_legales', 'seuil_alerte_defaut', 'delai_dette_jours',
             ]),
         ];
     }

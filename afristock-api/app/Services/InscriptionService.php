@@ -24,6 +24,7 @@ class InscriptionService
         return DB::transaction(function () use ($data, $plan) {
             $entreprise = Entreprise::create([
                 'nom' => $data['entreprise_nom'],
+                'type_activite' => $data['type_activite'] ?? null,
                 'niu' => $data['niu'] ?? null,
                 'telephone' => $data['telephone'] ?? null,
             ]);

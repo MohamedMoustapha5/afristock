@@ -33,6 +33,7 @@ class Produit {
     this.prixAchat,
     this.categorieId,
     this.categorieNom,
+    this.photoUrl,
   });
 
   final int id;
@@ -50,6 +51,9 @@ class Produit {
   final int? categorieId;
   final String? categorieNom;
 
+  /// Adresse (relative à l'API) de la photo, avec un numéro de version ; `null` s'il n'y en a pas.
+  final String? photoUrl;
+
   /// Même forme que la réponse de l'API : sert au catalogue gardé sur l'appareil (mode hors-ligne).
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -63,6 +67,7 @@ class Produit {
         'etat': etat.name,
         'actif': actif,
         'categorie': categorieId == null ? null : {'id': categorieId, 'nom': categorieNom},
+        'photo_url': photoUrl,
       };
 
   /// Copie avec un nouveau stock (l'état est recalculé).
@@ -79,6 +84,7 @@ class Produit {
         prixAchat: prixAchat,
         categorieId: categorieId,
         categorieNom: categorieNom,
+        photoUrl: photoUrl,
       );
 
   factory Produit.fromJson(Map<String, dynamic> j) {
@@ -96,6 +102,7 @@ class Produit {
       actif: j['actif'] as bool,
       categorieId: categorie?['id'] as int?,
       categorieNom: categorie?['nom'] as String?,
+      photoUrl: j['photo_url'] as String?,
     );
   }
 }

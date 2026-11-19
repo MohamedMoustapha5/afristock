@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['nom', 'logo', 'adresse', 'telephone', 'niu', 'devise', 'statut'])]
+#[Fillable(['nom', 'logo', 'adresse', 'telephone', 'niu', 'type_activite', 'devise', 'statut'])]
 class Entreprise extends Model
 {
     public function parametre(): HasOne

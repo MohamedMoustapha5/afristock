@@ -3,23 +3,30 @@ import 'package:flutter/material.dart';
 /// Palette AfriStock : bleu vif et bleu nuit de la charte, complétés par des teintes sémantiques
 /// (succès, attention, danger) et un fond légèrement bleuté pour faire ressortir les cartes blanches.
 class Couleurs {
-  static const bleu = Color(0xFF0073FF);
-  static const bleuProfond = Color(0xFF0057C2);
-  static const nuit = Color(0xFF051A36);
-  static const bleuClair = Color(0xFFE8F1FF);
+  /// Bleu d'action (boutons, liens, onglet actif) de la maquette.
+  static const bleu = Color(0xFF0566D8);
+  static const bleuProfond = Color(0xFF0451B0);
+  static const nuit = Color(0xFF031A3A);
+  static const bleuClair = Color(0xFFE9F1FF);
 
-  static const fond = Color(0xFFF3F6FB);
-  static const bordure = Color(0xFFE1E8F2);
-  static const texte = Color(0xFF0B1F3A);
-  static const texteSecondaire = Color(0xFF5A6B82);
+  /// Couleurs du logo et des graphiques.
+  static const bleuMarque = Color(0xFF0A7BFF);
+  static const nuitMarque = Color(0xFF05173A);
+  static const bleuGraphique = Color(0xFFBBD6FA);
+
+  static const fond = Color(0xFFF5F8FF);
+  static const bordure = Color(0xFFE6ECF6);
+  static const bordureChamp = Color(0xFFCBD5E8);
+  static const texte = Color(0xFF05173A);
+  static const texteSecondaire = Color(0xFF5B6B84);
   static const texteDiscret = Color(0xFF8A98AD);
 
-  static const succes = Color(0xFF0E9F6E);
-  static const succesClair = Color(0xFFE5F6EE);
-  static const attention = Color(0xFFD97706);
-  static const attentionClair = Color(0xFFFFF3E0);
-  static const danger = Color(0xFFDC2626);
-  static const dangerClair = Color(0xFFFDECEC);
+  static const succes = Color(0xFF15803D);
+  static const succesClair = Color(0xFFDCFCE7);
+  static const attention = Color(0xFF92400E);
+  static const attentionClair = Color(0xFFFEF0C7);
+  static const danger = Color(0xFFB91C1C);
+  static const dangerClair = Color(0xFFFEE2E2);
 
   /// Dégradé des en-têtes (connexion, accueil).
   static const degrade = LinearGradient(
@@ -42,8 +49,8 @@ class Espace {
 
 class Rayon {
   static const petit = 10.0;
-  static const moyen = 14.0;
-  static const grand = 20.0;
+  static const moyen = 16.0;
+  static const grand = 22.0;
 }
 
 /// Largeur maximale du contenu : sur grand écran (navigateur), on ne l'étire pas.
@@ -120,13 +127,11 @@ ThemeData construireTheme() {
     ),
     cardTheme: CardThemeData(
       color: Colors.white,
-      elevation: 0,
+      elevation: 1.5,
+      shadowColor: const Color(0x1A0B2A5B),
       margin: EdgeInsets.zero,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Rayon.grand),
-        side: const BorderSide(color: Couleurs.bordure),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Rayon.grand)),
     ),
     dividerTheme: const DividerThemeData(color: Couleurs.bordure, thickness: 1, space: 1),
     listTileTheme: const ListTileThemeData(
@@ -136,9 +141,10 @@ ThemeData construireTheme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: Espace.l, vertical: 15),
-      border: bordure(Couleurs.bordure),
-      enabledBorder: bordure(Couleurs.bordure),
+      contentPadding: const EdgeInsets.symmetric(horizontal: Espace.l, vertical: 16),
+      hintStyle: const TextStyle(color: Color(0xFF7C8799)),
+      border: bordure(Couleurs.bordureChamp),
+      enabledBorder: bordure(Couleurs.bordureChamp),
       focusedBorder: bordure(Couleurs.bleu, 2),
       errorBorder: bordure(Couleurs.danger),
       focusedErrorBorder: bordure(Couleurs.danger, 2),
@@ -150,7 +156,7 @@ ThemeData construireTheme() {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(52),
-        textStyle: const TextStyle(fontFamily: _police, fontWeight: FontWeight.w600, fontSize: 15),
+        textStyle: const TextStyle(fontFamily: _police, fontWeight: FontWeight.w700, fontSize: 15),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Rayon.moyen)),
       ),
     ),
@@ -158,7 +164,7 @@ ThemeData construireTheme() {
       style: OutlinedButton.styleFrom(
         minimumSize: const Size.fromHeight(52),
         foregroundColor: Couleurs.bleu,
-        side: const BorderSide(color: Couleurs.bordure, width: 1.5),
+        side: const BorderSide(color: Couleurs.bleu, width: 1),
         textStyle: const TextStyle(fontFamily: _police, fontWeight: FontWeight.w600, fontSize: 15),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Rayon.moyen)),
       ),
@@ -174,40 +180,43 @@ ThemeData construireTheme() {
       foregroundColor: Colors.white,
       elevation: 3,
       extendedTextStyle: const TextStyle(fontFamily: _police, fontWeight: FontWeight.w600),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Rayon.moyen + 2)),
+      shape: const StadiumBorder(),
     ),
     chipTheme: ChipThemeData(
       backgroundColor: Colors.white,
-      selectedColor: Couleurs.bleuClair,
-      side: const BorderSide(color: Couleurs.bordure),
-      labelStyle: const TextStyle(fontFamily: _police, fontSize: 13, fontWeight: FontWeight.w500, color: Couleurs.texte),
-      secondaryLabelStyle: const TextStyle(fontFamily: _police, fontSize: 13, fontWeight: FontWeight.w600, color: Couleurs.bleuProfond),
-      checkmarkColor: Couleurs.bleuProfond,
+      selectedColor: Couleurs.nuit,
+      showCheckmark: false,
+      side: const BorderSide(color: Couleurs.bordureChamp),
+      labelStyle: const TextStyle(fontFamily: _police, fontSize: 13.5, fontWeight: FontWeight.w600, color: Couleurs.texte),
+      secondaryLabelStyle: const TextStyle(fontFamily: _police, fontSize: 13.5, fontWeight: FontWeight.w700, color: Colors.white),
+      checkmarkColor: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      labelPadding: const EdgeInsets.symmetric(horizontal: 6),
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       height: 68,
-      indicatorColor: Couleurs.bleuClair,
+      indicatorColor: Colors.transparent,
       labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(
             fontFamily: _police,
             fontSize: 12,
-            fontWeight: s.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w500,
-            color: s.contains(WidgetState.selected) ? Couleurs.bleuProfond : Couleurs.texteSecondaire,
+            fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+            color: s.contains(WidgetState.selected) ? Couleurs.bleu : Couleurs.texteSecondaire,
           )),
       iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(
-            color: s.contains(WidgetState.selected) ? Couleurs.bleuProfond : Couleurs.texteSecondaire,
+            size: 26,
+            color: s.contains(WidgetState.selected) ? Couleurs.bleu : Couleurs.texteSecondaire,
           )),
     ),
     navigationRailTheme: const NavigationRailThemeData(
       backgroundColor: Colors.white,
       indicatorColor: Couleurs.bleuClair,
-      selectedIconTheme: IconThemeData(color: Couleurs.bleuProfond),
+      selectedIconTheme: IconThemeData(color: Couleurs.bleu),
       unselectedIconTheme: IconThemeData(color: Couleurs.texteSecondaire),
-      selectedLabelTextStyle: TextStyle(fontFamily: _police, fontSize: 12, fontWeight: FontWeight.w600, color: Couleurs.bleuProfond),
+      selectedLabelTextStyle: TextStyle(fontFamily: _police, fontSize: 12, fontWeight: FontWeight.w700, color: Couleurs.bleu),
       unselectedLabelTextStyle: TextStyle(fontFamily: _police, fontSize: 12, color: Couleurs.texteSecondaire),
     ),
     dialogTheme: DialogThemeData(

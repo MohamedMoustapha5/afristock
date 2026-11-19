@@ -49,6 +49,7 @@ class DetteController extends Controller
             'total_du' => (int) (clone $ouvertes)->sum('reste_a_payer'),
             'nombre_debiteurs' => (clone $ouvertes)->distinct('client_id')->count('client_id'),
             'nombre_dettes' => (clone $ouvertes)->count(),
+            'nombre_echues' => \App\Models\Dette::echues()->count(),
         ]);
     }
 

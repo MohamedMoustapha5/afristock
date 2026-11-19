@@ -29,7 +29,7 @@ Future<FakeVentesRepository> panier(WidgetTester t, {Locale langue = const Local
   await toucher(t, 'accueil-vendre');
   await toucher(t, 'caisse-produit-1');
   await toucher(t, 'plus-1');
-  await toucher(t, 'bouton-voir-panier');
+  await allerEncaisser(t);
   return ventes;
 }
 

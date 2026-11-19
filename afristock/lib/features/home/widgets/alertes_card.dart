@@ -42,61 +42,53 @@ class AlertesCard extends ConsumerWidget {
       ),
       data: (a) {
         if (a.total == 0) {
-          return Card(
+          return _Bandeau(
             key: const Key('carte-stock-ok'),
-            child: Padding(
-              padding: const EdgeInsets.all(Espace.l),
-              child: Row(children: [
-                const IconeTeintee(Icons.check_circle_outline_rounded, couleur: Couleurs.succes),
-                const SizedBox(width: Espace.m),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(context.t.alertesStockOk, style: texte.titleMedium),
-                    Text(context.t.alertesAucune,
-                        style: texte.bodyMedium?.copyWith(color: Couleurs.texteSecondaire)),
-                  ]),
-                ),
-              ]),
-            ),
+            icone: Icons.check_circle_outline_rounded,
+            texte: context.t.alertesStockOk,
+            fond: Couleurs.succesClair,
+            couleur: Couleurs.succes,
           );
         }
-
         final danger = a.ruptures > 0;
-        final couleur = danger ? Couleurs.danger : Couleurs.attention;
-
-        return Card(
+        return _Bandeau(
           key: const Key('carte-alertes'),
-          clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Rayon.grand),
-            side: BorderSide(color: couleur.withValues(alpha: 0.35)),
-          ),
-          child: InkWell(
-            onTap: onVoir,
-            child: Padding(
-              padding: const EdgeInsets.all(Espace.l),
-              child: Row(children: [
-                IconeTeintee(Icons.warning_amber_rounded, couleur: couleur),
-                const SizedBox(width: Espace.m),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(context.t.alertesASurveiller(a.total), style: texte.titleMedium),
-                    const SizedBox(height: 2),
-                    Text(
-                      [
-                        if (a.ruptures > 0) context.t.alertesEnRupture(a.ruptures),
-                        if (a.bas > 0) context.t.alertesStockBas(a.bas),
-                      ].join(' · '),
-                      style: texte.bodyMedium?.copyWith(color: couleur, fontWeight: FontWeight.w500),
-                    ),
-                  ]),
-                ),
-                const Icon(Icons.chevron_right_rounded, color: Couleurs.texteDiscret),
-              ]),
-            ),
-          ),
+          icone: Icons.warning_amber_rounded,
+          texte: context.t.alertesSousSeuil(a.total),
+          fond: danger ? Couleurs.dangerClair : Couleurs.attentionClair,
+          couleur: danger ? Couleurs.danger : Couleurs.attention,
+          onTap: onVoir,
         );
       },
     );
   }
+}
+
+/// Bandeau d'information coloré (alerte de stock) de l'accueil.
+class _Bandeau extends StatelessWidget {
+  const _Bandeau({super.key, required this.icone, required this.texte, required this.fond, required this.couleur, this.onTap});
+
+  final IconData icone;
+  final String texte;
+  final Color fond;
+  final Color couleur;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: fond,
+        borderRadius: BorderRadius.circular(Rayon.grand),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(Rayon.grand),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Espace.l, vertical: 16),
+            child: Row(children: [
+              Icon(icone, color: couleur, size: 26),
+              const SizedBox(width: Espace.m),
+              Expanded(child: Text(texte, style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: couleur, fontWeight: FontWeight.w500))),
+            ]),
+          ),
+        ),
+      );
 }

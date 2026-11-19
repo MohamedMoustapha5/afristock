@@ -54,6 +54,26 @@ class EncaissementService
         $parVendeur = $vendeursVentes->concat($vendeursRemb)->groupBy('uid')
             ->map(fn ($lignes) => ['vendeur' => $lignes->first()->nom ?? 'Inconnu', 'montant' => (int) $lignes->sum('montant')]);
 
+        // Pour la clôture de caisse : combien chaque vendeur a encaissé, mode par mode.
+        $croise = [];
+        $groupes = [
+            $ventes()->leftJoin('users', 'users.id', '=', 'ventes.user_id')->groupBy('ventes.user_id', 'users.nom', 'paiements.mode')
+                ->select('ventes.user_id as uid', 'users.nom', 'paiements.mode', DB::raw('SUM(paiements.montant) as montant'))->get(),
+            $remboursements()->leftJoin('users', 'users.id', '=', 'remboursements.user_id')->groupBy('remboursements.user_id', 'users.nom', 'remboursements.mode')
+                ->select('remboursements.user_id as uid', 'users.nom', 'remboursements.mode', DB::raw('SUM(remboursements.montant) as montant'))->get(),
+        ];
+        foreach ($groupes as $lignes) {
+            foreach ($lignes as $l) {
+                $croise[$l->uid]['vendeur'] = $l->nom ?? 'Inconnu';
+                $croise[$l->uid]['modes'][$l->mode] = ($croise[$l->uid]['modes'][$l->mode] ?? 0) + (int) $l->montant;
+            }
+        }
+        $parVendeurMode = collect($croise)->map(fn ($v) => [
+            'vendeur' => $v['vendeur'],
+            'modes' => $v['modes'],
+            'total' => array_sum($v['modes']),
+        ])->sortByDesc('total')->values();
+
         return [
             'du' => $du->toDateString(),
             'au' => $au->toDateString(),
@@ -61,6 +81,7 @@ class EncaissementService
             'dont_remboursements' => (int) $modesRemb->sum(),
             'par_mode' => $parMode,
             'par_vendeur' => $parVendeur->values(),
+            'par_vendeur_mode' => $parVendeurMode,
         ];
     }
 }

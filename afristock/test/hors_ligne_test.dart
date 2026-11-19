@@ -536,8 +536,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('caisse-produit-1')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('bouton-voir-panier')));
-      await tester.pumpAndSettle();
+      await allerEncaisser(tester);
 
       ventesApi.reseau = false; // la connexion tombe au moment d'encaisser
       stockApi.reseau = false;
@@ -573,17 +572,16 @@ void main() {
 
     testWidgets('se déconnecter avec des ventes non envoyées : confirmation d\'abord', (tester) async {
       await ouvrir(tester, role: 'proprietaire', file: [uneOperation('u-1')]);
+      await versPlus(tester);
 
-      await tester.tap(find.byKey(const Key('bouton-deconnexion')));
-      await tester.pumpAndSettle();
+      await toucherDeconnexion(tester);
       expect(find.text("Des ventes n'ont pas été envoyées"), findsOneWidget);
 
       await tester.tap(find.text('Annuler'));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('salutation')), findsOneWidget); // toujours connecté
+      expect(find.byKey(const Key('bouton-deconnexion')), findsOneWidget); // toujours connecté
 
-      await tester.tap(find.byKey(const Key('bouton-deconnexion')));
-      await tester.pumpAndSettle();
+      await toucherDeconnexion(tester);
       await tester.tap(find.byKey(const Key('confirmer-deconnexion')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('bouton-connexion')), findsOneWidget);
@@ -591,8 +589,8 @@ void main() {
 
     testWidgets('se déconnecter sans rien en attente : immédiat', (tester) async {
       await ouvrir(tester, role: 'proprietaire');
-      await tester.tap(find.byKey(const Key('bouton-deconnexion')));
-      await tester.pumpAndSettle();
+      await versPlus(tester);
+      await toucherDeconnexion(tester);
       expect(find.byKey(const Key('bouton-connexion')), findsOneWidget);
     });
 

@@ -41,6 +41,13 @@ class TableauDeBord {
     required this.variationPeriode,
     required this.serie,
     required this.topProduits,
+    this.produits,
+    this.stockTotal = 0,
+    this.valeurStock,
+    this.clients,
+    this.dettesTotal,
+    this.dettesDebiteurs = 0,
+    this.dettesEchues = 0,
   });
 
   /// `true` : toute l'entreprise ; `false` : seulement les ventes de l'utilisateur.
@@ -57,9 +64,27 @@ class TableauDeBord {
   final List<JourVentes> serie;
   final List<ProduitVendu> topProduits;
 
+  /// Nombre de produits actifs et quantité totale en stock ; `null` si le rôle ne voit pas le stock.
+  final int? produits;
+  final double stockTotal;
+
+  /// Valeur du stock au prix d'achat, en FCFA.
+  final int? valeurStock;
+
+  /// Nombre de clients ; `null` si le rôle ne voit pas les clients.
+  final int? clients;
+
+  /// Dettes en cours : total dû, nombre de clients débiteurs, dettes à relancer ; `null` si le rôle ne voit pas les clients.
+  final int? dettesTotal;
+  final int dettesDebiteurs;
+  final int dettesEchues;
+
   factory TableauDeBord.fromJson(Map<String, dynamic> j) {
     final a = j['aujourdhui'] as Map<String, dynamic>;
     final p = j['periode'] as Map<String, dynamic>;
+    final stock = j['stock'] as Map<String, dynamic>?;
+    final dettes = j['dettes'] as Map<String, dynamic>?;
+    final clients = j['clients'] as Map<String, dynamic>?;
     return TableauDeBord(
       toutesLesVentes: j['portee'] == 'entreprise',
       caAujourdhui: a['chiffre_affaires'] as int,
@@ -71,6 +96,13 @@ class TableauDeBord {
       variationPeriode: (p['variation_pct'] as num?)?.toDouble(),
       serie: [for (final s in p['serie'] as List) JourVentes.fromJson(s as Map<String, dynamic>)],
       topProduits: [for (final t in (j['top_produits'] as List)) ProduitVendu.fromJson(t as Map<String, dynamic>)],
+      produits: stock?['produits'] as int?,
+      stockTotal: (stock?['quantite_totale'] as num?)?.toDouble() ?? 0,
+      valeurStock: (stock?['valeur'] as num?)?.round(),
+      clients: clients?['nombre'] as int?,
+      dettesTotal: dettes?['total_du'] as int?,
+      dettesDebiteurs: (dettes?['nombre_debiteurs'] as int?) ?? 0,
+      dettesEchues: (dettes?['echues'] as int?) ?? 0,
     );
   }
 }

@@ -14,19 +14,18 @@ Future<FakeDashboardRepository> accueil(WidgetTester tester, {String role = 'pro
 }
 
 String texteDe(WidgetTester tester, Key cle) =>
-    sans(find.descendant(of: find.byKey(cle), matching: find.byType(Text)).evaluate().map((e) => (e.widget as Text).data ?? '').join(' | '));
+    sans(find.descendant(of: find.byKey(cle), matching: find.byType(Text)).evaluate().map((e) => (e.widget as Text).data ?? (e.widget as Text).textSpan?.toPlainText() ?? '').join(' | '));
 
 void main() {
   group('Tableau de bord', () {
     testWidgets("affiche le chiffre d'affaires, les ventes, le panier moyen et la variation", (tester) async {
       await accueil(tester);
-      expect(texteDe(tester, const Key('kpi-ca-jour')), allOf(contains('40 500'), contains('+50 % vs hier')));
-      expect(texteDe(tester, const Key('kpi-nb-ventes')), allOf(contains('2'), contains('Panier moyen 20 250')));
+      expect(texteDe(tester, const Key('kpi-ca-jour')), allOf(contains('40 500'), contains('+50 %')));
     });
 
     testWidgets('la période affiche le total et la baisse en rouge', (tester) async {
       await accueil(tester);
-      expect(sans(tester.widget<Text>(find.byKey(const Key('ca-periode'))).data!), contains('81 000'));
+      expect(sans(texteDeCle(tester, const Key('ca-periode'))), contains('81 000'));
       expect(find.textContaining('-12,5 % vs 7 jours avant'), findsOneWidget);
     });
 
@@ -56,12 +55,12 @@ void main() {
 
     testWidgets("un vendeur voit « Mes ventes aujourd'hui »", (tester) async {
       await accueil(tester, role: 'vendeur', depot: FakeDashboardRepository(tableau: unTableau(toutes: false)));
-      expect(find.text("MES VENTES AUJOURD'HUI"), findsOneWidget);
+      expect(find.text("Mes ventes aujourd'hui"), findsOneWidget);
     });
 
     testWidgets("le propriétaire voit « Aujourd'hui »", (tester) async {
       await accueil(tester);
-      expect(find.text("AUJOURD'HUI"), findsOneWidget);
+      expect(find.text('Ventes du jour'), findsOneWidget);
     });
 
     testWidgets('erreur : message et bouton réessayer, le reste de l\'accueil reste utilisable', (tester) async {

@@ -100,3 +100,8 @@ void actualiserStock(WidgetRef ref, {int? produitId}) {
     ref.invalidate(mouvementsProvider(produitId));
   }
 }
+
+/// Recherche libre de produits (feuille « Entrée de stock »).
+final produitsRechercheProvider = FutureProvider.autoDispose.family<Resultats<Produit>, String>(
+  (ref, q) => ref.watch(stockRepositoryProvider).produits(q: q),
+);

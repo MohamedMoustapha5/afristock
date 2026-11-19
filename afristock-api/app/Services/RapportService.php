@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Dette;
+use App\Models\Paiement;
 use App\Models\Produit;
 use App\Models\User;
 use App\Models\Vente;
@@ -112,6 +113,117 @@ class RapportService
             ],
             'lignes' => $lignes,
             'total' => [__('Total (hors ventes annulées)'), '', '', '', $total, $tva, $paye, $reste, ''],
+        ];
+    }
+
+    /**
+     * RAP-05 : marge par produit = chiffre d'affaires − coût d'achat (prix d'achat figé au moment de la vente).
+     * La remise globale d'une vente est répartie au prorata de ses lignes, comme dans le rapport des ventes.
+     */
+    public function marges(Carbon $du, Carbon $au, bool $detail = false): array
+    {
+        $net = 'lignes_vente.total * 1.0 * (v.sous_total - v.remise) / CASE WHEN v.sous_total = 0 THEN 1 ELSE v.sous_total END';
+
+        $requete = DB::table('lignes_vente')
+            ->joinSub(
+                Vente::query()->where('ventes.statut', '!=', Vente::ANNULEE)->whereBetween('ventes.date', [$du, $au])->select('ventes.id', 'ventes.sous_total', 'ventes.remise'),
+                'v', 'v.id', '=', 'lignes_vente.vente_id',
+            )
+            ->groupBy('lignes_vente.designation', 'lignes_vente.unite')
+            ->select(
+                'lignes_vente.designation', 'lignes_vente.unite',
+                DB::raw('SUM(lignes_vente.quantite) as quantite'),
+                DB::raw("ROUND(SUM($net)) as ca"),
+                DB::raw('ROUND(SUM(lignes_vente.quantite * COALESCE(lignes_vente.prix_achat, 0))) as cout'),
+            );
+
+        $lignes = $requete->get()->map(function ($l) {
+            $ca = (int) $l->ca;
+            $cout = (int) $l->cout;
+            $marge = $ca - $cout;
+
+            return [
+                'designation' => $l->designation, 'unite' => $l->unite, 'quantite' => (float) $l->quantite,
+                'chiffre_affaires' => $ca, 'cout' => $cout, 'marge' => $marge,
+                'taux_marge' => $ca > 0 ? round($marge / $ca * 100, 1) : null,
+            ];
+        })->sortByDesc('marge')->values();
+
+        $ca = (int) $lignes->sum('chiffre_affaires');
+        $cout = (int) $lignes->sum('cout');
+        $marge = $ca - $cout;
+
+        return [
+            'donnees' => [
+                'du' => $du->toDateString(), 'au' => $au->toDateString(),
+                'chiffre_affaires' => $ca, 'cout' => $cout, 'marge' => $marge,
+                'taux_marge' => $ca > 0 ? round($marge / $ca * 100, 1) : null,
+                'par_produit' => $lignes->take(50)->all(),
+            ],
+            'titre' => __('Marges par produit'),
+            'periode' => $this->libellePeriode($du, $au),
+            'sections' => $detail ? [[
+                'titre' => __('Marges par produit'),
+                'colonnes' => [
+                    [__('Produit'), 'texte'], [__('Unité'), 'texte'], [__('Quantité'), 'nombre'],
+                    [__("Chiffre d'affaires"), 'fcfa'], [__("Coût d'achat"), 'fcfa'], [__('Marge'), 'fcfa'], [__('Taux de marge (%)'), 'nombre'],
+                ],
+                'lignes' => $lignes->map(fn ($l) => [$l['designation'], $l['unite'], $l['quantite'], $l['chiffre_affaires'], $l['cout'], $l['marge'], $l['taux_marge'] ?? ''])->all(),
+                'total' => [__('Total'), '', '', $ca, $cout, $marge, $ca > 0 ? round($marge / $ca * 100, 1) : ''],
+            ]] : [],
+        ];
+    }
+
+    /**
+     * RAP-06 : clôture de caisse. Ce qui est entré en caisse sur la période (ventes et remboursements), par mode et par
+     * vendeur, avec les ventes à crédit et annulées. `$toutes = false` : seulement les opérations de l'utilisateur.
+     */
+    public function cloture(User $user, Carbon $du, Carbon $au, bool $toutes): array
+    {
+        $enc = $this->encaissements->periode($user, $du, $au, $toutes);
+
+        $ventes = fn () => Vente::query()->whereBetween('ventes.date', [$du, $au])->when(! $toutes, fn ($q) => $q->where('ventes.user_id', $user->id));
+        $valides = $ventes()->where('ventes.statut', '!=', Vente::ANNULEE)
+            ->selectRaw('COUNT(*) as nb, COALESCE(SUM(ventes.total),0) as ca, COALESCE(SUM(ventes.total - ventes.montant_paye),0) as credit')->first();
+        $annulees = $ventes()->where('ventes.statut', Vente::ANNULEE)->selectRaw('COUNT(*) as nb, COALESCE(SUM(ventes.total),0) as montant')->first();
+
+        $especes = (int) ($enc['par_mode']->firstWhere('mode', 'especes')['montant'] ?? 0);
+        $modes = ['especes', 'mtn_momo', 'orange_money'];
+
+        return [
+            'donnees' => [
+                'du' => $du->toDateString(), 'au' => $au->toDateString(),
+                'portee' => $toutes ? 'entreprise' : 'moi',
+                'total_encaisse' => $enc['total'], 'dont_remboursements' => $enc['dont_remboursements'], 'especes' => $especes,
+                'par_mode' => $enc['par_mode'], 'par_vendeur_mode' => $enc['par_vendeur_mode'],
+                'nombre_ventes' => (int) $valides->nb, 'chiffre_affaires' => (int) $valides->ca, 'a_credit' => (int) $valides->credit,
+                'ventes_annulees' => ['nombre' => (int) $annulees->nb, 'montant' => (int) $annulees->montant],
+            ],
+            'titre' => __('Clôture de caisse'),
+            'periode' => $this->libellePeriode($du, $au),
+            'sections' => [
+                [
+                    'titre' => __('Encaissements par mode de paiement'),
+                    'colonnes' => [[__('Mode'), 'texte'], [__('Montant'), 'fcfa']],
+                    'lignes' => $enc['par_mode']->map(fn ($m) => [$m['libelle'], $m['montant']])->all(),
+                    'total' => [__('Total encaissé'), $enc['total']],
+                ],
+                [
+                    'titre' => __('Par vendeur'),
+                    'colonnes' => [[__('Vendeur'), 'texte'], [Paiement::libelle('especes'), 'fcfa'], [Paiement::libelle('mtn_momo'), 'fcfa'], [Paiement::libelle('orange_money'), 'fcfa'], [__('Total'), 'fcfa']],
+                    'lignes' => collect($enc['par_vendeur_mode'])->map(fn ($v) => [$v['vendeur'], ...array_map(fn ($m) => $v['modes'][$m] ?? 0, $modes), $v['total']])->all(),
+                    'total' => [__('Total'), ...array_map(fn ($m) => collect($enc['par_vendeur_mode'])->sum(fn ($v) => $v['modes'][$m] ?? 0), $modes), $enc['total']],
+                ],
+                [
+                    'titre' => __('Ventes de la période'),
+                    'colonnes' => [[__('Indicateur'), 'texte'], [__('Valeur'), 'fcfa']],
+                    'lignes' => [
+                        [__("Chiffre d'affaires"), (int) $valides->ca],
+                        [__('Ventes à crédit (reste à payer)'), (int) $valides->credit],
+                        [__('Ventes annulées'), (int) $annulees->montant],
+                    ],
+                ],
+            ],
         ];
     }
 

@@ -101,6 +101,7 @@ class Vente {
     required this.montantPaye,
     required this.resteAPayer,
     this.motifAnnulation,
+    this.dateEcheance,
     this.clientId,
     this.clientNom,
     this.vendeur,
@@ -122,6 +123,9 @@ class Vente {
   final int montantPaye;
   final int resteAPayer;
   final String? motifAnnulation;
+
+  /// Échéance de la dette (reste à payer), si le serveur la renseigne.
+  final DateTime? dateEcheance;
   final int? clientId;
   final String? clientNom;
   final String? vendeur;
@@ -150,6 +154,7 @@ class Vente {
       montantPaye: j['montant_paye'] as int,
       resteAPayer: j['reste_a_payer'] as int,
       motifAnnulation: j['motif_annulation'] as String?,
+      dateEcheance: j['date_echeance'] == null ? null : DateTime.tryParse(j['date_echeance'] as String),
       clientId: client?['id'] as int?,
       clientNom: client?['nom'] as String?,
       vendeur: j['vendeur'] as String?,
@@ -160,7 +165,7 @@ class Vente {
 }
 
 class Client {
-  const Client({required this.id, required this.nom, this.telephone, this.adresse, this.soldeDette = 0});
+  const Client({required this.id, required this.nom, this.telephone, this.adresse, this.soldeDette = 0, this.derniereVente, this.statutDette});
 
   final int id;
   final String nom;
@@ -170,9 +175,13 @@ class Client {
   /// FCFA que le client doit encore (somme des restes à payer de ses dettes ouvertes).
   final int soldeDette;
 
+  /// Date du dernier achat et état de la dette (« en_retard », « echeance_proche », « en_cours », « a_jour ») : listes seulement.
+  final DateTime? derniereVente;
+  final String? statutDette;
+
   bool get doitDeLArgent => soldeDette > 0;
 
-  Map<String, dynamic> toJson() => {'id': id, 'nom': nom, 'telephone': telephone, 'adresse': adresse, 'solde_dette': soldeDette};
+  Map<String, dynamic> toJson() => {'id': id, 'nom': nom, 'telephone': telephone, 'adresse': adresse, 'solde_dette': soldeDette, 'derniere_vente': derniereVente?.toIso8601String(), 'statut_dette': statutDette};
 
   factory Client.fromJson(Map<String, dynamic> j) => Client(
         id: j['id'] as int,
@@ -180,6 +189,8 @@ class Client {
         telephone: j['telephone'] as String?,
         adresse: j['adresse'] as String?,
         soldeDette: (j['solde_dette'] as int?) ?? 0,
+        derniereVente: j['derniere_vente'] == null ? null : DateTime.tryParse(j['derniere_vente'] as String),
+        statutDette: j['statut_dette'] as String?,
       );
 }
 

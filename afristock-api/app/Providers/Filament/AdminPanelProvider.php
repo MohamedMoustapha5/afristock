@@ -6,7 +6,8 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Pages\Dashboard;
+use App\Filament\Pages\VueDensemble;
+use Filament\View\PanelsRenderHook;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -29,14 +30,22 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->brandName('AfriStock — Administration')
+            ->brandLogo(fn () => view('filament.components.logo'))
+            ->brandLogoHeight('2rem')
+            ->favicon(asset('favicon.ico'))
+            ->topbar(false)
+            ->darkMode(false)
+            ->globalSearch(false)
+            ->sidebarWidth('17rem')
             ->colors([
-                'primary' => Color::hex('#0073FF'),
+                'primary' => Color::hex('#0566D8'),
             ])
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.theme'))
             ->font('Poppins')
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
-                Dashboard::class,
+                VueDensemble::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([

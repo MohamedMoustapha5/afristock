@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\Client;
 use App\Models\Dette;
 use App\Models\Produit;
 use App\Models\Vente;
@@ -76,12 +77,17 @@ class DashboardController extends Controller
             $reponse['dettes'] = [
                 'total_du' => (int) (clone $ouvertes)->sum('reste_a_payer'),
                 'nombre_debiteurs' => (clone $ouvertes)->distinct('client_id')->count('client_id'),
+                // À relancer : échéance dépassée, ou achat plus ancien que le délai réglé dans les Paramètres.
+                'echues' => Dette::echues()->count(),
             ];
+            $reponse['clients'] = ['nombre' => Client::count()];
         }
 
         if ($user->aPermission('produits.voir') || $user->aPermission('produits.gerer')) {
             $reponse['stock'] = [
                 'produits' => Produit::actifs()->count(),
+                'quantite_totale' => (float) Produit::actifs()->sum('stock_actuel'),
+                'valeur' => (int) round((float) Produit::actifs()->sum(DB::raw('stock_actuel * prix_achat'))),
                 'ruptures' => Produit::actifs()->where('stock_actuel', '<=', 0)->count(),
                 'bas' => Produit::actifs()->where('stock_actuel', '>', 0)->where('seuil_alerte', '>', 0)
                     ->whereColumn('stock_actuel', '<=', 'seuil_alerte')->count(),

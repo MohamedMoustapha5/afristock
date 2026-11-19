@@ -63,6 +63,7 @@ class FakeAuthRepository implements AuthRepository {
     required String nom,
     required String identifiant,
     required String password,
+    String? typeActivite,
   }) async =>
       AuthResult('jeton', session);
 
@@ -280,6 +281,28 @@ class FakeStockRepository implements StockRepository {
   Future<Resultats<Mouvement>> mouvements({int? produitId, int page = 1}) async =>
       Resultats(historique, page: 1, derniere: 1);
 
+  final Map<int, Uint8List> photos = {};
+
+  @override
+  Future<String?> envoyerPhoto(int produitId, Uint8List octets) async {
+    appels.add('photo+ $produitId ${octets.length}');
+    if (erreur != null) throw erreur!;
+    photos[produitId] = octets;
+    final url = '/api/v1/produits/$produitId/photo?v=${photos.length}';
+    final p = items.firstWhere((i) => i.id == produitId);
+    _remplacer(Produit(
+      id: p.id, nom: p.nom, unite: p.unite, prixVente: p.prixVente, stockActuel: p.stockActuel, seuilAlerte: p.seuilAlerte, etat: p.etat,
+      actif: p.actif, reference: p.reference, prixAchat: p.prixAchat, categorieId: p.categorieId, categorieNom: p.categorieNom, photoUrl: url,
+    ));
+    return url;
+  }
+
+  @override
+  Future<void> supprimerPhoto(int produitId) async {
+    appels.add('photo- $produitId');
+    photos.remove(produitId);
+  }
+
   @override
   Future<Alertes> alertes() async {
     final actifs = items.where((p) => p.actif);
@@ -361,6 +384,17 @@ class FakeParametresRepository implements ParametresRepository {
 
   @override
   Future<Parametres> lire() async => courant;
+
+  final List<String> logos = [];
+
+  @override
+  Future<String?> envoyerLogo(Uint8List octets) async {
+    logos.add('logo+ ${octets.length}');
+    return '/api/v1/entreprise/logo?v=1';
+  }
+
+  @override
+  Future<void> supprimerLogo() async => logos.add('logo-');
 
   @override
   Future<Parametres> enregistrer(Parametres p) async {
@@ -691,10 +725,11 @@ class FakeRapportsRepository implements RapportsRepository {
   Future<RapportVentes> ventes(PeriodeRapport p) async {
     appels.add('ventes ${p.code}');
     _verifie();
-    return const RapportVentes(
+    return RapportVentes(
       nombreVentes: 3, chiffreAffaires: 67500, tva: 10900, remises: 1000, panierMoyen: 22500, ventesAnnulees: 1,
       parVendeur: [LigneVendeur(vendeur: 'Awa Vendeuse', nombreVentes: 2, chiffreAffaires: 40500), LigneVendeur(vendeur: 'Mama Ngo', nombreVentes: 1, chiffreAffaires: 27000)],
       parProduit: [LigneProduit(designation: 'Riz 25kg', unite: 'sac', quantite: 5, chiffreAffaires: 67500)],
+      parJour: [JourRapport(date: DateTime(2026, 11, 3), chiffreAffaires: 27000), JourRapport(date: DateTime(2026, 11, 9), chiffreAffaires: 40500)],
     );
   }
 
@@ -720,6 +755,28 @@ class FakeRapportsRepository implements RapportsRepository {
       totalDu: 22000,
       clients: [ClientDebiteur(id: 7, nom: 'Chantier Bonabéri', telephone: '699001122', totalDu: 22000, nombreDettes: 1, ancienneteJours: 45)],
       totalEncaisse: 35000, dontRemboursements: 5000, parMode: [('Espèces', 30000), ('MTN MoMo', 5000)],
+    );
+  }
+
+  @override
+  Future<RapportMarges> marges(PeriodeRapport p) async {
+    appels.add('marges ${p.code}');
+    _verifie();
+    return const RapportMarges(
+      chiffreAffaires: 100000, cout: 70000, marge: 30000, tauxMarge: 30,
+      parProduit: [LigneMarge(designation: 'Riz 25kg', unite: 'sac', quantite: 5, chiffreAffaires: 100000, cout: 70000, marge: 30000, tauxMarge: 30)],
+    );
+  }
+
+  @override
+  Future<RapportCloture> cloture(PeriodeRapport p) async {
+    appels.add('cloture ${p.code}');
+    _verifie();
+    return const RapportCloture(
+      totalEncaisse: 35000, dontRemboursements: 5000, especes: 30000,
+      parMode: [('Espèces', 30000), ('MTN MoMo', 5000)],
+      parVendeur: [EncaissementVendeur(vendeur: 'Awa Vendeuse', modes: {'especes': 30000, 'mtn_momo': 5000}, total: 35000)],
+      nombreVentes: 3, chiffreAffaires: 67500, aCredit: 22000, annulees: 1, montantAnnulees: 4000,
     );
   }
 
@@ -830,6 +887,18 @@ class StockApiFactice extends ApiStockRepository {
   }
 
   @override
+  Future<String?> envoyerPhoto(int produitId, Uint8List octets) async {
+    _verifie();
+    return depot.envoyerPhoto(produitId, octets);
+  }
+
+  @override
+  Future<void> supprimerPhoto(int produitId) async {
+    _verifie();
+    return depot.supprimerPhoto(produitId);
+  }
+
+  @override
   Future<Alertes> alertes() async {
     _verifie();
     return depot.alertes();
@@ -933,5 +1002,33 @@ Future<void> lancerApp(
     ],
     child: const AfriStockApp(),
   ));
+  await tester.pumpAndSettle();
+}
+
+/// Texte d'un widget `Text` (simple ou `Text.rich`) retrouvé par sa clé.
+String texteDeCle(WidgetTester tester, Key cle) {
+  final w = tester.widget<Text>(find.byKey(cle));
+  return w.data ?? w.textSpan!.toPlainText();
+}
+
+/// Va à l'onglet « Plus » de la barre de navigation.
+Future<void> versPlus(WidgetTester tester) async {
+  await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Plus')));
+  await tester.pumpAndSettle();
+}
+
+/// Touche « Se déconnecter » dans l'onglet « Plus » (le bouton est en bas de la liste).
+Future<void> toucherDeconnexion(WidgetTester tester) async {
+  await tester.scrollUntilVisible(find.byKey(const Key('bouton-deconnexion')), 200);
+  await tester.tap(find.byKey(const Key('bouton-deconnexion')));
+  await tester.pumpAndSettle();
+}
+
+/// Du panier de la caisse à l'écran de récapitulatif : choisit « Mobile Money » (qui n'ouvre pas le paiement
+/// tout de suite) pour que les boutons de paiement restent à toucher dans le récapitulatif.
+Future<void> allerEncaisser(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('mode-rapide-mobile')));
+  await tester.pump();
+  await tester.tap(find.byKey(const Key('bouton-voir-panier')));
   await tester.pumpAndSettle();
 }

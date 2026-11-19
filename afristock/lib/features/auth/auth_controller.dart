@@ -44,12 +44,14 @@ class AuthController extends AsyncNotifier<Session?> {
     required String nom,
     required String identifiant,
     required String password,
+    String? typeActivite,
   }) async {
     final r = await ref.read(authRepositoryProvider).register(
           entrepriseNom: entrepriseNom.trim(),
           nom: nom.trim(),
           identifiant: identifiant.trim(),
           password: password,
+          typeActivite: typeActivite,
         );
     await _ouvrir(r);
   }

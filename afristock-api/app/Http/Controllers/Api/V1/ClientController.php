@@ -7,6 +7,7 @@ use App\Http\Resources\VenteResource;
 use App\Models\Client;
 use App\Models\Dette;
 use App\Models\JournalActivite;
+use App\Models\Parametre;
 use App\Models\Remboursement;
 use App\Models\User;
 use App\Models\Vente;
@@ -37,7 +38,7 @@ class ClientController extends Controller
         $page = $query->paginate((int) $request->query('per_page', 50));
 
         return response()->json([
-            'data' => $page->getCollection()->map(fn ($c) => $this->format($c))->values(),
+            'data' => $this->avecSuivi($page->getCollection()),
             'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total()],
         ]);
     }
@@ -144,6 +145,24 @@ class ClientController extends Controller
                 'date' => $lignes->first()->date->toIso8601String(),
                 'utilisateur' => $lignes->first()->utilisateur?->nom,
             ])->values()->all();
+    }
+
+    /** Ajoute à chaque client de la page son dernier achat et l'état de sa dette (une seule requête de chaque). */
+    private function avecSuivi($clients)
+    {
+        $ids = $clients->pluck('id');
+        $dernieres = Vente::whereIn('client_id', $ids)->where('statut', '!=', Vente::ANNULEE)
+            ->groupBy('client_id')->selectRaw('client_id, MAX(date) as d')->pluck('d', 'client_id');
+        $delai = Parametre::delaiDette();
+        $echeances = Dette::whereIn('client_id', $ids)->where('statut', Dette::OUVERTE)->with('vente')->get()
+            ->groupBy('client_id')->map(fn ($l) => $l->map(fn ($d) => $d->echeance($delai))->min());
+
+        return $clients->map(function ($c) use ($dernieres, $echeances) {
+            $e = $echeances[$c->id] ?? null;
+            $statut = $c->solde_dette <= 0 ? 'a_jour' : ($e && $e->lt(today()) ? 'en_retard' : ($e && $e->lte(today()->addDays(7)) ? 'echeance_proche' : 'en_cours'));
+
+            return $this->format($c) + ['derniere_vente' => $dernieres[$c->id] ?? null, 'statut_dette' => $statut];
+        })->values();
     }
 
     private function format(Client $c): array

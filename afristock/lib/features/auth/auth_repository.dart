@@ -12,6 +12,7 @@ abstract class AuthRepository {
     required String nom,
     required String identifiant,
     required String password,
+    String? typeActivite,
   });
 
   Future<Session> me();
@@ -56,12 +57,14 @@ class ApiAuthRepository implements AuthRepository {
     required String nom,
     required String identifiant,
     required String password,
+    String? typeActivite,
   }) =>
       _appel(() async {
         // L'identifiant saisi est un e-mail ou un téléphone : l'API attend deux champs distincts.
         final estEmail = identifiant.contains('@');
         final r = await _dio.post('/auth/register', data: {
           'entreprise_nom': entrepriseNom,
+          'type_activite': ?typeActivite,
           'nom': nom,
           if (estEmail) 'email': identifiant.trim() else 'telephone': identifiant.trim(),
           'password': password,

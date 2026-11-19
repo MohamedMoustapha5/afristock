@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'theme.dart';
+export 'logo.dart';
 import '../core/langue.dart';
 
 /// Contenu centré et plafonné en largeur : propre sur navigateur, inchangé sur téléphone.
@@ -20,41 +21,6 @@ class ContenuCentre extends StatelessWidget {
         heightFactor: hauteurAuContenu ? 1 : null,
         child: ConstrainedBox(constraints: BoxConstraints(maxWidth: largeur), child: child),
       );
-}
-
-/// Logo AfriStock : pastille dégradée + nom en deux couleurs.
-class LogoAfriStock extends StatelessWidget {
-  const LogoAfriStock({super.key, this.taille = 28, this.surFondSombre = false});
-
-  final double taille;
-  final bool surFondSombre;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: taille * 1.5,
-          height: taille * 1.5,
-          decoration: BoxDecoration(
-            color: surFondSombre ? Colors.white.withValues(alpha: 0.16) : Couleurs.bleu,
-            borderRadius: BorderRadius.circular(taille * 0.45),
-            border: surFondSombre ? Border.all(color: Colors.white.withValues(alpha: 0.28)) : null,
-          ),
-          child: Icon(Icons.trending_up_rounded, color: Colors.white, size: taille * 0.95),
-        ),
-        SizedBox(width: taille * 0.4),
-        Text.rich(
-          TextSpan(children: [
-            TextSpan(text: 'Afri', style: TextStyle(color: surFondSombre ? Colors.white : Couleurs.nuit)),
-            TextSpan(text: 'Stock', style: TextStyle(color: surFondSombre ? const Color(0xFF7DB8FF) : Couleurs.bleu)),
-          ]),
-          style: TextStyle(fontSize: taille, fontWeight: FontWeight.w700, letterSpacing: -0.4),
-        ),
-      ],
-    );
-  }
 }
 
 /// Icône dans un carré teinté : repère visuel des listes et des cartes.
@@ -189,4 +155,64 @@ class Pastille extends StatelessWidget {
           ],
         ),
       );
+}
+
+/// Champ de formulaire avec son étiquette au-dessus (style de la maquette), plutôt qu'à l'intérieur.
+class ChampAvecEtiquette extends StatelessWidget {
+  const ChampAvecEtiquette({super.key, required this.etiquette, required this.child});
+
+  final String etiquette;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6, left: 2),
+            child: Text(etiquette,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Couleurs.texteSecondaire, fontWeight: FontWeight.w500)),
+          ),
+          child,
+        ],
+      );
+}
+
+/// Pictogramme « Ventes » de la barre de navigation : trois barres verticales fines (maquette).
+class IconeBarres extends StatelessWidget {
+  const IconeBarres({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = IconTheme.of(context);
+    final taille = theme.size ?? 24;
+    return SizedBox(
+      width: taille,
+      height: taille,
+      child: CustomPaint(painter: _BarresPainter(theme.color ?? Couleurs.texteSecondaire)),
+    );
+  }
+}
+
+class _BarresPainter extends CustomPainter {
+  _BarresPainter(this.couleur);
+
+  final Color couleur;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = couleur
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = size.width * 0.085;
+    // Trois barres de hauteurs différentes, alignées sur une base commune.
+    final base = size.height * 0.85;
+    for (final (x, h) in [(0.22, 0.38), (0.5, 0.70), (0.78, 0.52)]) {
+      canvas.drawLine(Offset(size.width * x, base), Offset(size.width * x, base - size.height * h), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BarresPainter old) => old.couleur != couleur;
 }

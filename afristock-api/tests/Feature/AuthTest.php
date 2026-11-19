@@ -115,4 +115,14 @@ class AuthTest extends TestCase
         $this->assertStringNotContainsString('password', $json);
         $this->assertNotSame('secret1234', User::first()->password);
     }
+
+    public function test_inscription_enregistre_le_type_d_activite_et_refuse_une_valeur_inconnue(): void
+    {
+        $base = ['entreprise_nom' => 'Pain Chaud', 'nom' => 'Awa', 'email' => 'awa@example.com', 'password' => 'secret1234', 'password_confirmation' => 'secret1234'];
+
+        $this->postJson('/api/v1/auth/register', $base + ['type_activite' => 'usine'])->assertStatus(422)->assertJsonValidationErrors('type_activite');
+
+        $this->postJson('/api/v1/auth/register', $base + ['type_activite' => 'boulangerie'])->assertCreated();
+        $this->assertDatabaseHas('entreprises', ['nom' => 'Pain Chaud', 'type_activite' => 'boulangerie']);
+    }
 }

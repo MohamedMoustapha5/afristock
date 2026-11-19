@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:printing/printing.dart';
 
 import '../../core/api_client.dart';
@@ -9,6 +10,8 @@ import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../auth/auth_controller.dart';
+import '../clients/clients_repository.dart';
+import '../clients/remboursement_sheet.dart';
 import '../stock/stock_providers.dart';
 import 'ventes_models.dart';
 import 'ventes_repository.dart';
@@ -20,7 +23,13 @@ final partagePdfProvider = Provider<Future<void> Function(Uint8List octets, Stri
   (ref) => (octets, nom) => Printing.sharePdf(bytes: octets, filename: nom),
 );
 
-/// Détail d'une vente, présenté comme un reçu : lignes, totaux, TVA incluse, paiements (VEN-04, VEN-05).
+/// Impression du PDF (boîte de dialogue d'impression du système). Remplaçable dans les tests.
+final impressionPdfProvider = Provider<Future<void> Function(Uint8List octets, String nomFichier)>(
+  (ref) => (octets, nom) => Printing.layoutPdf(onLayout: (_) async => octets, name: nom),
+);
+
+/// Détail d'une vente (maquette « Détail d'une vente ») ou, juste après l'encaissement, la facture
+/// « Vente enregistrée » (VEN-04, VEN-05).
 class VenteDetailPage extends ConsumerWidget {
   const VenteDetailPage({super.key, required this.id, this.nouvelle = false});
 
@@ -35,25 +44,36 @@ class VenteDetailPage extends ConsumerWidget {
     final session = ref.watch(authControllerProvider).valueOrNull;
 
     return Scaffold(
-      appBar: AppBar(title: Text(vente.valueOrNull?.numero ?? context.t.venteTitreDefaut)),
-      body: vente.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => EtatErreur(
-          message: e is ApiException ? e.message : context.t.communChargementImpossible,
-          onRetry: () => ref.invalidate(venteProvider(id)),
+      body: SafeArea(
+        child: vente.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => EtatErreur(
+            message: e is ApiException ? e.message : context.t.communChargementImpossible,
+            onRetry: () => ref.invalidate(venteProvider(id)),
+          ),
+          data: (v) => ContenuCentre(
+            child: _Recu(
+              vente: v,
+              nouvelle: nouvelle,
+              peutAnnuler: session?.peut('ventes.annuler') ?? false,
+              peutEncaisser: session?.peut('dettes.gerer') ?? false,
+              entreprise: session?.entrepriseNom ?? '',
+            ),
+          ),
         ),
-        data: (v) => ContenuCentre(child: _Recu(vente: v, nouvelle: nouvelle, peutAnnuler: session?.peut('ventes.annuler') ?? false)),
       ),
     );
   }
 }
 
 class _Recu extends ConsumerStatefulWidget {
-  const _Recu({required this.vente, required this.nouvelle, required this.peutAnnuler});
+  const _Recu({required this.vente, required this.nouvelle, required this.peutAnnuler, required this.peutEncaisser, required this.entreprise});
 
   final Vente vente;
   final bool nouvelle;
   final bool peutAnnuler;
+  final bool peutEncaisser;
+  final String entreprise;
 
   @override
   ConsumerState<_Recu> createState() => _RecuState();
@@ -63,20 +83,24 @@ class _RecuState extends ConsumerState<_Recu> {
   bool _pdfEnCours = false;
   String? _erreur;
 
-  Future<void> _partager() async {
+  Future<void> _pdf(Future<void> Function(Uint8List, String) action) async {
     setState(() {
       _pdfEnCours = true;
       _erreur = null;
     });
     try {
       final octets = await ref.read(ventesRepositoryProvider).pdf(widget.vente.id);
-      await ref.read(partagePdfProvider)(octets, '${widget.vente.numero}.pdf');
+      await action(octets, '${widget.vente.numero}.pdf');
     } on ApiException catch (e) {
       if (mounted) setState(() => _erreur = e.message);
     } finally {
       if (mounted) setState(() => _pdfEnCours = false);
     }
   }
+
+  Future<void> _partager() => _pdf(ref.read(partagePdfProvider));
+
+  Future<void> _imprimer() => _pdf(ref.read(impressionPdfProvider));
 
   Future<void> _annuler() async {
     final motif = await showDialog<String>(context: context, builder: (_) => const _DialogueAnnulation());
@@ -93,33 +117,77 @@ class _RecuState extends ConsumerState<_Recu> {
     }
   }
 
+  /// « Encaisser le reste » : remboursement de la dette du client de cette vente.
+  Future<void> _encaisserReste() async {
+    final v = widget.vente;
+    if (v.clientId == null) return;
+    final client = Client(id: v.clientId!, nom: v.clientNom ?? '', soldeDette: v.resteAPayer);
+    final r = await ouvrirRemboursement(context, client);
+    if (r == null || !mounted) return;
+    ref.invalidate(venteProvider(v.id));
+    ref.invalidate(ventesProvider);
+    actualiserClients(ref, clientId: v.clientId);
+  }
+
   @override
   Widget build(BuildContext context) {
     final v = widget.vente;
     final texte = Theme.of(context).textTheme;
-    final (couleur, _) = switch (v.statut) {
-      StatutVente.soldee => (Couleurs.succes, 0),
-      StatutVente.partielle => (Couleurs.attention, 0),
-      StatutVente.impayee => (Couleurs.danger, 0),
-      StatutVente.annulee => (Couleurs.texteDiscret, 0),
+    final (libelleStatut, couleur, fond) = switch (v.statut) {
+      StatutVente.soldee => (v.statut.libelle(context.t), Couleurs.succes, Couleurs.succesClair),
+      StatutVente.partielle => (v.statut.libelle(context.t), Couleurs.attention, Couleurs.attentionClair),
+      StatutVente.impayee => (v.statut.libelle(context.t), Couleurs.danger, Couleurs.dangerClair),
+      StatutVente.annulee => (v.statut.libelle(context.t), Couleurs.texteSecondaire, const Color(0xFFEDF1F7)),
     };
     final d = v.date.toLocal();
+    final jour = formatDateHeure(d).split(' ').first;
+    final heure = formatDateHeure(d).split(' ').last;
+    final grise = texte.bodyMedium?.copyWith(color: Couleurs.texteSecondaire);
+    final nouvelle = widget.nouvelle && !v.annulee;
+
+    Widget infoLigne(String libelle, String valeur) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            Text(libelle, style: grise),
+            Flexible(child: Text(valeur, textAlign: TextAlign.end, style: texte.bodyMedium)),
+          ]),
+        );
+
+    final modes = v.paiements.map((p) => p.mode.libelle(context.t)).toSet().join(' + ');
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(Espace.l, Espace.xs, Espace.l, Espace.xxl),
+      padding: const EdgeInsets.fromLTRB(Espace.l, Espace.s, Espace.l, Espace.xxl),
       children: [
-        if (widget.nouvelle && !v.annulee)
-          Container(
-            key: const Key('vente-enregistree'),
-            margin: const EdgeInsets.only(bottom: Espace.m),
-            padding: const EdgeInsets.all(Espace.m),
-            decoration: BoxDecoration(color: Couleurs.succesClair, borderRadius: BorderRadius.circular(Rayon.moyen)),
-            child: Row(children: [
-              Icon(Icons.check_circle_rounded, color: Couleurs.succes),
-              SizedBox(width: Espace.s),
-              Expanded(child: Text(context.t.venteEnregistree, style: TextStyle(color: Couleurs.succes, fontWeight: FontWeight.w600))),
-            ]),
+        Row(children: [
+          TextButton(
+            key: Key(nouvelle ? 'recu-fermer' : 'recu-retour'),
+            onPressed: () => nouvelle ? context.go('/') : Navigator.of(context).maybePop(),
+            style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 40), foregroundColor: Couleurs.bleu),
+            child: Text(nouvelle ? context.t.communFermer : context.t.communRetour),
           ),
+          const Spacer(),
+          Pastille(libelleStatut, couleur: couleur, fond: fond),
+        ]),
+        const SizedBox(height: Espace.m),
+        if (nouvelle) ...[
+          Center(
+            child: Container(
+              key: const Key('vente-enregistree'),
+              width: 70,
+              height: 70,
+              decoration: const BoxDecoration(color: Couleurs.succesClair, shape: BoxShape.circle),
+              child: const Icon(Icons.check_rounded, color: Couleurs.succes, size: 34),
+            ),
+          ),
+          const SizedBox(height: Espace.m),
+          Text(context.t.venteEnregistree, textAlign: TextAlign.center, style: texte.titleLarge?.copyWith(fontWeight: FontWeight.w700, color: Couleurs.nuit)),
+          Text(context.t.recuFactureDate(v.numero, jour), textAlign: TextAlign.center, style: grise),
+          const SizedBox(height: Espace.l),
+        ] else ...[
+          Text(v.numero, style: texte.headlineSmall?.copyWith(fontSize: 24, color: Couleurs.nuit)),
+          Text(context.t.recuDateHeure(jour, heure), style: grise),
+          const SizedBox(height: Espace.m),
+        ],
         if (v.annulee)
           Container(
             key: const Key('vente-annulee'),
@@ -135,115 +203,170 @@ class _RecuState extends ConsumerState<_Recu> {
               ),
             ]),
           ),
+        if (!nouvelle)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Espace.l, vertical: Espace.s),
+              child: Column(children: [
+                infoLigne(context.t.encaissementClient, v.clientNom ?? context.t.clientDePassage),
+                if (v.vendeur != null) infoLigne(context.t.recuVendeur, v.vendeur!),
+                infoLigne(context.t.recuModePaiement, modes.isEmpty ? context.t.caisseCredit : modes),
+              ]),
+            ),
+          ),
+        if (!nouvelle) const SizedBox(height: Espace.m),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(Espace.l),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Expanded(child: Text(v.numero, style: texte.titleLarge)),
-                    Pastille(v.statut.libelle(context.t), couleur: couleur),
-                  ],
-                ),
-                const SizedBox(height: Espace.xs),
-                Text(
-                  '${formatDateHeure(d)} · ${v.clientNom ?? context.t.clientDePassage}${v.vendeur == null ? '' : ' · ${v.vendeur}'}',
-                  style: texte.bodySmall?.copyWith(color: Couleurs.texteSecondaire),
-                ),
-                const Divider(height: Espace.xl),
+                Text(nouvelle ? widget.entreprise : context.t.encaissementArticles, style: texte.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                if (nouvelle) const Divider(height: Espace.l),
+                if (!nouvelle) const SizedBox(height: Espace.s),
                 for (final l in v.lignes)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: Espace.m),
+                    padding: const EdgeInsets.symmetric(vertical: 6),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(l.designation, style: texte.titleSmall),
-                              Text('${formatQuantite(l.quantite)} ${libelleUnite(context, l.unite)} × ${formatFcfa(l.prixUnitaire)}${l.remise > 0 ? ' − ${formatFcfa(l.remise)}' : ''}',
-                                  style: texte.bodySmall?.copyWith(color: Couleurs.texteSecondaire)),
-                            ],
-                          ),
+                          child: Text.rich(TextSpan(children: [
+                            TextSpan(text: l.designation),
+                            TextSpan(text: ' × ${formatQuantite(l.quantite)}', style: grise),
+                            if (l.remise > 0) TextSpan(text: '  − ${formatFcfa(l.remise)}', style: const TextStyle(color: Couleurs.succes, fontSize: 12.5)),
+                          ])),
                         ),
-                        Text(formatFcfa(l.total), style: texte.titleSmall),
+                        Text(formatNombre(l.total), style: texte.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                       ],
                     ),
                   ),
                 const Divider(height: Espace.l),
-                if (v.remise > 0) ...[
-                  _Ligne(context.t.recuSousTotal, formatFcfa(v.sousTotal)),
-                  _Ligne(context.t.recuRemise, '− ${formatFcfa(v.remise)}'),
-                ],
-                _Ligne(context.t.recuTotalHt, formatFcfa(v.totalHt)),
-                _Ligne(context.t.recuTva(formatQuantite(v.tauxTva)), formatFcfa(v.tva)),
+                if (nouvelle || v.remise > 0) _Ligne(context.t.recuSousTotal, formatNombre(v.sousTotal)),
+                if (v.remise > 0) _Ligne(context.t.recuRemise, '− ${formatNombre(v.remise)}'),
+                if (!nouvelle) _Ligne(context.t.recuTvaIncluseLigne(formatQuantite(v.tauxTva)), formatNombre(v.tva)),
                 const SizedBox(height: Espace.xs),
-                _Ligne(context.t.recuTotalTtc, formatFcfa(v.total), fort: true, cle: const Key('recu-total')),
-                const SizedBox(height: Espace.s),
-                _Ligne(context.t.recuPaye, formatFcfa(v.montantPaye)),
-                if (v.resteAPayer > 0)
-                  _Ligne(context.t.recuResteAPayer, formatFcfa(v.resteAPayer), couleur: Couleurs.danger, cle: const Key('recu-reste')),
+                _Ligne(
+                  context.t.caisseTotal,
+                  nouvelle ? '${formatNombre(v.total)} FCFA' : '${formatNombre(v.total)} F',
+                  fort: true,
+                  cle: const Key('recu-total'),
+                ),
+                if (nouvelle && modes.isNotEmpty) ...[
+                  const SizedBox(height: Espace.s),
+                  Text(context.t.recuPaiementLigne(modes.toLowerCase()), style: texte.bodySmall?.copyWith(color: Couleurs.texteSecondaire)),
+                ],
               ],
             ),
           ),
         ),
-        if (v.paiements.isNotEmpty) ...[
-          const SizedBox(height: Espace.l),
-          SectionTitre(context.t.recuPaiements),
+        if (v.resteAPayer > 0 && !v.annulee) ...[
+          const SizedBox(height: Espace.m),
+          Container(
+            padding: const EdgeInsets.all(Espace.l),
+            decoration: BoxDecoration(color: Couleurs.attentionClair, borderRadius: BorderRadius.circular(Rayon.grand)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              _LigneJaune(context.t.recuPaye, '${formatNombre(v.montantPaye)} F'),
+              _LigneJaune(context.t.recuResteAPayer, '${formatNombre(v.resteAPayer)} F', gros: true, cle: const Key('recu-reste')),
+              if (v.dateEcheance != null)
+                Text(context.t.recuEcheance(formatDateHeure(v.dateEcheance!).split(' ').first), style: const TextStyle(color: Couleurs.attention, fontSize: 12.5)),
+            ]),
+          ),
+        ],
+        if (!nouvelle && v.paiements.isNotEmpty) ...[
+          const SizedBox(height: Espace.m),
           Card(
-            child: Column(
-              children: [
-                for (var i = 0; i < v.paiements.length; i++)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: Espace.l, vertical: Espace.m),
-                    decoration: BoxDecoration(border: i == v.paiements.length - 1 ? null : const Border(bottom: BorderSide(color: Couleurs.bordure))),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            v.paiements[i].reference == null ? v.paiements[i].mode.libelle(context.t) : context.t.ventesRefRecu(v.paiements[i].mode.libelle(context.t), v.paiements[i].reference!),
-                            style: texte.bodyMedium,
-                          ),
-                        ),
-                        Text(formatFcfa(v.paiements[i].montant), style: texte.titleSmall),
-                      ],
-                    ),
+            key: const Key('recu-paiements'),
+            child: Padding(
+              padding: const EdgeInsets.all(Espace.l),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(context.t.recuPaiements, style: texte.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                const SizedBox(height: Espace.xs),
+                for (final p in v.paiements)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                      Flexible(child: Text(p.reference == null ? p.mode.libelle(context.t) : context.t.ventesRefRecu(p.mode.libelle(context.t), p.reference!), style: grise)),
+                      Text('${formatNombre(p.montant)} F', style: texte.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                    ]),
                   ),
-              ],
+              ]),
             ),
           ),
         ],
         const SizedBox(height: Espace.l),
         if (_erreur != null)
           Padding(padding: const EdgeInsets.only(bottom: Espace.m), child: Text(_erreur!, style: const TextStyle(color: Couleurs.danger))),
-        FilledButton.icon(
-          key: const Key('bouton-partager-pdf'),
-          onPressed: _pdfEnCours ? null : _partager,
-          icon: _pdfEnCours
-              ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-              : const Icon(Icons.picture_as_pdf_outlined),
-          label: Text(v.resteAPayer > 0 || v.annulee ? context.t.recuPartagerFacture : context.t.recuPartagerRecu),
-        ),
-        if (widget.peutAnnuler && !v.annulee) ...[
-          const SizedBox(height: Espace.s),
-          Center(
-            child: TextButton.icon(
-              key: const Key('bouton-annuler-vente'),
-              style: TextButton.styleFrom(foregroundColor: Couleurs.danger),
-              onPressed: _annuler,
-              icon: const Icon(Icons.block_rounded),
-              label: Text(context.t.venteAnnulerBouton),
-            ),
+        if (nouvelle) ...[
+          FilledButton(
+            key: const Key('bouton-partager-pdf'),
+            onPressed: _pdfEnCours ? null : _partager,
+            child: _pdfEnCours ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white)) : Text(context.t.recuPartagerWhatsapp),
           ),
+          const SizedBox(height: Espace.s),
+          OutlinedButton(key: const Key('bouton-imprimer-pdf'), onPressed: _pdfEnCours ? null : _imprimer, child: Text(context.t.recuImprimer)),
+          const SizedBox(height: Espace.xl),
+          FilledButton(
+            key: const Key('recu-nouvelle-vente'),
+            onPressed: () => context.go('/ventes/nouvelle'),
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFEAF1FD), foregroundColor: Couleurs.nuit),
+            child: Text(context.t.caisseTitre),
+          ),
+        ] else ...[
+          if (v.resteAPayer > 0 && !v.annulee && widget.peutEncaisser && v.clientId != null) ...[
+            FilledButton(key: const Key('bouton-encaisser-reste'), onPressed: _encaisserReste, child: Text(context.t.recuEncaisserReste)),
+            const SizedBox(height: Espace.s),
+          ],
+          Row(children: [
+            Expanded(
+              child: OutlinedButton(
+                key: const Key('bouton-partager-pdf'),
+                onPressed: _pdfEnCours ? null : _partager,
+                child: _pdfEnCours ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2.5)) : Text(context.t.recuPartager),
+              ),
+            ),
+            if (widget.peutAnnuler && !v.annulee) ...[
+              const SizedBox(width: Espace.m),
+              Expanded(
+                child: OutlinedButton(
+                  key: const Key('bouton-annuler-vente'),
+                  onPressed: _annuler,
+                  style: OutlinedButton.styleFrom(foregroundColor: Couleurs.danger, side: const BorderSide(color: Color(0xFFF3AEB0))),
+                  child: Text(context.t.venteAnnulerBouton),
+                ),
+              ),
+            ],
+          ]),
+          if (widget.peutAnnuler && !v.annulee) ...[
+            const SizedBox(height: Espace.xl),
+            Text(context.t.recuAnnulationInfo, textAlign: TextAlign.center, style: texte.bodySmall?.copyWith(color: Couleurs.texteSecondaire)),
+          ],
         ],
       ],
     );
   }
 }
 
+class _LigneJaune extends StatelessWidget {
+  const _LigneJaune(this.libelle, this.valeur, {this.gros = false, this.cle});
+
+  final String libelle;
+  final String valeur;
+  final bool gros;
+  final Key? cle;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyle(color: Couleurs.attention, fontSize: gros ? 17 : 14.5, fontWeight: gros ? FontWeight.w500 : FontWeight.w400);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        Text(libelle, style: style),
+        Text(valeur, key: cle, style: style.copyWith(fontWeight: FontWeight.w700)),
+      ]),
+    );
+  }
+}
 /// Demande le motif d'annulation. Possède son champ de texte (détruit avec le dialogue, animation terminée).
 class _DialogueAnnulation extends StatefulWidget {
   const _DialogueAnnulation();
@@ -298,12 +421,11 @@ class _DialogueAnnulationState extends State<_DialogueAnnulation> {
 }
 
 class _Ligne extends StatelessWidget {
-  const _Ligne(this.libelle, this.valeur, {this.fort = false, this.couleur, this.cle});
+  const _Ligne(this.libelle, this.valeur, {this.fort = false, this.cle});
 
   final String libelle;
   final String valeur;
   final bool fort;
-  final Color? couleur;
   final Key? cle;
 
   @override
@@ -315,8 +437,8 @@ class _Ligne extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(libelle, style: style?.copyWith(color: couleur ?? (fort ? null : Couleurs.texteSecondaire), fontWeight: fort ? FontWeight.w700 : null)),
-          Text(valeur, key: cle, style: style?.copyWith(color: couleur, fontWeight: fort ? FontWeight.w700 : FontWeight.w600)),
+          Text(libelle, style: style?.copyWith(color: fort ? null : Couleurs.texteSecondaire, fontWeight: fort ? FontWeight.w700 : null)),
+          Text(valeur, key: cle, style: style?.copyWith(fontWeight: fort ? FontWeight.w700 : FontWeight.w600)),
         ],
       ),
     );

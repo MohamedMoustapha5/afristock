@@ -22,6 +22,7 @@ import 'features/stock/produit_form_page.dart';
 import 'features/stock/produits_page.dart';
 import 'features/hors_ligne/synchronisation_page.dart';
 import 'features/notifications/notifications_page.dart';
+import 'features/rapports/rapports_models.dart' show TypeRapport;
 import 'features/rapports/rapports_page.dart';
 import 'features/stock/stock_providers.dart';
 import 'features/ventes/caisse_page.dart';
@@ -88,7 +89,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       // Parcours de vente et détail (au-dessus de la barre de navigation). `nouvelle` et `encaisser` avant `:id`.
       GoRoute(path: '/ventes/nouvelle', builder: (_, _) => const CaissePage()),
-      GoRoute(path: '/ventes/encaisser', builder: (_, _) => const EncaissementPage()),
+      GoRoute(path: '/ventes/encaisser', builder: (_, state) => EncaissementPage(modeInitial: state.extra as String?)),
       GoRoute(
         path: '/ventes/:id',
         builder: (_, state) => VenteDetailPage(
@@ -96,7 +97,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           nouvelle: state.uri.queryParameters['nouvelle'] == '1',
         ),
       ),
-      GoRoute(path: '/rapports', builder: (_, _) => const RapportsPage()),
+      GoRoute(
+        path: '/rapports',
+        builder: (_, state) => RapportsPage(
+          initial: TypeRapport.values.where((t) => t.code == state.uri.queryParameters['onglet']).firstOrNull,
+        ),
+      ),
       GoRoute(path: '/notifications', builder: (_, _) => const NotificationsPage()),
       GoRoute(path: '/synchronisation', builder: (_, _) => const SynchronisationPage()),
       GoRoute(path: '/equipe', builder: (_, _) => const EquipePage()),

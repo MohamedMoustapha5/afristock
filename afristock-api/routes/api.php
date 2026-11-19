@@ -6,6 +6,8 @@ use App\Http\Controllers\Api\V1\ClientController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DetteController;
 use App\Http\Controllers\Api\V1\EmployeController;
+use App\Http\Controllers\Api\V1\ImageController;
+use App\Http\Controllers\Api\V1\JournalController;
 use App\Http\Controllers\Api\V1\MotDePasseController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\ParametreController;
@@ -28,10 +30,13 @@ Route::prefix('v1')->group(function () {
     Route::middleware(['auth:sanctum', 'compte.actif'])->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/auth/me', [AuthController::class, 'me']);
+        Route::get('/entreprise/logo', [ImageController::class, 'logo']);   // tous les rôles : le logo figure sur les écrans
 
         Route::middleware('permission:parametres.gerer')->group(function () {
             Route::get('/parametres', [ParametreController::class, 'show']);
             Route::put('/parametres', [ParametreController::class, 'update']);
+            Route::post('/entreprise/logo', [ImageController::class, 'enregistrerLogo']);
+            Route::delete('/entreprise/logo', [ImageController::class, 'supprimerLogo']);
         });
 
         // Produits et stock (Sprint 2)
@@ -39,6 +44,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/categories', [CategorieController::class, 'index']);
             Route::get('/produits', [ProduitController::class, 'index']);
             Route::get('/produits/alertes', [ProduitController::class, 'alertes']);
+            Route::get('/produits/{id}/photo', [ImageController::class, 'photoProduit'])->whereNumber('id');
             Route::get('/produits/{id}', [ProduitController::class, 'show'])->whereNumber('id');
         });
 
@@ -50,6 +56,8 @@ Route::prefix('v1')->group(function () {
             Route::put('/produits/{id}', [ProduitController::class, 'update'])->whereNumber('id');
             Route::delete('/produits/{id}', [ProduitController::class, 'archiver'])->whereNumber('id');
             Route::post('/produits/{id}/restaurer', [ProduitController::class, 'restaurer'])->whereNumber('id');
+            Route::post('/produits/{id}/photo', [ImageController::class, 'enregistrerPhoto'])->whereNumber('id');
+            Route::delete('/produits/{id}/photo', [ImageController::class, 'supprimerPhoto'])->whereNumber('id');
         });
 
         Route::middleware('permission:stock.gerer')->group(function () {
@@ -81,7 +89,10 @@ Route::prefix('v1')->group(function () {
         Route::post('/notifications/{id}/lue', [NotificationController::class, 'lue'])->whereNumber('id');
 
         // Rapports et exports (Sprint 5)
+        // Clôture de caisse : le vendeur voit la sienne, le propriétaire et le comptable celle de tous.
+        Route::get('/rapports/cloture', [RapportController::class, 'cloture'])->middleware('permission:rapports.voir,ventes.voir');
         Route::middleware('permission:rapports.voir')->prefix('rapports')->group(function () {
+            Route::get('/marges', [RapportController::class, 'marges']);
             Route::get('/ventes', [RapportController::class, 'ventes']);
             Route::get('/stock', [RapportController::class, 'stock']);
             Route::get('/dettes', [RapportController::class, 'dettes']);
@@ -102,6 +113,8 @@ Route::prefix('v1')->group(function () {
         });
         Route::post('/clients/{id}/remboursements', [DetteController::class, 'rembourser'])
             ->whereNumber('id')->middleware('permission:dettes.gerer');
+
+        Route::get('/journal', [JournalController::class, 'index'])->middleware('permission:utilisateurs.gerer');
 
         Route::middleware('permission:utilisateurs.gerer')->prefix('employes')->group(function () {
             Route::get('/', [EmployeController::class, 'index']);

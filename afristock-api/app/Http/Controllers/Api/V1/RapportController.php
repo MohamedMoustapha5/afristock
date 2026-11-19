@@ -23,6 +23,22 @@ class RapportController extends Controller
         return $this->repondre($request, $this->rapports->ventes($du, $au, $request->query('format', 'json') !== 'json'), 'rapport-ventes');
     }
 
+    public function marges(Request $request): JsonResponse|Response
+    {
+        [$du, $au] = $this->periode($request);
+
+        return $this->repondre($request, $this->rapports->marges($du, $au, $request->query('format', 'json') !== 'json'), 'rapport-marges');
+    }
+
+    /** Clôture de caisse : par défaut la journée d'aujourd'hui ; le vendeur ne voit que ses propres encaissements. */
+    public function cloture(Request $request): JsonResponse|Response
+    {
+        [$du, $au] = $this->periode($request, today());
+        $toutes = $request->user()->aPermission('ventes.voir_toutes');
+
+        return $this->repondre($request, $this->rapports->cloture($request->user(), $du, $au, $toutes), 'cloture-caisse');
+    }
+
     public function stock(Request $request): JsonResponse|Response
     {
         return $this->repondre($request, $this->rapports->stock($request->query('format', 'json') !== 'json'), 'rapport-stock');
@@ -36,10 +52,10 @@ class RapportController extends Controller
     }
 
     /** Période demandée (par défaut : du 1er du mois à aujourd'hui), 366 jours au plus. */
-    private function periode(Request $request): array
+    private function periode(Request $request, ?Carbon $debutParDefaut = null): array
     {
         $request->validate(['du' => ['nullable', 'date'], 'au' => ['nullable', 'date']]);
-        $du = Carbon::parse($request->query('du', today()->startOfMonth()))->startOfDay();
+        $du = Carbon::parse($request->query('du', $debutParDefaut ?? today()->startOfMonth()))->startOfDay();
         $au = Carbon::parse($request->query('au', today()))->endOfDay();
 
         if ($au->lt($du)) {

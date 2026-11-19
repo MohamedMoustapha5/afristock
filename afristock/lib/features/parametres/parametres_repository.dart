@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -15,6 +17,8 @@ class Parametres {
     this.niu,
     this.mentionsLegales,
     this.devise = 'XAF',
+    this.delaiDetteJours = 30,
+    this.logoUrl,
   });
 
   final String nom;
@@ -26,6 +30,10 @@ class Parametres {
   final String prefixeFacture;
   final String? mentionsLegales;
   final double seuilAlerteDefaut;
+
+  /// Au-delà de ce nombre de jours, une dette impayée est « échue » (notification).
+  final int delaiDetteJours;
+  final String? logoUrl;
 
   factory Parametres.fromJson(Map<String, dynamic> j) {
     final e = j['entreprise'] as Map<String, dynamic>;
@@ -40,6 +48,8 @@ class Parametres {
       prefixeFacture: p['prefixe_facture'] as String,
       mentionsLegales: p['mentions_legales'] as String?,
       seuilAlerteDefaut: (p['seuil_alerte_defaut'] as num).toDouble(),
+      delaiDetteJours: (p['delai_dette_jours'] as int?) ?? 30,
+      logoUrl: e['logo_url'] as String?,
     );
   }
 
@@ -52,6 +62,7 @@ class Parametres {
         'prefixe_facture': prefixeFacture,
         'mentions_legales': mentionsLegales,
         'seuil_alerte_defaut': seuilAlerteDefaut,
+        'delai_dette_jours': delaiDetteJours,
       };
 }
 
@@ -59,6 +70,11 @@ abstract class ParametresRepository {
   Future<Parametres> lire();
 
   Future<Parametres> enregistrer(Parametres p);
+
+  /// Logo de l'entreprise (JPEG, PNG ou WebP) ; renvoie son adresse.
+  Future<String?> envoyerLogo(Uint8List octets);
+
+  Future<void> supprimerLogo();
 }
 
 class ApiParametresRepository implements ParametresRepository {
@@ -73,6 +89,15 @@ class ApiParametresRepository implements ParametresRepository {
   @override
   Future<Parametres> enregistrer(Parametres p) => appelApi(
       () async => Parametres.fromJson((await _dio.put('/parametres', data: p.toJson())).data as Map<String, dynamic>));
+
+  @override
+  Future<String?> envoyerLogo(Uint8List octets) => appelApi(() async {
+        final r = await _dio.post('/entreprise/logo', data: FormData.fromMap({'image': MultipartFile.fromBytes(octets, filename: 'logo.png')}));
+        return (r.data as Map<String, dynamic>)['logo_url'] as String?;
+      });
+
+  @override
+  Future<void> supprimerLogo() => appelApi(() => _dio.delete('/entreprise/logo'));
 }
 
 final parametresRepositoryProvider =

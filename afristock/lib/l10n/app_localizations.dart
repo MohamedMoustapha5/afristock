@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @ajusterCasse.
   ///
   /// In fr, this message translates to:
-  /// **'Casse / perte'**
+  /// **'Casse'**
   String get ajusterCasse;
 
   /// No description provided for @ajusterEnregistrer.
@@ -197,7 +197,7 @@ abstract class AppLocalizations {
   /// No description provided for @authSlogan.
   ///
   /// In fr, this message translates to:
-  /// **'Gagnez du temps · Gérez mieux · Développez votre commerce'**
+  /// **'Gérez votre commerce, simplement.'**
   String get authSlogan;
 
   /// No description provided for @boutonCreerEntreprise.
@@ -269,7 +269,7 @@ abstract class AppLocalizations {
   /// No description provided for @caisseRecherche.
   ///
   /// In fr, this message translates to:
-  /// **'Rechercher un produit à vendre'**
+  /// **'Rechercher un produit'**
   String get caisseRecherche;
 
   /// No description provided for @caisseResteSeulement.
@@ -527,7 +527,7 @@ abstract class AppLocalizations {
   /// No description provided for @clientsFiltreDebiteurs.
   ///
   /// In fr, this message translates to:
-  /// **'Qui doivent'**
+  /// **'Avec dette'**
   String get clientsFiltreDebiteurs;
 
   /// No description provided for @clientsPersonneNeDoit.
@@ -1175,13 +1175,13 @@ abstract class AppLocalizations {
   /// No description provided for @filtreASurveiller.
   ///
   /// In fr, this message translates to:
-  /// **'À surveiller'**
+  /// **'Stock bas'**
   String get filtreASurveiller;
 
   /// No description provided for @filtreEnRupture.
   ///
   /// In fr, this message translates to:
-  /// **'En rupture'**
+  /// **'Rupture'**
   String get filtreEnRupture;
 
   /// No description provided for @filtreTous.
@@ -1283,7 +1283,7 @@ abstract class AppLocalizations {
   /// No description provided for @inscriptionSousTitre.
   ///
   /// In fr, this message translates to:
-  /// **'Démarrez avec un essai gratuit, en quelques secondes.'**
+  /// **'Essai gratuit, sans carte bancaire.'**
   String get inscriptionSousTitre;
 
   /// No description provided for @langueTitre.
@@ -1291,6 +1291,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Langue'**
   String get langueTitre;
+
+  /// No description provided for @logoAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Affiché sur vos factures PDF (JPEG ou PNG).'**
+  String get logoAide;
+
+  /// No description provided for @logoChanger.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer le logo'**
+  String get logoChanger;
+
+  /// No description provided for @logoChoisir.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir un logo'**
+  String get logoChoisir;
+
+  /// No description provided for @logoRetirer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get logoRetirer;
+
+  /// No description provided for @logoTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Logo de l\'entreprise'**
+  String get logoTitre;
 
   /// No description provided for @mdpOublieChampCode.
   ///
@@ -1457,13 +1487,13 @@ abstract class AppLocalizations {
   /// No description provided for @navProduits.
   ///
   /// In fr, this message translates to:
-  /// **'Produits'**
+  /// **'Stock'**
   String get navProduits;
 
   /// No description provided for @navReglages.
   ///
   /// In fr, this message translates to:
-  /// **'Réglages'**
+  /// **'Plus'**
   String get navReglages;
 
   /// No description provided for @navVentes.
@@ -1555,11 +1585,35 @@ abstract class AppLocalizations {
   /// **'Tout marquer comme lu'**
   String get notifToutLu;
 
+  /// No description provided for @parametresDelaiAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au-delà, vous êtes prévenu par une notification.'**
+  String get parametresDelaiAide;
+
+  /// No description provided for @parametresDelaiDette.
+  ///
+  /// In fr, this message translates to:
+  /// **'Délai avant qu\'une dette soit échue'**
+  String get parametresDelaiDette;
+
+  /// No description provided for @parametresDelaiEntre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un nombre de jours entre 1 et 365'**
+  String get parametresDelaiEntre;
+
   /// No description provided for @parametresEnregistres.
   ///
   /// In fr, this message translates to:
   /// **'Paramètres enregistrés.'**
   String get parametresEnregistres;
+
+  /// No description provided for @parametresJours.
+  ///
+  /// In fr, this message translates to:
+  /// **'jours'**
+  String get parametresJours;
 
   /// No description provided for @parametresMentions.
   ///
@@ -1669,6 +1723,30 @@ abstract class AppLocalizations {
   /// **'Toutes'**
   String get periodeToutes;
 
+  /// No description provided for @photoChanger.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer la photo'**
+  String get photoChanger;
+
+  /// No description provided for @photoChoisir.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une photo'**
+  String get photoChoisir;
+
+  /// No description provided for @photoNonEnvoyee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produit enregistré, mais la photo n\'a pas pu être envoyée : {message}'**
+  String photoNonEnvoyee(String message);
+
+  /// No description provided for @photoRetirer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer la photo'**
+  String get photoRetirer;
+
   /// No description provided for @produitAlerteA.
   ///
   /// In fr, this message translates to:
@@ -1726,13 +1804,13 @@ abstract class AppLocalizations {
   /// No description provided for @produitChampReference.
   ///
   /// In fr, this message translates to:
-  /// **'Référence (facultatif)'**
+  /// **'Référence'**
   String get produitChampReference;
 
   /// No description provided for @produitChampUnite.
   ///
   /// In fr, this message translates to:
-  /// **'Unité de vente'**
+  /// **'Unité'**
   String get produitChampUnite;
 
   /// No description provided for @produitCreer.
@@ -1816,7 +1894,7 @@ abstract class AppLocalizations {
   /// No description provided for @produitSeuilChamp.
   ///
   /// In fr, this message translates to:
-  /// **'Seuil d\'alerte (facultatif)'**
+  /// **'Seuil d\'alerte'**
   String get produitSeuilChamp;
 
   /// No description provided for @produitSeuilDefaut.
@@ -1840,7 +1918,7 @@ abstract class AppLocalizations {
   /// No description provided for @produitStockDepart.
   ///
   /// In fr, this message translates to:
-  /// **'Stock de départ (facultatif)'**
+  /// **'Stock initial'**
   String get produitStockDepart;
 
   /// No description provided for @produitStockSuffisant.
@@ -1852,7 +1930,7 @@ abstract class AppLocalizations {
   /// No description provided for @produitsAjouterPremier.
   ///
   /// In fr, this message translates to:
-  /// **'Appuyez sur « Produit » pour ajouter le premier.'**
+  /// **'Appuyez sur « + » pour ajouter votre premier produit.'**
   String get produitsAjouterPremier;
 
   /// No description provided for @produitsAucunCorrespond.
@@ -2578,7 +2656,7 @@ abstract class AppLocalizations {
   /// No description provided for @venteEnregistree.
   ///
   /// In fr, this message translates to:
-  /// **'Vente enregistrée.'**
+  /// **'Vente enregistrée'**
   String get venteEnregistree;
 
   /// No description provided for @venteGarder.
@@ -2676,6 +2754,726 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vendre'**
   String get ventesVendre;
+
+  /// No description provided for @connexionExemple.
+  ///
+  /// In fr, this message translates to:
+  /// **'exemple@mail.com'**
+  String get connexionExemple;
+
+  /// No description provided for @connexionPasDeCompte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de compte ?'**
+  String get connexionPasDeCompte;
+
+  /// No description provided for @homeTableauDeBord.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tableau de bord'**
+  String get homeTableauDeBord;
+
+  /// No description provided for @homeVentesDuJour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ventes du jour'**
+  String get homeVentesDuJour;
+
+  /// No description provided for @homeProduits.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produits'**
+  String get homeProduits;
+
+  /// No description provided for @homeStockTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Stock total : {n}'**
+  String homeStockTotal(String n);
+
+  /// No description provided for @homeClients.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clients'**
+  String get homeClients;
+
+  /// No description provided for @homeDettesARelancer.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{1 dette à relancer} other{{n} dettes à relancer}}'**
+  String homeDettesARelancer(int n);
+
+  /// No description provided for @homeDettesEnCours.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dettes en cours'**
+  String get homeDettesEnCours;
+
+  /// No description provided for @homeNClients.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{1 client} other{{n} clients}}'**
+  String homeNClients(int n);
+
+  /// No description provided for @alertesSousSeuil.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{1 produit sous le seuil d\'alerte} other{{n} produits sous le seuil d\'alerte}}'**
+  String alertesSousSeuil(int n);
+
+  /// No description provided for @reglagesProfil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profil de l\'entreprise'**
+  String get reglagesProfil;
+
+  /// No description provided for @reglagesProfilSous.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom, logo, NIU, adresse'**
+  String get reglagesProfilSous;
+
+  /// No description provided for @reglagesEquipeRoles.
+  ///
+  /// In fr, this message translates to:
+  /// **'Employés et rôles'**
+  String get reglagesEquipeRoles;
+
+  /// No description provided for @reglagesEquipeRolesSous.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vendeur, magasinier, comptable'**
+  String get reglagesEquipeRolesSous;
+
+  /// No description provided for @reglagesTaxes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taxes et factures'**
+  String get reglagesTaxes;
+
+  /// No description provided for @reglagesTaxesSous.
+  ///
+  /// In fr, this message translates to:
+  /// **'TVA, numérotation, modèle'**
+  String get reglagesTaxesSous;
+
+  /// No description provided for @reglagesLangue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Devise et langue'**
+  String get reglagesLangue;
+
+  /// No description provided for @reglagesAlertes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alertes de stock'**
+  String get reglagesAlertes;
+
+  /// No description provided for @reglagesAlertesSous.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seuil par défaut, délai des dettes'**
+  String get reglagesAlertesSous;
+
+  /// No description provided for @reglagesAbonnement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon abonnement'**
+  String get reglagesAbonnement;
+
+  /// No description provided for @reglagesAbonnementSous.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plan, échéance, paiement'**
+  String get reglagesAbonnementSous;
+
+  /// No description provided for @reglagesSauvegarde.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sauvegarde et export'**
+  String get reglagesSauvegarde;
+
+  /// No description provided for @reglagesSauvegardeSous.
+  ///
+  /// In fr, this message translates to:
+  /// **'Télécharger mes données'**
+  String get reglagesSauvegardeSous;
+
+  /// No description provided for @communFermer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer'**
+  String get communFermer;
+
+  /// No description provided for @reglagesTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paramètres'**
+  String get reglagesTitre;
+
+  /// No description provided for @caisseClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client : {nom}'**
+  String caisseClient(String nom);
+
+  /// No description provided for @caisseComptoir.
+  ///
+  /// In fr, this message translates to:
+  /// **'comptoir'**
+  String get caisseComptoir;
+
+  /// No description provided for @caisseNArticles.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{1 article} other{{n} articles}}'**
+  String caisseNArticles(int n);
+
+  /// No description provided for @caisseRemiseMontant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remise : {montant}'**
+  String caisseRemiseMontant(String montant);
+
+  /// No description provided for @caisseTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total'**
+  String get caisseTotal;
+
+  /// No description provided for @caisseMobileMoney.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mobile Money'**
+  String get caisseMobileMoney;
+
+  /// No description provided for @caisseCredit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Crédit'**
+  String get caisseCredit;
+
+  /// No description provided for @caisseEncaisser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encaisser'**
+  String get caisseEncaisser;
+
+  /// No description provided for @produitsEntreeStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrée de stock'**
+  String get produitsEntreeStock;
+
+  /// No description provided for @produitsValeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valeur : {v}'**
+  String produitsValeur(String v);
+
+  /// No description provided for @produitRef.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réf. {ref}'**
+  String produitRef(String ref);
+
+  /// No description provided for @etatEnStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'En stock'**
+  String get etatEnStock;
+
+  /// No description provided for @clientsTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clients et dettes'**
+  String get clientsTitre;
+
+  /// No description provided for @clientsResumeEcheances.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{1 client} other{{n} clients}} · {m, plural, =0{aucune échéance dépassée} =1{1 échéance dépassée} other{{m} échéances dépassées}}'**
+  String clientsResumeEcheances(int n, int m);
+
+  /// No description provided for @clientDernierAchat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernier achat : {quand}'**
+  String clientDernierAchat(String quand);
+
+  /// No description provided for @clientAucunAchat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun achat'**
+  String get clientAucunAchat;
+
+  /// No description provided for @quandAujourdhui.
+  ///
+  /// In fr, this message translates to:
+  /// **'aujourd\'hui'**
+  String get quandAujourdhui;
+
+  /// No description provided for @quandHier.
+  ///
+  /// In fr, this message translates to:
+  /// **'hier'**
+  String get quandHier;
+
+  /// No description provided for @quandJours.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} j'**
+  String quandJours(int n);
+
+  /// No description provided for @quandSemaines.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} sem.'**
+  String quandSemaines(int n);
+
+  /// No description provided for @quandMois.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} mois'**
+  String quandMois(int n);
+
+  /// No description provided for @statutEnRetard.
+  ///
+  /// In fr, this message translates to:
+  /// **'En retard'**
+  String get statutEnRetard;
+
+  /// No description provided for @statutEcheanceProche.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échéance proche'**
+  String get statutEcheanceProche;
+
+  /// No description provided for @statutEnCours.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get statutEnCours;
+
+  /// No description provided for @statutAJour.
+  ///
+  /// In fr, this message translates to:
+  /// **'À jour'**
+  String get statutAJour;
+
+  /// No description provided for @communRetour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour'**
+  String get communRetour;
+
+  /// No description provided for @ficheSoldeDette.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde dette'**
+  String get ficheSoldeDette;
+
+  /// No description provided for @ficheDejaRembourse.
+  ///
+  /// In fr, this message translates to:
+  /// **'{paye} déjà remboursés sur {total}'**
+  String ficheDejaRembourse(String paye, String total);
+
+  /// No description provided for @ficheRelancer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relancer'**
+  String get ficheRelancer;
+
+  /// No description provided for @ficheRembourser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rembourser'**
+  String get ficheRembourser;
+
+  /// No description provided for @ficheOngletAchats.
+  ///
+  /// In fr, this message translates to:
+  /// **'Achats'**
+  String get ficheOngletAchats;
+
+  /// No description provided for @ficheOngletDettes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dettes'**
+  String get ficheOngletDettes;
+
+  /// No description provided for @ficheOngletPaiements.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiements'**
+  String get ficheOngletPaiements;
+
+  /// No description provided for @ficheAchatCredit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Achat à crédit'**
+  String get ficheAchatCredit;
+
+  /// No description provided for @ficheAchat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Achat'**
+  String get ficheAchat;
+
+  /// No description provided for @ficheSoldee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Soldée'**
+  String get ficheSoldee;
+
+  /// No description provided for @ficheAucunPaiement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun paiement enregistré.'**
+  String get ficheAucunPaiement;
+
+  /// No description provided for @ficheRelanceMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour {nom}, il vous reste {montant} à régler chez {entreprise}. Merci !'**
+  String ficheRelanceMessage(String nom, String montant, String entreprise);
+
+  /// No description provided for @rapportsOngletMarges.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marges'**
+  String get rapportsOngletMarges;
+
+  /// No description provided for @rapportsOngletCaisse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Caisse'**
+  String get rapportsOngletCaisse;
+
+  /// No description provided for @rapportsExcel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Excel'**
+  String get rapportsExcel;
+
+  /// No description provided for @rapportsExporterPdf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exporter en PDF'**
+  String get rapportsExporterPdf;
+
+  /// No description provided for @rapportsVentesDuJour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ventes du jour'**
+  String get rapportsVentesDuJour;
+
+  /// No description provided for @rapportsVentesSur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ventes sur {n} jours'**
+  String rapportsVentesSur(int n);
+
+  /// No description provided for @rapportsMeilleursProduits.
+  ///
+  /// In fr, this message translates to:
+  /// **'Meilleurs produits'**
+  String get rapportsMeilleursProduits;
+
+  /// No description provided for @rapportsCoutAchat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coût d\'achat'**
+  String get rapportsCoutAchat;
+
+  /// No description provided for @rapportsTauxMarge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taux de marge'**
+  String get rapportsTauxMarge;
+
+  /// No description provided for @rapportsTauxLigne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taux de marge : {t} %'**
+  String rapportsTauxLigne(String t);
+
+  /// No description provided for @clotureTotalEncaisse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total encaissé'**
+  String get clotureTotalEncaisse;
+
+  /// No description provided for @clotureEspecesAttendues.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espèces attendues'**
+  String get clotureEspecesAttendues;
+
+  /// No description provided for @clotureACredit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ventes à crédit'**
+  String get clotureACredit;
+
+  /// No description provided for @clotureEspecesComptees.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espèces comptées'**
+  String get clotureEspecesComptees;
+
+  /// No description provided for @clotureEcart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écart : {v}'**
+  String clotureEcart(String v);
+
+  /// No description provided for @clotureEcartNul.
+  ///
+  /// In fr, this message translates to:
+  /// **'Caisse juste'**
+  String get clotureEcartNul;
+
+  /// No description provided for @reglagesCloture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clôture de caisse'**
+  String get reglagesCloture;
+
+  /// No description provided for @reglagesClotureSous.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce qui est entré en caisse aujourd\'hui'**
+  String get reglagesClotureSous;
+
+  /// No description provided for @produitNomExemple.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. nom du produit'**
+  String get produitNomExemple;
+
+  /// No description provided for @produitReferenceAuto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Auto'**
+  String get produitReferenceAuto;
+
+  /// No description provided for @produitChoisirCategorie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une catégorie'**
+  String get produitChoisirCategorie;
+
+  /// No description provided for @produitEnregistrerBouton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer le produit'**
+  String get produitEnregistrerBouton;
+
+  /// No description provided for @photoAjouter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une photo'**
+  String get photoAjouter;
+
+  /// No description provided for @photoFacultatif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultatif'**
+  String get photoFacultatif;
+
+  /// No description provided for @recuFactureDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facture {numero} · {date}'**
+  String recuFactureDate(String numero, String date);
+
+  /// No description provided for @recuDateHeure.
+  ///
+  /// In fr, this message translates to:
+  /// **'{jour} à {heure}'**
+  String recuDateHeure(String jour, String heure);
+
+  /// No description provided for @recuVendeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vendeur'**
+  String get recuVendeur;
+
+  /// No description provided for @recuModePaiement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode de paiement'**
+  String get recuModePaiement;
+
+  /// No description provided for @recuTvaIncluseLigne.
+  ///
+  /// In fr, this message translates to:
+  /// **'TVA incluse ({taux} %)'**
+  String recuTvaIncluseLigne(String taux);
+
+  /// No description provided for @recuPaiementLigne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement : {mode}'**
+  String recuPaiementLigne(String mode);
+
+  /// No description provided for @recuEcheance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échéance : {date}'**
+  String recuEcheance(String date);
+
+  /// No description provided for @recuPartagerWhatsapp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager sur WhatsApp'**
+  String get recuPartagerWhatsapp;
+
+  /// No description provided for @recuImprimer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Imprimer / PDF'**
+  String get recuImprimer;
+
+  /// No description provided for @recuEncaisserReste.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encaisser le reste'**
+  String get recuEncaisserReste;
+
+  /// No description provided for @recuPartager.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager'**
+  String get recuPartager;
+
+  /// No description provided for @recuAnnulationInfo.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'annulation exige un motif et réintègre le stock.'**
+  String get recuAnnulationInfo;
+
+  /// No description provided for @ajusterPerte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Perte'**
+  String get ajusterPerte;
+
+  /// No description provided for @ajusterCorrection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Correction'**
+  String get ajusterCorrection;
+
+  /// No description provided for @ajusterTypeTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type d\'ajustement'**
+  String get ajusterTypeTitre;
+
+  /// No description provided for @ajusterQuantiteConstatee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantité constatée'**
+  String get ajusterQuantiteConstatee;
+
+  /// No description provided for @ajusterEcart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écart : {v}'**
+  String ajusterEcart(String v);
+
+  /// No description provided for @ajusterStockActuel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Stock actuel'**
+  String get ajusterStockActuel;
+
+  /// No description provided for @ajusterMotifExemple.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. produit abîmé, erreur de comptage'**
+  String get ajusterMotifExemple;
+
+  /// No description provided for @ajusterTraceInfo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistré avec votre nom, la date et l\'heure. Le mouvement ne peut pas être modifié.'**
+  String get ajusterTraceInfo;
+
+  /// No description provided for @inscriptionNomExemple.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. nom de votre commerce'**
+  String get inscriptionNomExemple;
+
+  /// No description provided for @inscriptionTypeActivite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type d\'activité'**
+  String get inscriptionTypeActivite;
+
+  /// No description provided for @inscriptionTelephone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone ou e-mail'**
+  String get inscriptionTelephone;
+
+  /// No description provided for @inscriptionNomPrenom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prénom et nom'**
+  String get inscriptionNomPrenom;
+
+  /// No description provided for @inscriptionMotDePasseAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'8 caractères minimum'**
+  String get inscriptionMotDePasseAide;
+
+  /// No description provided for @inscriptionConditions.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'accepte les conditions d\'utilisation'**
+  String get inscriptionConditions;
+
+  /// No description provided for @activiteBoutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boutique'**
+  String get activiteBoutique;
+
+  /// No description provided for @activiteBoulangerie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boulangerie'**
+  String get activiteBoulangerie;
+
+  /// No description provided for @activiteQuincaillerie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quincaillerie'**
+  String get activiteQuincaillerie;
+
+  /// No description provided for @activiteAutre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get activiteAutre;
+
+  /// No description provided for @inscriptionTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créez votre entreprise'**
+  String get inscriptionTitre;
+
+  /// No description provided for @reglagesEssaiGratuit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Essai gratuit'**
+  String get reglagesEssaiGratuit;
 }
 
 class _AppLocalizationsDelegate

@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api_client.dart';
+import '../../core/theme.dart';
+import '../../core/widgets.dart';
 import 'auth_controller.dart';
 import 'widgets/auth_scaffold.dart';
 import '../../core/langue.dart';
@@ -52,52 +54,67 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Widget build(BuildContext context) {
     return AuthScaffold(
       titre: context.t.connexionTitre,
-      sousTitre: context.t.connexionSousTitre,
+      pied: [
+        Text(context.t.connexionPasDeCompte, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Couleurs.texteSecondaire)),
+        const SizedBox(height: Espace.m),
+        OutlinedButton(
+          key: const Key('lien-inscription'),
+          onPressed: _enCours ? null : () => context.go('/inscription'),
+          child: Text(context.t.boutonCreerEntreprise),
+        ),
+      ],
       enfants: [
         Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextFormField(
-                key: const Key('identifiant'),
-                controller: _identifiant,
-                keyboardType: TextInputType.emailAddress,
-                autofillHints: const [AutofillHints.username],
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  labelText: context.t.champIdentifiant,
-                  prefixIcon: Icon(Icons.person_outline),
+              ChampAvecEtiquette(
+                etiquette: context.t.champIdentifiant,
+                child: TextFormField(
+                  key: const Key('identifiant'),
+                  controller: _identifiant,
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.username],
+                  textInputAction: TextInputAction.next,
+                  decoration: InputDecoration(hintText: context.t.connexionExemple),
+                  validator: (v) =>
+                      (v == null || v.trim().isEmpty) ? context.t.erreurIdentifiant : null,
                 ),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? context.t.erreurIdentifiant : null,
               ),
-              const SizedBox(height: 16),
-              TextFormField(
-                key: const Key('password'),
-                controller: _password,
-                obscureText: _masque,
-                autofillHints: const [AutofillHints.password],
-                onFieldSubmitted: (_) => _valider(),
-                decoration: InputDecoration(
-                  labelText: context.t.champMotDePasse,
-                  prefixIcon: const Icon(Icons.lock_outline),
-                  suffixIcon: IconButton(
-                    icon: Icon(_masque ? Icons.visibility : Icons.visibility_off),
-                    onPressed: () => setState(() => _masque = !_masque),
+              const SizedBox(height: 14),
+              ChampAvecEtiquette(
+                etiquette: context.t.champMotDePasse,
+                child: TextFormField(
+                  key: const Key('password'),
+                  controller: _password,
+                  obscureText: _masque,
+                  autofillHints: const [AutofillHints.password],
+                  onFieldSubmitted: (_) => _valider(),
+                  decoration: InputDecoration(
+                    suffixIcon: IconButton(
+                      icon: Icon(_masque ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                      onPressed: () => setState(() => _masque = !_masque),
+                    ),
                   ),
+                  validator: (v) =>
+                      (v == null || v.isEmpty) ? context.t.erreurMotDePasse : null,
                 ),
-                validator: (v) =>
-                    (v == null || v.isEmpty) ? context.t.erreurMotDePasse : null,
               ),
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   key: const Key('lien-mot-de-passe-oublie'),
                   onPressed: _enCours ? null : () => context.go('/mot-de-passe-oublie'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Couleurs.bleu,
+                    visualDensity: VisualDensity.compact,
+                    textStyle: const TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600, fontSize: 13),
+                  ),
                   child: Text(context.t.connexionMotDePasseOublie),
                 ),
               ),
+              const SizedBox(height: 4),
               if (_erreur != null) MessageErreur(_erreur!),
               FilledButton(
                 key: const Key('bouton-connexion'),
@@ -109,11 +126,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         child: CircularProgressIndicator(strokeWidth: 2.5),
                       )
                     : Text(context.t.boutonSeConnecter),
-              ),
-              const SizedBox(height: 12),
-              TextButton(
-                onPressed: _enCours ? null : () => context.go('/inscription'),
-                child: Text(context.t.boutonCreerEntreprise),
               ),
             ],
           ),

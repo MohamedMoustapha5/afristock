@@ -10,6 +10,7 @@ use App\Models\PlanAbonnement;
 use App\Models\Produit;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -19,7 +20,6 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -39,6 +39,8 @@ class EntrepriseResource extends Resource
 
     protected static ?string $navigationLabel = 'Entreprises';
 
+    protected static ?int $navigationSort = 2;
+
     protected static ?string $recordTitleAttribute = 'nom';
 
     public static function canCreate(): bool
@@ -56,40 +58,65 @@ class EntrepriseResource extends Resource
         ]);
     }
 
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->withCount('users')->with('abonnements.plan');
+    }
+
     public static function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->withCount('users')->with('abonnements.plan'))
             ->defaultSort('created_at', 'desc')
+            ->searchPlaceholder('Rechercher une entreprise')
             ->columns([
                 TextColumn::make('nom')->label('Entreprise')->searchable()->sortable()->weight('bold'),
-                TextColumn::make('statut')->label('Compte')->badge()
-                    ->formatStateUsing(fn (string $state) => $state === 'suspendue' ? 'Suspendue' : 'Active')
-                    ->color(fn (string $state) => $state === 'suspendue' ? 'danger' : 'success'),
+                TextColumn::make('adresse')->label('Ville')->placeholder('—')->limit(24),
                 TextColumn::make('plan')->label('Plan')
                     ->state(fn (Entreprise $e) => $e->abonnementCourant()?->plan?->nom ?? '—'),
-                TextColumn::make('abonnement')->label('Abonnement')->badge()
-                    ->state(fn (Entreprise $e) => self::libelleAbonnement($e->abonnementCourant()))
-                    ->color(fn (Entreprise $e) => self::couleurAbonnement($e->abonnementCourant())),
-                TextColumn::make('fin')->label('Fin le')
+                TextColumn::make('utilisateurs')->label('Utilisateurs')
+                    ->state(function (Entreprise $e) {
+                        $max = $e->abonnementCourant()?->plan?->max_utilisateurs;
+
+                        return $e->users_count.' / '.($max ?? '∞');
+                    }),
+                TextColumn::make('fin')->label('Échéance')
                     ->state(fn (Entreprise $e) => $e->abonnementCourant()?->date_fin?->format('d/m/Y') ?? '—'),
-                TextColumn::make('users_count')->label('Utilisateurs')->sortable(),
-                TextColumn::make('produits')->label('Produits')
-                    ->state(fn (Entreprise $e) => Produit::withoutGlobalScopes()->where('entreprise_id', $e->id)->where('actif', true)->count()),
+                TextColumn::make('statut_affiche')->label('Statut')->badge()
+                    ->state(fn (Entreprise $e) => self::statutAffiche($e))
+                    ->color(fn (string $state) => match ($state) {
+                        'Actif' => 'success', 'Essai' => 'info', 'En retard' => 'warning', default => 'danger',
+                    }),
+                TextColumn::make('created_at')->label('Inscrite le')->date('d/m/Y')->sortable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('telephone')->label('Téléphone')->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('created_at')->label('Inscrite le')->date('d/m/Y')->sortable(),
-            ])
-            ->filters([
-                SelectFilter::make('statut')->label('Compte')->options(['active' => 'Active', 'suspendue' => 'Suspendue']),
             ])
             ->recordActions([
-                self::actionAbonnement(),
-                self::actionSuspendre(),
-                self::actionReactiver(),
-                EditAction::make()->label('Modifier'),
+                // Un seul lien visible par ligne (comme sur la maquette) : le plus utile selon l'état du compte.
+                self::actionReactiver()->link(),
+                self::actionAbonnement()->label('Relancer')->icon(null)->link()
+                    ->visible(fn (Entreprise $e) => ! $e->estSuspendue() && self::statutAffiche($e) === 'En retard'),
+                EditAction::make()->label('Ouvrir')->icon(null)->link()
+                    ->visible(fn (Entreprise $e) => ! $e->estSuspendue() && self::statutAffiche($e) !== 'En retard'),
+                ActionGroup::make([
+                    self::actionAbonnement(),
+                    self::actionSuspendre(),
+                    EditAction::make()->label('Modifier'),
+                ])->label('Plus'),
             ]);
     }
 
+    /** Statut vu par l'équipe : compte suspendu, sinon état de l'abonnement. */
+    public static function statutAffiche(Entreprise $e): string
+    {
+        return $e->estSuspendue() ? 'Suspendu' : self::libelleAbonnement($e->abonnementCourant());
+    }
+
+    /** Entreprises dont l'abonnement courant (le plus récent) a ce statut. */
+    public static function avecAbonnementStatut(Builder $query, string $statut): Builder
+    {
+        return $query->whereIn('id', Abonnement::query()
+            ->whereIn('id', Abonnement::query()->selectRaw('MAX(id)')->groupBy('entreprise_id'))
+            ->where('statut', $statut)->select('entreprise_id'));
+    }
     public static function getPages(): array
     {
         return ['index' => ManageEntreprises::route('/')];

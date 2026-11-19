@@ -11,6 +11,8 @@ class Session {
     this.abonnementFin,
     this.userId,
     this.entrepriseId,
+    this.entrepriseAdresse,
+    this.logoUrl,
   });
 
   final String userNom;
@@ -25,6 +27,10 @@ class Session {
   /// Identifiants serveur : rattachent les opérations hors-ligne à leur auteur (jamais envoyées par un autre compte).
   final int? userId;
   final int? entrepriseId;
+  final String? entrepriseAdresse;
+
+  /// Adresse (protégée) du logo de l'entreprise, s'il y en a un.
+  final String? logoUrl;
 
   /// Clé du stockage local de cet utilisateur.
   String get proprietaire => '${entrepriseId ?? 0}:${userId ?? 0}';
@@ -58,6 +64,8 @@ class Session {
       abonnementFin: fin == null ? null : DateTime.parse(fin),
       userId: user['id'] as int?,
       entrepriseId: (json['entreprise'] as Map<String, dynamic>)['id'] as int?,
+      entrepriseAdresse: (json['entreprise'] as Map<String, dynamic>)['adresse'] as String?,
+      logoUrl: (json['entreprise'] as Map<String, dynamic>)['logo_url'] as String?,
     );
   }
 }

@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api_client.dart';
 import '../../core/format.dart';
+import '../../core/images.dart';
+import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../auth/auth_controller.dart';
 import '../auth/widgets/auth_scaffold.dart' show MessageErreur;
@@ -56,6 +58,8 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
   late final _prefixe = TextEditingController(text: widget.initial.prefixeFacture);
   late final _mentions = TextEditingController(text: widget.initial.mentionsLegales);
   late final _seuil = TextEditingController(text: formatQuantite(widget.initial.seuilAlerteDefaut));
+  late final _delai = TextEditingController(text: widget.initial.delaiDetteJours.toString());
+  bool _logoEnCours = false;
   bool _enCours = false;
   bool _enregistre = false;
   String? _erreur;
@@ -63,10 +67,33 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
 
   @override
   void dispose() {
-    for (final c in [_nom, _adresse, _telephone, _niu, _tva, _prefixe, _mentions, _seuil]) {
+    for (final c in [_nom, _adresse, _telephone, _niu, _tva, _prefixe, _mentions, _seuil, _delai]) {
       c.dispose();
     }
     super.dispose();
+  }
+
+  /// Logo : envoyé tout de suite (indépendamment du bouton Enregistrer), puis l'écran se met à jour.
+  Future<void> _changerLogo({required bool retirer}) async {
+    setState(() {
+      _logoEnCours = true;
+      _erreur = null;
+    });
+    try {
+      final repo = ref.read(parametresRepositoryProvider);
+      if (retirer) {
+        await repo.supprimerLogo();
+      } else {
+        final octets = await ref.read(selecteurImageProvider)();
+        if (octets == null) return;
+        await repo.envoyerLogo(octets);
+      }
+      ref.invalidate(parametresProvider);
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _erreur = e.fieldErrors.isEmpty ? e.message : e.fieldErrors.values.join(' '));
+    } finally {
+      if (mounted) setState(() => _logoEnCours = false);
+    }
   }
 
   String? _texte(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
@@ -92,6 +119,7 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
             prefixeFacture: _prefixe.text.trim(),
             mentionsLegales: _texte(_mentions),
             seuilAlerteDefaut: parseNombre(_seuil.text)!,
+            delaiDetteJours: int.parse(_delai.text.trim()),
           ));
       ref.invalidate(parametresProvider);
       // Le nom de l'entreprise s'affiche dans l'en-tête de l'accueil.
@@ -119,6 +147,13 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
           children: [
             SectionTitre(context.t.parametresSectionEntreprise),
             const SizedBox(height: 12),
+            _BlocLogo(
+              adresse: ref.watch(parametresProvider).valueOrNull?.logoUrl ?? widget.initial.logoUrl,
+              enCours: _logoEnCours,
+              onChoisir: () => _changerLogo(retirer: false),
+              onRetirer: () => _changerLogo(retirer: true),
+            ),
+            const SizedBox(height: 14),
             TextFormField(
               key: const Key('champ-nom-entreprise'),
               controller: _nom,
@@ -193,6 +228,17 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
                 return (n == null || n < 0) ? context.t.erreurNombrePositif : _erreursChamps['seuil_alerte_defaut'];
               },
             ),
+            const SizedBox(height: 14),
+            TextFormField(
+              key: const Key('champ-delai-dette'),
+              controller: _delai,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: context.t.parametresDelaiDette, suffixText: context.t.parametresJours, helperText: context.t.parametresDelaiAide),
+              validator: (v) {
+                final n = int.tryParse((v ?? '').trim());
+                return (n == null || n < 1 || n > 365) ? context.t.parametresDelaiEntre : _erreursChamps['delai_dette_jours'];
+              },
+            ),
             const SizedBox(height: 24),
             if (_erreur != null) MessageErreur(_erreur!),
             if (_enregistre)
@@ -214,5 +260,52 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
         ),
       ),
     );
+  }
+}
+
+
+/// Logo de l'entreprise : aperçu, choix, retrait. Il figure sur les factures PDF.
+class _BlocLogo extends StatelessWidget {
+  const _BlocLogo({required this.adresse, required this.enCours, required this.onChoisir, required this.onRetirer});
+
+  final String? adresse;
+  final bool enCours;
+  final VoidCallback onChoisir;
+  final VoidCallback onRetirer;
+
+  @override
+  Widget build(BuildContext context) {
+    const vide = SizedBox(
+      width: 84,
+      height: 84,
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: Couleurs.bleuClair, borderRadius: BorderRadius.all(Radius.circular(Rayon.moyen))),
+        child: Icon(Icons.storefront_outlined, color: Couleurs.bleuProfond, size: 32),
+      ),
+    );
+
+    return Row(children: [
+      ImageApi(key: const Key('apercu-logo'), adresse: adresse, taille: 84, ajuste: BoxFit.contain, repli: vide),
+      const SizedBox(width: Espace.l),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(context.t.logoTitre, style: Theme.of(context).textTheme.titleSmall),
+          Text(context.t.logoAide, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Couleurs.texteSecondaire)),
+          const SizedBox(height: Espace.s),
+          if (enCours)
+            const SizedBox(height: 24, width: 24, child: CircularProgressIndicator(strokeWidth: 2.4))
+          else
+            Wrap(spacing: Espace.s, children: [
+              OutlinedButton(
+                key: const Key('choisir-logo'),
+                onPressed: onChoisir,
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40)),
+                child: Text(adresse == null ? context.t.logoChoisir : context.t.logoChanger),
+              ),
+              if (adresse != null) TextButton(key: const Key('retirer-logo'), onPressed: onRetirer, child: Text(context.t.logoRetirer)),
+            ]),
+        ]),
+      ),
+    ]);
   }
 }

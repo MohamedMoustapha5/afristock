@@ -14,6 +14,11 @@ class Abonnement extends Model
         return ['date_debut' => 'date', 'date_fin' => 'date'];
     }
 
+    public function entreprise(): BelongsTo
+    {
+        return $this->belongsTo(Entreprise::class);
+    }
+
     public function plan(): BelongsTo
     {
         return $this->belongsTo(PlanAbonnement::class, 'plan_id');

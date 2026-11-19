@@ -21,6 +21,19 @@ class Dette extends Model
         return ['montant_initial' => 'integer', 'reste_a_payer' => 'integer', 'date_echeance' => 'date'];
     }
 
+    /** Dettes ouvertes dont l'échéance est dépassée (échéance saisie, ou date de l'achat + délai des Paramètres). */
+    public function scopeEchues($q)
+    {
+        return $q->where('statut', self::OUVERTE)->where(fn ($w) => $w->where('date_echeance', '<', today())
+            ->orWhereHas('vente', fn ($v) => $v->where('date', '<=', now()->subDays(Parametre::delaiDette()))));
+    }
+
+    /** Date d'échéance effective de cette dette. */
+    public function echeance(?int $delai = null): \Illuminate\Support\Carbon
+    {
+        return $this->date_echeance ?? $this->vente->date->copy()->addDays($delai ?? Parametre::delaiDette())->startOfDay();
+    }
+
     public function client(): BelongsTo
     {
         return $this->belongsTo(Client::class);

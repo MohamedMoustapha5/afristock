@@ -14,6 +14,9 @@ String _groupe(int n) {
 /// Montant en francs CFA (entier) : « 13 500 FCFA ».
 String formatFcfa(num montant) => '${_groupe(montant.round())} FCFA';
 
+/// Nombre entier groupé par milliers, sans unité : 125000 → « 125 000 ».
+String formatNombre(num n) => _groupe(n.round());
+
 /// Quantité sans zéros inutiles, virgule décimale : 12.5 → « 12,5 », 3.0 → « 3 », 0.75 → « 0,75 ».
 String formatQuantite(double q) {
   final arrondi = double.parse(q.toStringAsFixed(3));

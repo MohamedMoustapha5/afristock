@@ -36,6 +36,7 @@
 </head>
 <body>
     <div class="bandeau">
+        @if(!empty($logo))<img src="{{ $logo }}" style="height:46px;float:right;background:#fff;padding:4px;border-radius:6px;" alt="">@endif
         <div class="nom">{{ $entreprise->nom }}</div>
         <div class="sous">
             {{ $entreprise->adresse }}@if($entreprise->adresse && $entreprise->telephone) · @endif{{ $entreprise->telephone }}

@@ -11,6 +11,7 @@ import '../../core/widgets.dart';
 import '../auth/auth_controller.dart';
 import '../ventes/ventes_models.dart';
 import 'client_form_page.dart';
+import '../dashboard/dashboard_repository.dart';
 import 'clients_repository.dart';
 import '../../core/langue.dart';
 
@@ -43,10 +44,17 @@ class _ClientsPageState extends ConsumerState<ClientsPage> {
     final session = ref.watch(authControllerProvider).valueOrNull;
     final peutGerer = session?.peut('clients.gerer') ?? false;
     final debiteurs = ref.watch(debiteursSeulsProvider);
+    final enRetard = ref.watch(enRetardSeulsProvider);
     final clients = ref.watch(listeClientsProvider);
+    final total = ref.watch(dashboardProvider).valueOrNull?.clients;
+    final texte = Theme.of(context).textTheme;
+
+    void choisir(bool d, bool r) {
+      ref.read(debiteursSeulsProvider.notifier).state = d;
+      ref.read(enRetardSeulsProvider.notifier).state = r;
+    }
 
     return Scaffold(
-      appBar: AppBar(title: Text(context.t.navClients)),
       floatingActionButton: peutGerer
           ? FloatingActionButton.extended(
               key: const Key('bouton-nouveau-client'),
@@ -58,79 +66,82 @@ class _ClientsPageState extends ConsumerState<ClientsPage> {
               label: Text(context.t.clientBouton),
             )
           : null,
-      body: ContenuCentre(
-        child: RefreshIndicator(
-          onRefresh: () async {
-            actualiserClients(ref);
-            await ref.read(listeClientsProvider.future);
-          },
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(Espace.l, Espace.xs, Espace.l, 96),
-            children: [
-              const _CarteARecevoir(),
-              const SizedBox(height: Espace.l),
-              TextField(
-                key: const Key('recherche-client-liste'),
-                controller: _recherche,
-                onChanged: _surRecherche,
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  hintText: context.t.clientRechercher,
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: const BorderSide(color: Couleurs.bordure)),
-                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: const BorderSide(color: Couleurs.bordure)),
-                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: const BorderSide(color: Couleurs.bleu, width: 2)),
-                ),
-              ),
-              SizedBox(height: Espace.m),
-              Row(
-                children: [
-                  for (final (libelle, valeur) in [(context.t.filtreTous, false), (context.t.clientsFiltreDebiteurs, true)])
-                    Padding(
-                      padding: const EdgeInsets.only(right: Espace.s),
-                      child: ChoiceChip(
-                        label: Text(libelle),
-                        selected: debiteurs == valeur,
-                        showCheckmark: false,
-                        onSelected: (_) => ref.read(debiteursSeulsProvider.notifier).state = valeur,
-                      ),
+      body: SafeArea(
+        bottom: false,
+        child: ContenuCentre(
+          child: RefreshIndicator(
+            onRefresh: () async {
+              actualiserClients(ref);
+              await ref.read(listeClientsProvider.future);
+            },
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(Espace.l, Espace.m, Espace.l, 96),
+              children: [
+                Row(children: [
+                  Expanded(child: Text(context.t.clientsTitre, style: texte.headlineSmall?.copyWith(fontSize: 24, color: Couleurs.nuit))),
+                  if (total != null)
+                    Container(
+                      key: const Key('nombre-clients'),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                      decoration: BoxDecoration(color: const Color(0xFFDCE9FD), borderRadius: BorderRadius.circular(20)),
+                      child: Text(context.t.homeNClients(total), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF1E40AF))),
                     ),
-                ],
-              ),
-              const SizedBox(height: Espace.m),
-              clients.when(
-                loading: () => const Padding(padding: EdgeInsets.all(Espace.xl), child: Center(child: CircularProgressIndicator())),
-                error: (e, _) => EtatErreur(
-                  message: e is ApiException ? e.message : context.t.communChargementImpossible,
-                  onRetry: () => ref.invalidate(listeClientsProvider),
+                ]),
+                const SizedBox(height: Espace.m),
+                const _CarteARecevoir(),
+                const SizedBox(height: Espace.m),
+                TextField(
+                  key: const Key('recherche-client-liste'),
+                  controller: _recherche,
+                  onChanged: _surRecherche,
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(hintText: context.t.clientRechercher),
                 ),
-                data: (page) => page.items.isEmpty
-                    ? EtatVide(
-                        icone: debiteurs ? Icons.verified_outlined : Icons.groups_outlined,
-                        titre: debiteurs ? context.t.clientsPersonneNeDoit : context.t.clientsAucun,
-                        message: debiteurs
-                            ? context.t.clientsDettesReglees
-                            : (peutGerer ? context.t.clientsAjouterPremier : null),
-                      )
-                    : Column(
-                        children: [
-                          for (final c in page.items) ...[
-                            _CarteClient(c),
-                            const SizedBox(height: Espace.s),
-                          ],
-                          if (page.aSuite)
-                            Padding(
-                              padding: const EdgeInsets.all(Espace.m),
-                              child: Text(context.t.clientsPrecisez,
-                                  textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
-                            ),
-                        ],
-                      ),
-              ),
-            ],
+                const SizedBox(height: Espace.m),
+                Wrap(
+                  spacing: Espace.s,
+                  children: [
+                    ChoiceChip(label: Text(context.t.filtreTous), selected: !debiteurs, onSelected: (_) => choisir(false, false)),
+                    ChoiceChip(label: Text(context.t.clientsFiltreDebiteurs), selected: debiteurs && !enRetard, onSelected: (_) => choisir(true, false)),
+                    ChoiceChip(key: const Key('filtre-en-retard'), label: Text(context.t.statutEnRetard), selected: enRetard, onSelected: (_) => choisir(true, true)),
+                  ],
+                ),
+                const SizedBox(height: Espace.m),
+                clients.when(
+                  loading: () => const Padding(padding: EdgeInsets.all(Espace.xl), child: Center(child: CircularProgressIndicator())),
+                  error: (e, _) => EtatErreur(
+                    message: e is ApiException ? e.message : context.t.communChargementImpossible,
+                    onRetry: () => ref.invalidate(listeClientsProvider),
+                  ),
+                  data: (page) {
+                    final items = enRetard ? page.items.where((c) => c.statutDette == 'en_retard').toList() : page.items;
+                    return items.isEmpty
+                        ? EtatVide(
+                            icone: debiteurs ? Icons.verified_outlined : Icons.groups_outlined,
+                            titre: debiteurs ? context.t.clientsPersonneNeDoit : context.t.clientsAucun,
+                            message: debiteurs
+                                ? context.t.clientsDettesReglees
+                                : (peutGerer ? context.t.clientsAjouterPremier : null),
+                          )
+                        : Column(
+                            children: [
+                              for (final c in items) ...[
+                                _CarteClient(c),
+                                const SizedBox(height: Espace.s),
+                              ],
+                              if (page.aSuite)
+                                Padding(
+                                  padding: const EdgeInsets.all(Espace.m),
+                                  child: Text(context.t.clientsPrecisez,
+                                      textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
+                                ),
+                            ],
+                          );
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -138,53 +149,73 @@ class _ClientsPageState extends ConsumerState<ClientsPage> {
   }
 }
 
-/// Total des dettes de tous les clients.
+/// Total des dettes de tous les clients (carte bleu nuit de la maquette).
 class _CarteARecevoir extends ConsumerWidget {
   const _CarteARecevoir();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final texte = Theme.of(context).textTheme;
     final resume = ref.watch(resumeDettesProvider);
 
-    return Card(
+    return Container(
       key: const Key('carte-a-recevoir'),
-      child: Padding(
-        padding: const EdgeInsets.all(Espace.l),
-        child: resume.when(
-          loading: () => const SizedBox(height: 48, child: Center(child: CircularProgressIndicator())),
-          error: (_, _) => Row(children: [
-            Expanded(child: Text(context.t.clientsTotalIndispo)),
-            TextButton(onPressed: () => ref.invalidate(resumeDettesProvider), child: Text(context.t.communReessayer)),
-          ]),
-          data: (r) {
-            final doit = r.totalDu > 0;
-            final couleur = doit ? Couleurs.attention : Couleurs.succes;
-            return Row(
-              children: [
-                IconeTeintee(doit ? Icons.account_balance_wallet_outlined : Icons.verified_outlined, couleur: couleur),
-                const SizedBox(width: Espace.m),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(context.t.clientsARecevoir, style: texte.bodyMedium?.copyWith(color: Couleurs.texteSecondaire)),
-                      Text(formatFcfa(r.totalDu), key: const Key('total-a-recevoir'), style: texte.headlineSmall?.copyWith(color: doit ? Couleurs.texte : Couleurs.succes)),
-                      Text(
-                        doit
-                            ? context.t.clientsResume(r.nombreDebiteurs, r.nombreDettes)
-                            : context.t.clientsAucuneDette,
-                        style: texte.bodySmall?.copyWith(color: Couleurs.texteDiscret),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            );
-          },
+      padding: const EdgeInsets.all(Espace.l),
+      decoration: BoxDecoration(color: Couleurs.nuit, borderRadius: BorderRadius.circular(Rayon.grand)),
+      child: resume.when(
+        loading: () => const SizedBox(height: 72, child: Center(child: CircularProgressIndicator(color: Colors.white))),
+        error: (_, _) => Row(children: [
+          Expanded(child: Text(context.t.clientsTotalIndispo, style: const TextStyle(color: Colors.white))),
+          TextButton(onPressed: () => ref.invalidate(resumeDettesProvider), child: Text(context.t.communReessayer)),
+        ]),
+        data: (r) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(context.t.homeDettesEnCours, style: const TextStyle(color: Color(0xFFBFD3F2), fontSize: 13.5)),
+            const SizedBox(height: 2),
+            Text.rich(
+              TextSpan(children: [
+                TextSpan(text: formatNombre(r.totalDu), style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w700, color: Colors.white)),
+                const TextSpan(text: ' FCFA', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFFBFD3F2))),
+              ]),
+              key: const Key('total-a-recevoir'),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              r.totalDu > 0 ? context.t.clientsResumeEcheances(r.nombreDebiteurs, r.nombreEchues) : context.t.clientsAucuneDette,
+              style: const TextStyle(color: Color(0xFFBFD3F2), fontSize: 13.5),
+            ),
+          ],
         ),
       ),
     );
+  }
+}
+
+/// « hier », « 3 j », « 1 sem. »… depuis la date du dernier achat.
+String quandRelatif(BuildContext context, DateTime date) {
+  final jours = DateTime.now().difference(date).inDays;
+  if (jours <= 0) return context.t.quandAujourdhui;
+  if (jours == 1) return context.t.quandHier;
+  if (jours < 7) return context.t.quandJours(jours);
+  if (jours < 30) return context.t.quandSemaines(jours ~/ 7);
+  return context.t.quandMois(jours ~/ 30);
+}
+
+/// Pastille d'état de la dette d'un client.
+class PastilleStatutDette extends StatelessWidget {
+  const PastilleStatutDette(this.statut, {super.key});
+
+  final String? statut;
+
+  @override
+  Widget build(BuildContext context) {
+    final (texte, couleur, fond) = switch (statut) {
+      'en_retard' => (context.t.statutEnRetard, Couleurs.danger, Couleurs.dangerClair),
+      'echeance_proche' => (context.t.statutEcheanceProche, Couleurs.attention, Couleurs.attentionClair),
+      'en_cours' => (context.t.statutEnCours, const Color(0xFF1E40AF), const Color(0xFFDCE9FD)),
+      _ => (context.t.statutAJour, Couleurs.succes, Couleurs.succesClair),
+    };
+    return Pastille(texte, couleur: couleur, fond: fond);
   }
 }
 
@@ -196,15 +227,10 @@ class _CarteClient extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texte = Theme.of(context).textTheme;
-    final doit = client.doitDeLArgent;
 
     return Card(
       key: Key('client-carte-${client.id}'),
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Rayon.grand),
-        side: BorderSide(color: doit ? Couleurs.attention.withValues(alpha: 0.4) : Couleurs.bordure),
-      ),
       child: InkWell(
         onTap: () => context.push('/clients/${client.id}'),
         child: Padding(
@@ -212,11 +238,11 @@ class _CarteClient extends StatelessWidget {
           child: Row(
             children: [
               CircleAvatar(
-                radius: 23,
-                backgroundColor: (doit ? Couleurs.attention : Couleurs.bleu).withValues(alpha: 0.13),
+                radius: 24,
+                backgroundColor: const Color(0xFFDCE9FD),
                 child: Text(
                   client.nom.characters.first.toUpperCase(),
-                  style: TextStyle(color: doit ? Couleurs.attention : Couleurs.bleuProfond, fontWeight: FontWeight.w700, fontSize: 17),
+                  style: const TextStyle(color: Color(0xFF1E40AF), fontWeight: FontWeight.w700, fontSize: 17),
                 ),
               ),
               const SizedBox(width: Espace.m),
@@ -224,22 +250,26 @@ class _CarteClient extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(client.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: texte.titleSmall),
-                    if (client.telephone != null)
-                      Text(client.telephone!, style: texte.bodySmall?.copyWith(color: Couleurs.texteSecondaire)),
+                    Text(client.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: texte.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                    Text(
+                      client.derniereVente != null
+                          ? context.t.clientDernierAchat(quandRelatif(context, client.derniereVente!))
+                          : (client.telephone ?? context.t.clientAucunAchat),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: texte.bodySmall?.copyWith(color: Couleurs.texteSecondaire),
+                    ),
                   ],
                 ),
               ),
-              if (doit)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(formatFcfa(client.soldeDette), style: texte.titleSmall?.copyWith(color: Couleurs.attention)),
-                    Text(context.t.clientsAPayer, style: texte.bodySmall?.copyWith(color: Couleurs.texteDiscret)),
-                  ],
-                )
-              else
-                const Icon(Icons.chevron_right_rounded, color: Couleurs.texteDiscret),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text('${formatNombre(client.soldeDette)} F', style: texte.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 4),
+                  PastilleStatutDette(client.statutDette ?? (client.doitDeLArgent ? 'en_cours' : 'a_jour')),
+                ],
+              ),
             ],
           ),
         ),

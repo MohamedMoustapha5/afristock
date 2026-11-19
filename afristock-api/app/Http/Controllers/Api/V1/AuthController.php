@@ -22,6 +22,7 @@ class AuthController extends Controller
         $data = $request->validate([
             'entreprise_nom' => ['required', 'string', 'max:150'],
             'niu' => ['nullable', 'string', 'max:50'],
+            'type_activite' => ['nullable', 'in:boutique,boulangerie,quincaillerie,autre'],
             'nom' => ['required', 'string', 'max:150'],
             'email' => ['nullable', 'email:rfc', 'max:190', 'required_without:telephone', 'unique:users,email'],
             'telephone' => ['nullable', 'string', 'max:20', 'required_without:email', 'unique:users,telephone'],
@@ -90,7 +91,7 @@ class AuthController extends Controller
 
         return [
             'user' => new UserResource($user),
-            'entreprise' => $user->entreprise->only(['id', 'nom', 'logo', 'adresse', 'telephone', 'niu', 'devise', 'statut']),
+            'entreprise' => $user->entreprise->only(['id', 'nom', 'adresse', 'telephone', 'niu', 'devise', 'statut']) + ['logo_url' => ImageController::urlLogo($user->entreprise)],
             'abonnement' => $abonnement ? [
                 'statut' => $abonnement->statut,
                 'plan' => $abonnement->plan->nom,

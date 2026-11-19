@@ -33,9 +33,9 @@ void main() {
     testWidgets("l'application démarre dans la langue donnée (anglais)", (tester) async {
       await lancerApp(tester, session: sessionRole('proprietaire'), stock: FakeStockRepository(), langue: const Locale('en'));
       expect(find.textContaining('Hello Utilisateur'), findsOneWidget);
-      expect(find.text('Owner'), findsOneWidget);
+      expect(find.text('Dashboard'), findsOneWidget);
       expect(find.text('New sale'), findsOneWidget);
-      for (final nav in ['Home', 'Sales', 'Customers', 'Products', 'Settings']) {
+      for (final nav in ['Home', 'Sales', 'Customers', 'Stock', 'More']) {
         expect(find.text(nav), findsWidgets, reason: nav);
       }
       expect(find.text('Accueil'), findsNothing);
@@ -85,10 +85,10 @@ void main() {
 
     testWidgets("l'anglais change aussi les écrans de données (produits, ventes)", (tester) async {
       await lancerApp(tester, session: sessionRole('proprietaire'), stock: FakeStockRepository(), langue: const Locale('en'));
-      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Products')));
+      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Stock')));
       await tester.pumpAndSettle();
       expect(find.text('Search for a product'), findsOneWidget);
-      expect(find.text('To watch'), findsOneWidget);
+      expect(find.text('Low stock'), findsOneWidget);
 
       await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Sales')));
       await tester.pumpAndSettle();

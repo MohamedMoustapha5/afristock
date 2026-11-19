@@ -18,7 +18,7 @@ class FactureService
         $options->set('isRemoteEnabled', false);
 
         $dompdf = new Dompdf($options);
-        $dompdf->loadHtml(view('factures.vente', ['vente' => $vente, 'entreprise' => $entreprise])->render(), 'UTF-8');
+        $dompdf->loadHtml(view('factures.vente', ['vente' => $vente, 'entreprise' => $entreprise, 'logo' => app(ImageService::class)->uriDonnees($entreprise->logo)])->render(), 'UTF-8');
         $dompdf->setPaper('A4');
         $dompdf->render();
 

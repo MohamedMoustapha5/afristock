@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get ajusterCasse => 'Breakage / loss';
+  String get ajusterCasse => 'Breakage';
 
   @override
   String get ajusterEnregistrer => 'Save adjustment';
@@ -70,7 +70,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aucunMouvement => 'No movements.';
 
   @override
-  String get authSlogan => 'Save time · Manage better · Grow your business';
+  String get authSlogan => 'Run your business, simply.';
 
   @override
   String get boutonCreerEntreprise => 'Create my business';
@@ -110,7 +110,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get caisseQuantite => 'Quantity';
 
   @override
-  String get caisseRecherche => 'Search for a product to sell';
+  String get caisseRecherche => 'Search for a product';
 
   @override
   String caisseResteSeulement(String stock) {
@@ -250,7 +250,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clientsDettesReglees => 'All debts are settled.';
 
   @override
-  String get clientsFiltreDebiteurs => 'Who owe';
+  String get clientsFiltreDebiteurs => 'With debt';
 
   @override
   String get clientsPersonneNeDoit => 'No customer owes you money.';
@@ -645,7 +645,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ficheTotalAchete => 'Total purchased';
 
   @override
-  String get filtreASurveiller => 'To watch';
+  String get filtreASurveiller => 'Low stock';
 
   @override
   String get filtreEnRupture => 'Out of stock';
@@ -711,11 +711,25 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get inscriptionSousTitre =>
-      'Start with a free trial in a few seconds.';
+  String get inscriptionSousTitre => 'Free trial, no credit card.';
 
   @override
   String get langueTitre => 'Language';
+
+  @override
+  String get logoAide => 'Shown on your PDF invoices (JPEG or PNG).';
+
+  @override
+  String get logoChanger => 'Change the logo';
+
+  @override
+  String get logoChoisir => 'Choose a logo';
+
+  @override
+  String get logoRetirer => 'Remove';
+
+  @override
+  String get logoTitre => 'Business logo';
 
   @override
   String get mdpOublieChampCode => '6-digit code';
@@ -802,10 +816,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navClients => 'Customers';
 
   @override
-  String get navProduits => 'Products';
+  String get navProduits => 'Stock';
 
   @override
-  String get navReglages => 'Settings';
+  String get navReglages => 'More';
 
   @override
   String get navVentes => 'Sales';
@@ -872,7 +886,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifToutLu => 'Mark all as read';
 
   @override
+  String get parametresDelaiAide => 'After that, you are notified.';
+
+  @override
+  String get parametresDelaiDette => 'Time before a debt is overdue';
+
+  @override
+  String get parametresDelaiEntre => 'A number of days between 1 and 365';
+
+  @override
   String get parametresEnregistres => 'Settings saved.';
+
+  @override
+  String get parametresJours => 'days';
 
   @override
   String get parametresMentions => 'Invoice legal notices';
@@ -931,6 +957,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get periodeToutes => 'All';
 
   @override
+  String get photoChanger => 'Change the photo';
+
+  @override
+  String get photoChoisir => 'Choose a photo';
+
+  @override
+  String photoNonEnvoyee(String message) {
+    return 'Product saved, but the photo could not be uploaded: $message';
+  }
+
+  @override
+  String get photoRetirer => 'Remove the photo';
+
+  @override
   String produitAlerteA(String niveau) {
     return 'Alert at $niveau';
   }
@@ -961,10 +1001,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get produitChampNom => 'Product name';
 
   @override
-  String get produitChampReference => 'Reference (optional)';
+  String get produitChampReference => 'Reference';
 
   @override
-  String get produitChampUnite => 'Selling unit';
+  String get produitChampUnite => 'Unit';
 
   @override
   String get produitCreer => 'Create product';
@@ -1007,7 +1047,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Alert when stock drops to this level. Empty = default setting.';
 
   @override
-  String get produitSeuilChamp => 'Alert threshold (optional)';
+  String get produitSeuilChamp => 'Alert threshold';
 
   @override
   String get produitSeuilDefaut => 'Default alert threshold';
@@ -1021,13 +1061,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get produitStockDepart => 'Starting stock (optional)';
+  String get produitStockDepart => 'Initial stock';
 
   @override
   String get produitStockSuffisant => 'Enough stock';
 
   @override
-  String get produitsAjouterPremier => 'Tap “Product” to add the first one.';
+  String get produitsAjouterPremier => 'Tap “+” to add your first product.';
 
   @override
   String get produitsAucunCorrespond => 'No product matches.';
@@ -1483,7 +1523,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get venteAnnulerTitre => 'Cancel this sale?';
 
   @override
-  String get venteEnregistree => 'Sale recorded.';
+  String get venteEnregistree => 'Sale recorded';
 
   @override
   String get venteGarder => 'Keep the sale';
@@ -1538,4 +1578,453 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ventesVendre => 'Sell';
+
+  @override
+  String get connexionExemple => 'example@mail.com';
+
+  @override
+  String get connexionPasDeCompte => 'Don\'t have an account yet?';
+
+  @override
+  String get homeTableauDeBord => 'Dashboard';
+
+  @override
+  String get homeVentesDuJour => 'Today\'s sales';
+
+  @override
+  String get homeProduits => 'Products';
+
+  @override
+  String homeStockTotal(String n) {
+    return 'Total stock: $n';
+  }
+
+  @override
+  String get homeClients => 'Customers';
+
+  @override
+  String homeDettesARelancer(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n debts to chase',
+      one: '1 debt to chase',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeDettesEnCours => 'Outstanding debts';
+
+  @override
+  String homeNClients(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n customers',
+      one: '1 customer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String alertesSousSeuil(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n products below the alert threshold',
+      one: '1 product below the alert threshold',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reglagesProfil => 'Business profile';
+
+  @override
+  String get reglagesProfilSous => 'Name, logo, tax ID, address';
+
+  @override
+  String get reglagesEquipeRoles => 'Employees and roles';
+
+  @override
+  String get reglagesEquipeRolesSous => 'Seller, storekeeper, accountant';
+
+  @override
+  String get reglagesTaxes => 'Taxes and invoices';
+
+  @override
+  String get reglagesTaxesSous => 'VAT, numbering, template';
+
+  @override
+  String get reglagesLangue => 'Currency and language';
+
+  @override
+  String get reglagesAlertes => 'Stock alerts';
+
+  @override
+  String get reglagesAlertesSous => 'Default threshold, debt delay';
+
+  @override
+  String get reglagesAbonnement => 'My subscription';
+
+  @override
+  String get reglagesAbonnementSous => 'Plan, due date, payment';
+
+  @override
+  String get reglagesSauvegarde => 'Backup and export';
+
+  @override
+  String get reglagesSauvegardeSous => 'Download my data';
+
+  @override
+  String get communFermer => 'Close';
+
+  @override
+  String get reglagesTitre => 'Settings';
+
+  @override
+  String caisseClient(String nom) {
+    return 'Customer: $nom';
+  }
+
+  @override
+  String get caisseComptoir => 'walk-in';
+
+  @override
+  String caisseNArticles(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String caisseRemiseMontant(String montant) {
+    return 'Discount: $montant';
+  }
+
+  @override
+  String get caisseTotal => 'Total';
+
+  @override
+  String get caisseMobileMoney => 'Mobile Money';
+
+  @override
+  String get caisseCredit => 'Credit';
+
+  @override
+  String get caisseEncaisser => 'Charge';
+
+  @override
+  String get produitsEntreeStock => 'Stock entry';
+
+  @override
+  String produitsValeur(String v) {
+    return 'Value: $v';
+  }
+
+  @override
+  String produitRef(String ref) {
+    return 'Ref. $ref';
+  }
+
+  @override
+  String get etatEnStock => 'In stock';
+
+  @override
+  String get clientsTitre => 'Customers and debts';
+
+  @override
+  String clientsResumeEcheances(int n, int m) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n customers',
+      one: '1 customer',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      m,
+      locale: localeName,
+      other: '$m overdue dates',
+      one: '1 overdue date',
+      zero: 'no overdue date',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String clientDernierAchat(String quand) {
+    return 'Last purchase: $quand';
+  }
+
+  @override
+  String get clientAucunAchat => 'No purchase';
+
+  @override
+  String get quandAujourdhui => 'today';
+
+  @override
+  String get quandHier => 'yesterday';
+
+  @override
+  String quandJours(int n) {
+    return '$n d';
+  }
+
+  @override
+  String quandSemaines(int n) {
+    return '$n wk';
+  }
+
+  @override
+  String quandMois(int n) {
+    return '$n mo';
+  }
+
+  @override
+  String get statutEnRetard => 'Overdue';
+
+  @override
+  String get statutEcheanceProche => 'Due soon';
+
+  @override
+  String get statutEnCours => 'Ongoing';
+
+  @override
+  String get statutAJour => 'Up to date';
+
+  @override
+  String get communRetour => 'Back';
+
+  @override
+  String get ficheSoldeDette => 'Debt balance';
+
+  @override
+  String ficheDejaRembourse(String paye, String total) {
+    return '$paye already repaid out of $total';
+  }
+
+  @override
+  String get ficheRelancer => 'Remind';
+
+  @override
+  String get ficheRembourser => 'Repay';
+
+  @override
+  String get ficheOngletAchats => 'Purchases';
+
+  @override
+  String get ficheOngletDettes => 'Debts';
+
+  @override
+  String get ficheOngletPaiements => 'Payments';
+
+  @override
+  String get ficheAchatCredit => 'Credit purchase';
+
+  @override
+  String get ficheAchat => 'Purchase';
+
+  @override
+  String get ficheSoldee => 'Settled';
+
+  @override
+  String get ficheAucunPaiement => 'No payment recorded.';
+
+  @override
+  String ficheRelanceMessage(String nom, String montant, String entreprise) {
+    return 'Hello $nom, you still owe $montant to $entreprise. Thank you!';
+  }
+
+  @override
+  String get rapportsOngletMarges => 'Margins';
+
+  @override
+  String get rapportsOngletCaisse => 'Cash';
+
+  @override
+  String get rapportsExcel => 'Excel';
+
+  @override
+  String get rapportsExporterPdf => 'Export as PDF';
+
+  @override
+  String get rapportsVentesDuJour => 'Today\'s sales';
+
+  @override
+  String rapportsVentesSur(int n) {
+    return 'Sales over $n days';
+  }
+
+  @override
+  String get rapportsMeilleursProduits => 'Best products';
+
+  @override
+  String get rapportsCoutAchat => 'Purchase cost';
+
+  @override
+  String get rapportsTauxMarge => 'Margin rate';
+
+  @override
+  String rapportsTauxLigne(String t) {
+    return 'Margin rate: $t%';
+  }
+
+  @override
+  String get clotureTotalEncaisse => 'Total collected';
+
+  @override
+  String get clotureEspecesAttendues => 'Expected cash';
+
+  @override
+  String get clotureACredit => 'Credit sales';
+
+  @override
+  String get clotureEspecesComptees => 'Cash counted';
+
+  @override
+  String clotureEcart(String v) {
+    return 'Difference: $v';
+  }
+
+  @override
+  String get clotureEcartNul => 'Cash matches';
+
+  @override
+  String get reglagesCloture => 'Cash closing';
+
+  @override
+  String get reglagesClotureSous => 'What came into the till today';
+
+  @override
+  String get produitNomExemple => 'E.g. product name';
+
+  @override
+  String get produitReferenceAuto => 'Auto';
+
+  @override
+  String get produitChoisirCategorie => 'Choose a category';
+
+  @override
+  String get produitEnregistrerBouton => 'Save the product';
+
+  @override
+  String get photoAjouter => 'Add a photo';
+
+  @override
+  String get photoFacultatif => 'Optional';
+
+  @override
+  String recuFactureDate(String numero, String date) {
+    return 'Invoice $numero · $date';
+  }
+
+  @override
+  String recuDateHeure(String jour, String heure) {
+    return '$jour at $heure';
+  }
+
+  @override
+  String get recuVendeur => 'Seller';
+
+  @override
+  String get recuModePaiement => 'Payment method';
+
+  @override
+  String recuTvaIncluseLigne(String taux) {
+    return 'VAT included ($taux%)';
+  }
+
+  @override
+  String recuPaiementLigne(String mode) {
+    return 'Payment: $mode';
+  }
+
+  @override
+  String recuEcheance(String date) {
+    return 'Due: $date';
+  }
+
+  @override
+  String get recuPartagerWhatsapp => 'Share on WhatsApp';
+
+  @override
+  String get recuImprimer => 'Print / PDF';
+
+  @override
+  String get recuEncaisserReste => 'Collect the balance';
+
+  @override
+  String get recuPartager => 'Share';
+
+  @override
+  String get recuAnnulationInfo =>
+      'Cancelling requires a reason and puts the items back in stock.';
+
+  @override
+  String get ajusterPerte => 'Loss';
+
+  @override
+  String get ajusterCorrection => 'Correction';
+
+  @override
+  String get ajusterTypeTitre => 'Adjustment type';
+
+  @override
+  String get ajusterQuantiteConstatee => 'Counted quantity';
+
+  @override
+  String ajusterEcart(String v) {
+    return 'Difference: $v';
+  }
+
+  @override
+  String get ajusterStockActuel => 'Current stock';
+
+  @override
+  String get ajusterMotifExemple => 'E.g. damaged item, counting error';
+
+  @override
+  String get ajusterTraceInfo =>
+      'Saved with your name, the date and the time. The movement cannot be edited.';
+
+  @override
+  String get inscriptionNomExemple => 'E.g. your business name';
+
+  @override
+  String get inscriptionTypeActivite => 'Type of business';
+
+  @override
+  String get inscriptionTelephone => 'Phone or e-mail';
+
+  @override
+  String get inscriptionNomPrenom => 'First and last name';
+
+  @override
+  String get inscriptionMotDePasseAide => 'At least 8 characters';
+
+  @override
+  String get inscriptionConditions => 'I accept the terms of use';
+
+  @override
+  String get activiteBoutique => 'Shop';
+
+  @override
+  String get activiteBoulangerie => 'Bakery';
+
+  @override
+  String get activiteQuincaillerie => 'Hardware store';
+
+  @override
+  String get activiteAutre => 'Other';
+
+  @override
+  String get inscriptionTitre => 'Create your business';
+
+  @override
+  String get reglagesEssaiGratuit => 'Free trial';
 }

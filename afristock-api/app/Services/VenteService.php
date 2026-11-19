@@ -127,6 +127,7 @@ class VenteService
                     'unite' => $produit->unite,
                     'quantite' => $l['quantite'],
                     'prix_unitaire' => $l['prix_unitaire'],
+                    'prix_achat' => $produit->prix_achat,   // figé pour le calcul des marges (RAP-05)
                     'remise' => $l['remise'],
                     'total' => $l['total'],
                 ]);

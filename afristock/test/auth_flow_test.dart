@@ -36,8 +36,9 @@ class FakeAuthRepository implements AuthRepository {
     required String nom,
     required String identifiant,
     required String password,
+    String? typeActivite,
   }) async {
-    dernierRegister = {'entreprise': entrepriseNom, 'nom': nom, 'identifiant': identifiant};
+    dernierRegister = {'entreprise': entrepriseNom, 'nom': nom, 'identifiant': identifiant, 'type': typeActivite ?? ''};
     if (erreurRegister != null) throw erreurRegister!;
     return const AuthResult('jeton-456', _session);
   }
@@ -105,8 +106,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Bonjour Mama'), findsOneWidget);
-    expect(find.text('Boutique Mama'), findsOneWidget);
-    expect(find.text('Propriétaire'), findsOneWidget);
+    expect(find.text('Tableau de bord'), findsOneWidget);
     expect(await storage.read(), 'jeton-123');
   });
 
@@ -125,7 +125,8 @@ void main() {
 
   testWidgets('inscription : mot de passe trop court refusé côté appareil', (tester) async {
     await _lancer(tester, repo, storage);
-    await tester.tap(find.text('Créer mon entreprise'));
+    await tester.ensureVisible(find.byKey(const Key('lien-inscription')));
+    await tester.tap(find.byKey(const Key('lien-inscription')));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byKey(const Key('entreprise')), 'Boutique');
@@ -147,13 +148,16 @@ void main() {
       fieldErrors: {'telephone': 'Ce numéro est déjà utilisé.'},
     );
     await _lancer(tester, repo, storage);
-    await tester.tap(find.text('Créer mon entreprise'));
+    await tester.ensureVisible(find.byKey(const Key('lien-inscription')));
+    await tester.tap(find.byKey(const Key('lien-inscription')));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byKey(const Key('entreprise')), 'Boutique');
     await tester.enterText(find.byKey(const Key('nom')), 'Paul');
     await tester.enterText(find.byKey(const Key('identifiant')), '677000111');
     await tester.enterText(find.byKey(const Key('password')), 'secret1234');
+    await tester.ensureVisible(find.byKey(const Key('case-conditions')));
+    await tester.tap(find.byKey(const Key('case-conditions')));
     await tester.ensureVisible(find.byKey(const Key('bouton-inscription')));
     await tester.tap(find.byKey(const Key('bouton-inscription')));
     await tester.pumpAndSettle();
@@ -164,13 +168,16 @@ void main() {
 
   testWidgets('inscription réussie : arrive sur l\'accueil', (tester) async {
     await _lancer(tester, repo, storage);
-    await tester.tap(find.text('Créer mon entreprise'));
+    await tester.ensureVisible(find.byKey(const Key('lien-inscription')));
+    await tester.tap(find.byKey(const Key('lien-inscription')));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byKey(const Key('entreprise')), '  Boutique Mama ');
     await tester.enterText(find.byKey(const Key('nom')), 'Mama Ngo');
     await tester.enterText(find.byKey(const Key('identifiant')), 'mama@x.cm');
     await tester.enterText(find.byKey(const Key('password')), 'secret1234');
+    await tester.ensureVisible(find.byKey(const Key('case-conditions')));
+    await tester.tap(find.byKey(const Key('case-conditions')));
     await tester.ensureVisible(find.byKey(const Key('bouton-inscription')));
     await tester.tap(find.byKey(const Key('bouton-inscription')));
     await tester.pumpAndSettle();
@@ -220,6 +227,9 @@ void main() {
   testWidgets('déconnexion : jeton effacé, retour à la connexion', (tester) async {
     storage = MemoryTokenStorage('jeton');
     await _lancer(tester, repo, storage);
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Plus')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(const Key('bouton-deconnexion')), 200);
     await tester.tap(find.byKey(const Key('bouton-deconnexion')));
     await tester.pumpAndSettle();
 

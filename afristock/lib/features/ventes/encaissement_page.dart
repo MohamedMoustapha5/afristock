@@ -18,7 +18,10 @@ import '../../core/langue.dart';
 
 /// Étape 2 d'une vente : vérifier le panier, choisir le client et encaisser (VEN-01 à VEN-03).
 class EncaissementPage extends ConsumerStatefulWidget {
-  const EncaissementPage({super.key});
+  const EncaissementPage({super.key, this.modeInitial});
+
+  /// Mode choisi à la caisse : « especes » et « credit » ouvrent directement le paiement.
+  final String? modeInitial;
 
   @override
   ConsumerState<EncaissementPage> createState() => _EncaissementPageState();
@@ -28,6 +31,17 @@ class _EncaissementPageState extends ConsumerState<EncaissementPage> {
   final _remise = TextEditingController();
   bool _enCours = false;
   String? _erreur;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.modeInitial == 'especes' || widget.modeInitial == 'credit') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        widget.modeInitial == 'credit' ? _credit() : _payer(ModePaiement.especes);
+      });
+    }
+  }
 
   @override
   void dispose() {

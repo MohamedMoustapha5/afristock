@@ -7,7 +7,7 @@ import 'helpers/fakes.dart';
 Finder get _barre => find.byType(NavigationBar);
 
 Future<void> _versReglages(WidgetTester tester) async {
-  await tester.tap(find.descendant(of: _barre, matching: find.text('Réglages')));
+  await tester.tap(find.descendant(of: _barre, matching: find.text('Plus')));
   await tester.pumpAndSettle();
 }
 
@@ -40,10 +40,14 @@ void main() {
       expect(find.byKey(const Key('reglage-parametres')), findsNothing);
     });
 
-    testWidgets('vendeur et comptable n\'ont pas d\'onglet Réglages', (tester) async {
+    testWidgets('vendeur et comptable ont l\'onglet Plus, sans entrées de gestion', (tester) async {
       for (final role in ['vendeur', 'comptable']) {
         await lancerApp(tester, session: sessionRole(role), stock: FakeStockRepository());
-        expect(find.descendant(of: _barre, matching: find.text('Réglages')), findsNothing, reason: role);
+        await _versReglages(tester);
+        expect(find.byKey(const Key('reglage-equipe')), findsNothing, reason: role);
+        expect(find.byKey(const Key('reglage-parametres')), findsNothing, reason: role);
+        expect(find.byKey(const Key('reglage-categories')), findsNothing, reason: role);
+        expect(find.byKey(const Key('reglage-abonnement')), findsOneWidget, reason: role);
         await tester.pumpWidget(const SizedBox()); // repart de zéro pour le rôle suivant
       }
     });
@@ -228,9 +232,7 @@ void main() {
 
       await tester.tap(find.byTooltip('Retour')); // l'application est en français
       await tester.pumpAndSettle();
-      await tester.tap(find.descendant(of: _barre, matching: find.text('Accueil')));
-      await tester.pumpAndSettle();
-      expect(find.text('Chez Mama & Fils'), findsOneWidget); // titre de l'accueil
+      expect(find.text('Chez Mama & Fils'), findsOneWidget); // nom dans la carte de l'entreprise (onglet Plus)
     });
   });
 
@@ -244,7 +246,7 @@ void main() {
         ],
       );
       await lancerApp(tester, session: sessionRole('vendeur'), stock: depot);
-      await tester.tap(find.descendant(of: _barre, matching: find.text('Produits')));
+      await tester.tap(find.descendant(of: _barre, matching: find.text('Stock')));
       await tester.pumpAndSettle();
       expect(find.text('Riz'), findsOneWidget);
       expect(find.text('Eau'), findsOneWidget);
@@ -265,7 +267,7 @@ void main() {
 
     testWidgets('sans catégorie, le filtre n\'est pas proposé', (tester) async {
       await lancerApp(tester, session: sessionRole('vendeur'), stock: FakeStockRepository(produits: [unProduit(1, 'Riz')]));
-      await tester.tap(find.descendant(of: _barre, matching: find.text('Produits')));
+      await tester.tap(find.descendant(of: _barre, matching: find.text('Stock')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('filtre-categorie')), findsNothing);
     });

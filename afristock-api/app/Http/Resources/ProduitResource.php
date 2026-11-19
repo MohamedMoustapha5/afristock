@@ -26,6 +26,7 @@ class ProduitResource extends JsonResource
             'seuil_alerte' => $this->seuil_alerte,
             'etat' => $this->etat(),
             'actif' => $this->actif,
+            'photo_url' => \App\Http\Controllers\Api\V1\ImageController::urlProduit($this->resource),
             'categorie' => $this->whenLoaded('categorie', fn () => $this->categorie
                 ? ['id' => $this->categorie->id, 'nom' => $this->categorie->nom]
                 : null),

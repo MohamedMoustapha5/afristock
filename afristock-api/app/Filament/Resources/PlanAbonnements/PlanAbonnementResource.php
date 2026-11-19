@@ -9,6 +9,7 @@ use BackedEnum;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
@@ -36,9 +37,13 @@ class PlanAbonnementResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'nom';
 
-    public static function form(Schema $schema): Schema
+    /** Le catalogue se gère depuis « Plans et abonnements » ; cette liste reste accessible par son adresse. */
+    protected static bool $shouldRegisterNavigation = false;
+
+    /** Champs du formulaire d'un plan (partagés avec l'écran « Plans et abonnements »). */
+    public static function champs(): array
     {
-        return $schema->components([
+        return [
             TextInput::make('code')->label('Code')->required()->maxLength(30)->alphaDash()->unique(ignoreRecord: true)
                 ->disabled(fn (?PlanAbonnement $plan) => $plan !== null)
                 ->helperText('Identifiant technique, non modifiable. Le plan « essai » est celui donné à chaque nouvelle inscription.'),
@@ -48,8 +53,15 @@ class PlanAbonnementResource extends Resource
             TextInput::make('max_produits')->label('Produits maximum')->numeric()->integer()->minValue(1)->placeholder('Illimité'),
             TextInput::make('duree_essai_jours')->label('Durée de l\'essai gratuit')->numeric()->integer()->minValue(1)->maxValue(365)->suffix('jours')
                 ->helperText('Seulement pour le plan d\'essai.'),
+            TagsInput::make('fonctionnalites')->label('Fonctionnalités affichées')->placeholder('Ajouter une ligne')
+                ->helperText('Lignes de texte affichées sur la carte du plan (facultatif).'),
             Toggle::make('actif')->label('Proposé aux entreprises')->default(true),
-        ]);
+        ];
+    }
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema->components(self::champs());
     }
 
     public static function table(Table $table): Table

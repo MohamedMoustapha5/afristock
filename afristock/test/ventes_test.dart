@@ -32,9 +32,9 @@ Future<void> _caisse(WidgetTester t) async {
   await _toucher(t, 'accueil-vendre');
 }
 
-Future<void> _versEncaissement(WidgetTester t) async {
-  await _toucher(t, 'bouton-voir-panier');
-}
+Future<void> _versEncaissement(WidgetTester t) => allerEncaisser(t);
+
+String sans(String s) => s.replaceAll(' ', ' ').replaceAll(' ', ' ');
 
 void main() {
   group('Panier (logique)', () {
@@ -127,7 +127,7 @@ void main() {
       await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Ventes')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('bouton-nouvelle-vente')), findsNothing);
-      expect(find.text('FAC-00001'), findsOneWidget);
+      expect(find.textContaining('FAC-00001'), findsOneWidget);
     });
   });
 
@@ -143,7 +143,7 @@ void main() {
 
       await _toucher(tester, 'plus-1');
       expect(tester.widget<Text>(find.byKey(const Key('quantite-1'))).data, '2');
-      expect(tester.widget<Text>(find.byKey(const Key('panier-total'))).data, '27 000 FCFA');
+      expect(sans(texteDeCle(tester, const Key('panier-total'))), sans('27 000 FCFA'));
 
       await _toucher(tester, 'moins-1');
       await _toucher(tester, 'moins-1'); // 0 : la ligne disparaît
@@ -182,7 +182,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.widget<Text>(find.byKey(const Key('quantite-2'))).data, '2,5');
-      expect(tester.widget<Text>(find.byKey(const Key('panier-total'))).data, '2 000 FCFA');
+      expect(sans(texteDeCle(tester, const Key('panier-total'))), sans('2 000 FCFA'));
     });
 
     testWidgets('quantité supérieure au stock refusée dans la saisie', (tester) async {
@@ -241,8 +241,8 @@ void main() {
 
       // On arrive sur le reçu, avec la confirmation.
       expect(find.byKey(const Key('vente-enregistree')), findsOneWidget);
-      expect(find.text('FAC-00001'), findsWidgets);
-      expect(tester.widget<Text>(find.byKey(const Key('recu-total'))).data, '13 500 FCFA');
+      expect(find.textContaining('FAC-00001'), findsWidgets);
+      expect(sans(tester.widget<Text>(find.byKey(const Key('recu-total'))).data!), sans('13 500 FCFA'));
     });
 
     testWidgets('Mobile Money : la référence est transmise', (tester) async {
@@ -283,7 +283,7 @@ void main() {
       expect(envoi['paiements'], [(ModePaiement.especes, 10000, null)]);
       expect(envoi['clientId'], 7);
       expect(find.text('Partielle'), findsWidgets);
-      expect(tester.widget<Text>(find.byKey(const Key('recu-reste'))).data, '3 500 FCFA');
+      expect(sans(tester.widget<Text>(find.byKey(const Key('recu-reste'))).data!), sans('3 500 F'));
     });
 
     testWidgets('vente à crédit : refusée sans client, confirmée avec client', (tester) async {
@@ -402,7 +402,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(v.appels.last, 'ventes statut=annulee du=-');
-      expect(find.text('FAC-00001'), findsOneWidget);
+      expect(find.textContaining('FAC-00001'), findsOneWidget);
       expect(find.text('FAC-00003'), findsNothing);
     });
 
@@ -417,19 +417,19 @@ void main() {
       await tester.tap(find.byKey(const Key('vente-3')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Total HT'), findsOneWidget);
-      expect(find.textContaining('TVA (19,25 %)'), findsOneWidget);
-      expect(tester.widget<Text>(find.byKey(const Key('recu-total'))).data, '52 000 FCFA');
-      expect(tester.widget<Text>(find.byKey(const Key('recu-reste'))).data, '22 000 FCFA');
+      expect(find.textContaining('TVA incluse (19,25 %)'), findsOneWidget);
+      expect(sans(tester.widget<Text>(find.byKey(const Key('recu-total'))).data!), sans('52 000 F'));
+      expect(sans(tester.widget<Text>(find.byKey(const Key('recu-reste'))).data!), sans('22 000 F'));
       expect(find.textContaining('MTN MoMo · réf. MP-775201'), findsOneWidget);
-      expect(find.text('Partager la facture (PDF)'), findsOneWidget); // reste à payer : c'est une facture
+      expect(find.byKey(const Key('bouton-encaisser-reste')), findsOneWidget); // reste à payer : on propose d'encaisser le reste
     });
 
     testWidgets('un reçu soldé se partage comme « reçu »', (tester) async {
       await ouvrirVentes(tester, donnees());
       await tester.tap(find.byKey(const Key('vente-2')));
       await tester.pumpAndSettle();
-      expect(find.text('Partager le reçu (PDF)'), findsOneWidget);
+      expect(find.byKey(const Key('bouton-encaisser-reste')), findsNothing);
+      expect(find.text('Partager'), findsOneWidget);
     });
 
     testWidgets('partage du PDF : octets du serveur et nom de fichier', (tester) async {

@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme.dart';
+import '../../core/widgets.dart';
 import '../auth/auth_controller.dart';
 import '../hors_ligne/hors_ligne_widgets.dart';
-import '../reglages/reglages_page.dart';
 import '../../core/langue.dart';
 
 /// Navigation principale. Chaque onglet n'apparaît que si le rôle y a accès ; les sprints suivants
@@ -27,13 +27,13 @@ class AppShell extends ConsumerWidget {
     final voitVentes = (session?.peut('ventes.voir') ?? false) || (session?.peut('ventes.creer') ?? false);
     final voitClients = (session?.peut('clients.voir') ?? false) || (session?.peut('clients.gerer') ?? false);
 
-    final destinations = <(int, String, IconData, IconData)>[
-      (0, context.t.navAccueil, Icons.home_outlined, Icons.home_rounded),
-      if (voitVentes) (3, context.t.navVentes, Icons.point_of_sale_outlined, Icons.point_of_sale_rounded),
-      if (voitClients) (4, context.t.navClients, Icons.groups_outlined, Icons.groups_rounded),
-      if (voitProduits) (1, context.t.navProduits, Icons.inventory_2_outlined, Icons.inventory_2_rounded),
-      if (session != null && ReglagesPage.accessible(session.peut))
-        (2, context.t.navReglages, Icons.settings_outlined, Icons.settings_rounded),
+    // Ordre de la maquette : Accueil, Ventes, Stock, Clients, Plus (toujours présent : il porte la déconnexion).
+    final destinations = <(int, String, Widget, Widget)>[
+      (0, context.t.navAccueil, const Icon(Icons.home_outlined), const Icon(Icons.home_outlined)),
+      if (voitVentes) (3, context.t.navVentes, const IconeBarres(), const IconeBarres()),
+      if (voitProduits) (1, context.t.navProduits, const Icon(Icons.view_in_ar_outlined), const Icon(Icons.view_in_ar_outlined)),
+      if (voitClients) (4, context.t.navClients, const Icon(Icons.people_outline_rounded), const Icon(Icons.people_outline_rounded)),
+      (2, context.t.navReglages, const Icon(Icons.more_horiz_rounded), const Icon(Icons.more_horiz_rounded)),
     ];
     final selection = destinations.indexWhere((d) => d.$1 == navigationShell.currentIndex);
     final index = selection < 0 ? 0 : selection;
@@ -60,11 +60,11 @@ class AppShell extends ConsumerWidget {
               labelType: NavigationRailLabelType.all,
               leading: const Padding(
                 padding: EdgeInsets.symmetric(vertical: Espace.xl),
-                child: Icon(Icons.trending_up_rounded, color: Couleurs.bleu, size: 30),
+                child: MarqueAfriStock(taille: 34),
               ),
               destinations: [
                 for (final d in destinations)
-                  NavigationRailDestination(icon: Icon(d.$3), selectedIcon: Icon(d.$4), label: Text(d.$2)),
+                  NavigationRailDestination(icon: d.$3, selectedIcon: d.$4, label: Text(d.$2)),
               ],
             ),
             const VerticalDivider(width: 1),
@@ -83,7 +83,7 @@ class AppShell extends ConsumerWidget {
           onDestinationSelected: aller,
           destinations: [
             for (final d in destinations)
-              NavigationDestination(icon: Icon(d.$3), selectedIcon: Icon(d.$4), label: d.$2),
+              NavigationDestination(icon: d.$3, selectedIcon: d.$4, label: d.$2),
           ],
         ),
       ),

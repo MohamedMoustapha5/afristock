@@ -92,6 +92,12 @@ class StockRepositoryHorsLigne implements StockRepository {
 
   @override
   Future<Alertes> alertes() => _api.alertes();
+
+  @override
+  Future<String?> envoyerPhoto(int produitId, Uint8List octets) => _api.envoyerPhoto(produitId, octets);
+
+  @override
+  Future<void> supprimerPhoto(int produitId) => _api.supprimerPhoto(produitId);
 }
 
 /// Clients : copie locale quand il n'y a pas de connexion (recherche par nom ou téléphone).

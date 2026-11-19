@@ -19,7 +19,11 @@ class EtatBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (etat == EtatStock.ok) return const SizedBox.shrink();
-    return Pastille(etat == EtatStock.bas ? context.t.etatStockBas : context.t.etatRupture, couleur: couleur(etat));
+    final (texte, fond) = switch (etat) {
+      EtatStock.ok => (context.t.etatEnStock, Couleurs.succesClair),
+      EtatStock.bas => (context.t.etatStockBas, Couleurs.attentionClair),
+      EtatStock.rupture => (context.t.etatRupture, Couleurs.dangerClair),
+    };
+    return Pastille(texte, couleur: couleur(etat), fond: fond);
   }
 }

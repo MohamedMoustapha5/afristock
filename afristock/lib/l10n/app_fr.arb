@@ -1,6 +1,6 @@
 {
     "@@locale": "fr",
-    "ajusterCasse": "Casse / perte",
+    "ajusterCasse": "Casse",
     "ajusterEnregistrer": "Enregistrer l'ajustement",
     "ajusterInventaire": "Inventaire",
     "ajusterMotif": "Motif (obligatoire)",
@@ -37,7 +37,7 @@
     "alertesVerification": "Vérification du stock…",
     "appNom": "AfriStock",
     "aucunMouvement": "Aucun mouvement.",
-    "authSlogan": "Gagnez du temps · Gérez mieux · Développez votre commerce",
+    "authSlogan": "Gérez votre commerce, simplement.",
     "boutonCreerEntreprise": "Créer mon entreprise",
     "boutonDejaUnCompte": "J'ai déjà un compte",
     "boutonEssaiGratuit": "Démarrer l'essai gratuit",
@@ -56,7 +56,7 @@
     },
     "caissePrecisezProduits": "Précisez la recherche pour voir les autres produits.",
     "caisseQuantite": "Quantité",
-    "caisseRecherche": "Rechercher un produit à vendre",
+    "caisseRecherche": "Rechercher un produit",
     "caisseResteSeulement": "Il n'en reste que {stock}",
     "@caisseResteSeulement": {
         "placeholders": {
@@ -134,7 +134,7 @@
     "clientsAucun": "Aucun client pour le moment.",
     "clientsAucuneDette": "Aucune dette en cours",
     "clientsDettesReglees": "Toutes les dettes sont réglées.",
-    "clientsFiltreDebiteurs": "Qui doivent",
+    "clientsFiltreDebiteurs": "Avec dette",
     "clientsPersonneNeDoit": "Aucun client ne vous doit d'argent.",
     "clientsPrecisez": "Précisez la recherche pour voir les autres clients.",
     "clientsResume": "{n, plural, =1{1 client} other{{n} clients}} · {m, plural, =1{1 dette} other{{m} dettes}}",
@@ -414,8 +414,8 @@
     "ficheRemboursementsRecus": "Remboursements reçus",
     "ficheSituation": "Situation",
     "ficheTotalAchete": "Total acheté",
-    "filtreASurveiller": "À surveiller",
-    "filtreEnRupture": "En rupture",
+    "filtreASurveiller": "Stock bas",
+    "filtreEnRupture": "Rupture",
     "filtreTous": "Tous",
     "historiqueIndisponible": "Historique indisponible.",
     "homeAbonnement": "Abonnement",
@@ -453,8 +453,13 @@
             }
         }
     },
-    "inscriptionSousTitre": "Démarrez avec un essai gratuit, en quelques secondes.",
+    "inscriptionSousTitre": "Essai gratuit, sans carte bancaire.",
     "langueTitre": "Langue",
+    "logoAide": "Affiché sur vos factures PDF (JPEG ou PNG).",
+    "logoChanger": "Changer le logo",
+    "logoChoisir": "Choisir un logo",
+    "logoRetirer": "Retirer",
+    "logoTitre": "Logo de l'entreprise",
     "mdpOublieChampCode": "Code à 6 chiffres",
     "mdpOublieChampConfirmation": "Confirmez le mot de passe",
     "mdpOublieChampNouveau": "Nouveau mot de passe",
@@ -482,8 +487,8 @@
     "mouvementVente": "Vente",
     "navAccueil": "Accueil",
     "navClients": "Clients",
-    "navProduits": "Produits",
-    "navReglages": "Réglages",
+    "navProduits": "Stock",
+    "navReglages": "Plus",
     "navVentes": "Ventes",
     "notifALinstant": "À l'instant",
     "notifAucune": "Aucune notification",
@@ -545,7 +550,11 @@
     "notifTitreRupture": "Rupture de stock",
     "notifTitreStockBas": "Stock bas",
     "notifToutLu": "Tout marquer comme lu",
+    "parametresDelaiAide": "Au-delà, vous êtes prévenu par une notification.",
+    "parametresDelaiDette": "Délai avant qu'une dette soit échue",
+    "parametresDelaiEntre": "Un nombre de jours entre 1 et 365",
     "parametresEnregistres": "Paramètres enregistrés.",
+    "parametresJours": "jours",
     "parametresMentions": "Mentions légales de la facture",
     "parametresMentionsAide": "Ex. « Merci de votre confiance ».",
     "parametresNiu": "NIU (numéro de contribuable)",
@@ -564,6 +573,17 @@
     "periodeAnnulees": "Annulées",
     "periodeAujourdhui": "Aujourd'hui",
     "periodeToutes": "Toutes",
+    "photoChanger": "Changer la photo",
+    "photoChoisir": "Choisir une photo",
+    "photoNonEnvoyee": "Produit enregistré, mais la photo n'a pas pu être envoyée : {message}",
+    "@photoNonEnvoyee": {
+        "placeholders": {
+            "message": {
+                "type": "String"
+            }
+        }
+    },
+    "photoRetirer": "Retirer la photo",
     "produitAlerteA": "Alerte à {niveau}",
     "@produitAlerteA": {
         "placeholders": {
@@ -580,8 +600,8 @@
     "produitBoutonAjuster": "Ajuster",
     "produitBoutonEntree": "Entrée",
     "produitChampNom": "Nom du produit",
-    "produitChampReference": "Référence (facultatif)",
-    "produitChampUnite": "Unité de vente",
+    "produitChampReference": "Référence",
+    "produitChampUnite": "Unité",
     "produitCreer": "Créer le produit",
     "produitEnStock": "en stock",
     "produitHistorique": "Historique des mouvements",
@@ -595,7 +615,7 @@
     "produitSectionPrix": "Prix",
     "produitSectionStock": "Stock",
     "produitSeuilAide": "Alerte quand le stock descend à ce niveau. Vide = réglage par défaut.",
-    "produitSeuilChamp": "Seuil d'alerte (facultatif)",
+    "produitSeuilChamp": "Seuil d'alerte",
     "produitSeuilDefaut": "Seuil d'alerte par défaut",
     "produitStockActuel": "Stock actuel",
     "produitStockActuelDe": "{nom} — stock actuel : {stock}",
@@ -609,9 +629,9 @@
             }
         }
     },
-    "produitStockDepart": "Stock de départ (facultatif)",
+    "produitStockDepart": "Stock initial",
     "produitStockSuffisant": "Stock suffisant",
-    "produitsAjouterPremier": "Appuyez sur « Produit » pour ajouter le premier.",
+    "produitsAjouterPremier": "Appuyez sur « + » pour ajouter votre premier produit.",
     "produitsAucunCorrespond": "Aucun produit ne correspond.",
     "produitsAucunPourLeMoment": "Aucun produit pour le moment.",
     "produitsBoutonProduit": "Produit",
@@ -929,7 +949,7 @@
     "venteAnnulerBouton": "Annuler la vente",
     "venteAnnulerMessage": "Les articles sont remis en stock et la dette éventuelle est annulée. La vente reste consultable.",
     "venteAnnulerTitre": "Annuler cette vente ?",
-    "venteEnregistree": "Vente enregistrée.",
+    "venteEnregistree": "Vente enregistrée",
     "venteGarder": "Garder la vente",
     "venteHorsLigneMessage": "{montant} : la vente est gardée sur cet appareil et sera envoyée dès le retour de la connexion.",
     "@venteHorsLigneMessage": {
@@ -969,5 +989,318 @@
             }
         }
     },
-    "ventesVendre": "Vendre"
+    "ventesVendre": "Vendre",
+    "connexionExemple": "exemple@mail.com",
+    "connexionPasDeCompte": "Pas encore de compte ?",
+    "homeTableauDeBord": "Tableau de bord",
+    "homeVentesDuJour": "Ventes du jour",
+    "homeProduits": "Produits",
+    "homeStockTotal": "Stock total : {n}",
+    "@homeStockTotal": {
+        "placeholders": {
+            "n": {
+                "type": "String"
+            }
+        }
+    },
+    "homeClients": "Clients",
+    "homeDettesARelancer": "{n, plural, =1{1 dette à relancer} other{{n} dettes à relancer}}",
+    "@homeDettesARelancer": {
+        "placeholders": {
+            "n": {
+                "type": "int"
+            }
+        }
+    },
+    "homeDettesEnCours": "Dettes en cours",
+    "homeNClients": "{n, plural, =1{1 client} other{{n} clients}}",
+    "@homeNClients": {
+        "placeholders": {
+            "n": {
+                "type": "int"
+            }
+        }
+    },
+    "alertesSousSeuil": "{n, plural, =1{1 produit sous le seuil d'alerte} other{{n} produits sous le seuil d'alerte}}",
+    "@alertesSousSeuil": {
+        "placeholders": {
+            "n": {
+                "type": "int"
+            }
+        }
+    },
+    "reglagesProfil": "Profil de l'entreprise",
+    "reglagesProfilSous": "Nom, logo, NIU, adresse",
+    "reglagesEquipeRoles": "Employés et rôles",
+    "reglagesEquipeRolesSous": "Vendeur, magasinier, comptable",
+    "reglagesTaxes": "Taxes et factures",
+    "reglagesTaxesSous": "TVA, numérotation, modèle",
+    "reglagesLangue": "Devise et langue",
+    "reglagesAlertes": "Alertes de stock",
+    "reglagesAlertesSous": "Seuil par défaut, délai des dettes",
+    "reglagesAbonnement": "Mon abonnement",
+    "reglagesAbonnementSous": "Plan, échéance, paiement",
+    "reglagesSauvegarde": "Sauvegarde et export",
+    "reglagesSauvegardeSous": "Télécharger mes données",
+    "communFermer": "Fermer",
+    "reglagesTitre": "Paramètres",
+    "caisseClient": "Client : {nom}",
+    "@caisseClient": {
+        "placeholders": {
+            "nom": {
+                "type": "String"
+            }
+        }
+    },
+    "caisseComptoir": "comptoir",
+    "caisseNArticles": "{n, plural, =1{1 article} other{{n} articles}}",
+    "@caisseNArticles": {
+        "placeholders": {
+            "n": {
+                "type": "int"
+            }
+        }
+    },
+    "caisseRemiseMontant": "Remise : {montant}",
+    "@caisseRemiseMontant": {
+        "placeholders": {
+            "montant": {
+                "type": "String"
+            }
+        }
+    },
+    "caisseTotal": "Total",
+    "caisseMobileMoney": "Mobile Money",
+    "caisseCredit": "Crédit",
+    "caisseEncaisser": "Encaisser",
+    "produitsEntreeStock": "Entrée de stock",
+    "produitsValeur": "Valeur : {v}",
+    "@produitsValeur": {
+        "placeholders": {
+            "v": {
+                "type": "String"
+            }
+        }
+    },
+    "produitRef": "Réf. {ref}",
+    "@produitRef": {
+        "placeholders": {
+            "ref": {
+                "type": "String"
+            }
+        }
+    },
+    "etatEnStock": "En stock",
+    "clientsTitre": "Clients et dettes",
+    "clientsResumeEcheances": "{n, plural, =1{1 client} other{{n} clients}} · {m, plural, =0{aucune échéance dépassée} =1{1 échéance dépassée} other{{m} échéances dépassées}}",
+    "@clientsResumeEcheances": {
+        "placeholders": {
+            "n": {
+                "type": "int"
+            },
+            "m": {
+                "type": "int"
+            }
+        }
+    },
+    "clientDernierAchat": "Dernier achat : {quand}",
+    "@clientDernierAchat": {
+        "placeholders": {
+            "quand": {
+                "type": "String"
+            }
+        }
+    },
+    "clientAucunAchat": "Aucun achat",
+    "quandAujourdhui": "aujourd'hui",
+    "quandHier": "hier",
+    "quandJours": "{n} j",
+    "@quandJours": {
+        "placeholders": {
+            "n": {
+                "type": "int"
+            }
+        }
+    },
+    "quandSemaines": "{n} sem.",
+    "@quandSemaines": {
+        "placeholders": {
+            "n": {
+                "type": "int"
+            }
+        }
+    },
+    "quandMois": "{n} mois",
+    "@quandMois": {
+        "placeholders": {
+            "n": {
+                "type": "int"
+            }
+        }
+    },
+    "statutEnRetard": "En retard",
+    "statutEcheanceProche": "Échéance proche",
+    "statutEnCours": "En cours",
+    "statutAJour": "À jour",
+    "communRetour": "Retour",
+    "ficheSoldeDette": "Solde dette",
+    "ficheDejaRembourse": "{paye} déjà remboursés sur {total}",
+    "@ficheDejaRembourse": {
+        "placeholders": {
+            "paye": {
+                "type": "String"
+            },
+            "total": {
+                "type": "String"
+            }
+        }
+    },
+    "ficheRelancer": "Relancer",
+    "ficheRembourser": "Rembourser",
+    "ficheOngletAchats": "Achats",
+    "ficheOngletDettes": "Dettes",
+    "ficheOngletPaiements": "Paiements",
+    "ficheAchatCredit": "Achat à crédit",
+    "ficheAchat": "Achat",
+    "ficheSoldee": "Soldée",
+    "ficheAucunPaiement": "Aucun paiement enregistré.",
+    "ficheRelanceMessage": "Bonjour {nom}, il vous reste {montant} à régler chez {entreprise}. Merci !",
+    "@ficheRelanceMessage": {
+        "placeholders": {
+            "nom": {
+                "type": "String"
+            },
+            "montant": {
+                "type": "String"
+            },
+            "entreprise": {
+                "type": "String"
+            }
+        }
+    },
+    "rapportsOngletMarges": "Marges",
+    "rapportsOngletCaisse": "Caisse",
+    "rapportsExcel": "Excel",
+    "rapportsExporterPdf": "Exporter en PDF",
+    "rapportsVentesDuJour": "Ventes du jour",
+    "rapportsVentesSur": "Ventes sur {n} jours",
+    "@rapportsVentesSur": {
+        "placeholders": {
+            "n": {
+                "type": "int"
+            }
+        }
+    },
+    "rapportsMeilleursProduits": "Meilleurs produits",
+    "rapportsCoutAchat": "Coût d'achat",
+    "rapportsTauxMarge": "Taux de marge",
+    "rapportsTauxLigne": "Taux de marge : {t} %",
+    "@rapportsTauxLigne": {
+        "placeholders": {
+            "t": {
+                "type": "String"
+            }
+        }
+    },
+    "clotureTotalEncaisse": "Total encaissé",
+    "clotureEspecesAttendues": "Espèces attendues",
+    "clotureACredit": "Ventes à crédit",
+    "clotureEspecesComptees": "Espèces comptées",
+    "clotureEcart": "Écart : {v}",
+    "@clotureEcart": {
+        "placeholders": {
+            "v": {
+                "type": "String"
+            }
+        }
+    },
+    "clotureEcartNul": "Caisse juste",
+    "reglagesCloture": "Clôture de caisse",
+    "reglagesClotureSous": "Ce qui est entré en caisse aujourd'hui",
+    "produitNomExemple": "Ex. nom du produit",
+    "produitReferenceAuto": "Auto",
+    "produitChoisirCategorie": "Choisir une catégorie",
+    "produitEnregistrerBouton": "Enregistrer le produit",
+    "photoAjouter": "Ajouter une photo",
+    "photoFacultatif": "Facultatif",
+    "recuFactureDate": "Facture {numero} · {date}",
+    "@recuFactureDate": {
+        "placeholders": {
+            "numero": {
+                "type": "String"
+            },
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "recuDateHeure": "{jour} à {heure}",
+    "@recuDateHeure": {
+        "placeholders": {
+            "jour": {
+                "type": "String"
+            },
+            "heure": {
+                "type": "String"
+            }
+        }
+    },
+    "recuVendeur": "Vendeur",
+    "recuModePaiement": "Mode de paiement",
+    "recuTvaIncluseLigne": "TVA incluse ({taux} %)",
+    "@recuTvaIncluseLigne": {
+        "placeholders": {
+            "taux": {
+                "type": "String"
+            }
+        }
+    },
+    "recuPaiementLigne": "Paiement : {mode}",
+    "@recuPaiementLigne": {
+        "placeholders": {
+            "mode": {
+                "type": "String"
+            }
+        }
+    },
+    "recuEcheance": "Échéance : {date}",
+    "@recuEcheance": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "recuPartagerWhatsapp": "Partager sur WhatsApp",
+    "recuImprimer": "Imprimer / PDF",
+    "recuEncaisserReste": "Encaisser le reste",
+    "recuPartager": "Partager",
+    "recuAnnulationInfo": "L'annulation exige un motif et réintègre le stock.",
+    "ajusterPerte": "Perte",
+    "ajusterCorrection": "Correction",
+    "ajusterTypeTitre": "Type d'ajustement",
+    "ajusterQuantiteConstatee": "Quantité constatée",
+    "ajusterEcart": "Écart : {v}",
+    "@ajusterEcart": {
+        "placeholders": {
+            "v": {
+                "type": "String"
+            }
+        }
+    },
+    "ajusterStockActuel": "Stock actuel",
+    "ajusterMotifExemple": "Ex. produit abîmé, erreur de comptage",
+    "ajusterTraceInfo": "Enregistré avec votre nom, la date et l'heure. Le mouvement ne peut pas être modifié.",
+    "inscriptionNomExemple": "Ex. nom de votre commerce",
+    "inscriptionTypeActivite": "Type d'activité",
+    "inscriptionTelephone": "Téléphone ou e-mail",
+    "inscriptionNomPrenom": "Prénom et nom",
+    "inscriptionMotDePasseAide": "8 caractères minimum",
+    "inscriptionConditions": "J'accepte les conditions d'utilisation",
+    "activiteBoutique": "Boutique",
+    "activiteBoulangerie": "Boulangerie",
+    "activiteQuincaillerie": "Quincaillerie",
+    "activiteAutre": "Autre",
+    "inscriptionTitre": "Créez votre entreprise",
+    "reglagesEssaiGratuit": "Essai gratuit"
 }

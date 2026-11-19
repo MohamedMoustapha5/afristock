@@ -42,6 +42,7 @@ class RapportVentes {
     required this.ventesAnnulees,
     required this.parVendeur,
     required this.parProduit,
+    this.parJour = const [],
   });
 
   final int nombreVentes;
@@ -53,6 +54,9 @@ class RapportVentes {
   final List<LigneVendeur> parVendeur;
   final List<LigneProduit> parProduit;
 
+  /// Chiffre d'affaires de chaque jour de la période (pour le graphique).
+  final List<JourRapport> parJour;
+
   factory RapportVentes.fromJson(Map<String, dynamic> j) => RapportVentes(
         nombreVentes: j['nombre_ventes'] as int,
         chiffreAffaires: j['chiffre_affaires'] as int,
@@ -62,7 +66,18 @@ class RapportVentes {
         ventesAnnulees: j['ventes_annulees'] as int,
         parVendeur: [for (final v in j['par_vendeur'] as List) LigneVendeur.fromJson(v as Map<String, dynamic>)],
         parProduit: [for (final p in j['par_produit'] as List) LigneProduit.fromJson(p as Map<String, dynamic>)],
+        parJour: [for (final p in (j['par_jour'] as List? ?? const [])) JourRapport.fromJson(p as Map<String, dynamic>)],
       );
+}
+
+class JourRapport {
+  const JourRapport({required this.date, required this.chiffreAffaires});
+
+  final DateTime date;
+  final int chiffreAffaires;
+
+  factory JourRapport.fromJson(Map<String, dynamic> j) =>
+      JourRapport(date: DateTime.parse(j['date'] as String), chiffreAffaires: j['chiffre_affaires'] as int);
 }
 
 class LigneStock {
@@ -170,11 +185,113 @@ class RapportDettes {
   }
 }
 
-/// Un des trois rapports, pour l'export.
+/// RAP-05 : marge d'un produit sur la période.
+class LigneMarge {
+  const LigneMarge({required this.designation, required this.unite, required this.quantite, required this.chiffreAffaires, required this.cout, required this.marge, this.tauxMarge});
+
+  final String designation;
+  final String unite;
+  final double quantite;
+  final int chiffreAffaires;
+  final int cout;
+  final int marge;
+  final double? tauxMarge;
+
+  factory LigneMarge.fromJson(Map<String, dynamic> j) => LigneMarge(
+        designation: j['designation'] as String,
+        unite: j['unite'] as String,
+        quantite: (j['quantite'] as num).toDouble(),
+        chiffreAffaires: j['chiffre_affaires'] as int,
+        cout: j['cout'] as int,
+        marge: j['marge'] as int,
+        tauxMarge: (j['taux_marge'] as num?)?.toDouble(),
+      );
+}
+
+class RapportMarges {
+  const RapportMarges({required this.chiffreAffaires, required this.cout, required this.marge, this.tauxMarge, this.parProduit = const []});
+
+  final int chiffreAffaires;
+  final int cout;
+  final int marge;
+  final double? tauxMarge;
+  final List<LigneMarge> parProduit;
+
+  factory RapportMarges.fromJson(Map<String, dynamic> j) => RapportMarges(
+        chiffreAffaires: j['chiffre_affaires'] as int,
+        cout: j['cout'] as int,
+        marge: j['marge'] as int,
+        tauxMarge: (j['taux_marge'] as num?)?.toDouble(),
+        parProduit: [for (final p in j['par_produit'] as List) LigneMarge.fromJson(p as Map<String, dynamic>)],
+      );
+}
+
+/// Encaissements d'un vendeur, ventilés par mode (code du mode → montant).
+class EncaissementVendeur {
+  const EncaissementVendeur({required this.vendeur, required this.modes, required this.total});
+
+  final String vendeur;
+  final Map<String, int> modes;
+  final int total;
+
+  factory EncaissementVendeur.fromJson(Map<String, dynamic> j) => EncaissementVendeur(
+        vendeur: j['vendeur'] as String,
+        modes: {for (final e in (j['modes'] as Map<String, dynamic>).entries) e.key: (e.value as num).toInt()},
+        total: j['total'] as int,
+      );
+}
+
+/// RAP-06 : clôture de caisse de la période.
+class RapportCloture {
+  const RapportCloture({
+    required this.totalEncaisse,
+    required this.dontRemboursements,
+    required this.especes,
+    required this.parMode,
+    required this.parVendeur,
+    required this.nombreVentes,
+    required this.chiffreAffaires,
+    required this.aCredit,
+    required this.annulees,
+    required this.montantAnnulees,
+  });
+
+  final int totalEncaisse;
+  final int dontRemboursements;
+
+  /// Espèces qui devraient se trouver dans la caisse.
+  final int especes;
+  final List<(String, int)> parMode;
+  final List<EncaissementVendeur> parVendeur;
+  final int nombreVentes;
+  final int chiffreAffaires;
+  final int aCredit;
+  final int annulees;
+  final int montantAnnulees;
+
+  factory RapportCloture.fromJson(Map<String, dynamic> j) {
+    final ann = j['ventes_annulees'] as Map<String, dynamic>;
+    return RapportCloture(
+      totalEncaisse: j['total_encaisse'] as int,
+      dontRemboursements: j['dont_remboursements'] as int,
+      especes: j['especes'] as int,
+      parMode: [for (final m in j['par_mode'] as List) ((m as Map<String, dynamic>)['libelle'] as String, m['montant'] as int)],
+      parVendeur: [for (final v in j['par_vendeur_mode'] as List) EncaissementVendeur.fromJson(v as Map<String, dynamic>)],
+      nombreVentes: j['nombre_ventes'] as int,
+      chiffreAffaires: j['chiffre_affaires'] as int,
+      aCredit: j['a_credit'] as int,
+      annulees: ann['nombre'] as int,
+      montantAnnulees: ann['montant'] as int,
+    );
+  }
+}
+/// Un des rapports, pour l'écran et l'export.
 enum TypeRapport {
   ventes('ventes'),
   stock('stock'),
-  dettes('dettes');
+  dettes('dettes'),
+  marges('marges'),
+  cloture('cloture');
 
   const TypeRapport(this.code);
 
@@ -184,6 +301,8 @@ enum TypeRapport {
         ventes => t.navVentes,
         stock => t.produitSectionStock,
         dettes => t.rapportsOngletDettes,
+        marges => t.rapportsOngletMarges,
+        cloture => t.rapportsOngletCaisse,
       };
 }
 

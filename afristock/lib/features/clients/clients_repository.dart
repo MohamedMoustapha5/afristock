@@ -131,6 +131,9 @@ final rechercheClientsProvider = StateProvider<String>((ref) => '');
 /// `true` : seulement les clients qui doivent de l'argent.
 final debiteursSeulsProvider = StateProvider<bool>((ref) => false);
 
+/// `true` : parmi les débiteurs, seulement ceux dont une échéance est dépassée.
+final enRetardSeulsProvider = StateProvider<bool>((ref) => false);
+
 final listeClientsProvider = FutureProvider.autoDispose<Resultats<Client>>((ref) {
   final q = ref.watch(rechercheClientsProvider);
   final debiteurs = ref.watch(debiteursSeulsProvider);

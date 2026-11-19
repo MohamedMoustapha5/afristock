@@ -129,7 +129,7 @@ class ConsoleAdminTest extends TestCase
             ->assertCanSeeTableRecords(Entreprise::all())
             ->assertSee('Essai gratuit')
             ->assertSee('Essai')
-            ->assertTableColumnStateSet('users_count', 1, $this->entreprise);
+            ->assertTableColumnStateSet('utilisateurs', '1 / 2', $this->entreprise);
     }
 
     public function test_recherche_par_nom(): void
@@ -322,5 +322,39 @@ class ConsoleAdminTest extends TestCase
         $this->artisan('afristock:creer-admin', ['email' => 'x@afristock.test', 'nom' => 'X', '--password' => 'court'])->assertFailed();
         $this->artisan('afristock:creer-admin', ['email' => $this->proprioUser->email, 'nom' => 'X', '--password' => 'motdepasse1'])->assertFailed();
         $this->assertFalse($this->proprioUser->fresh()->is_platform_admin);
+    }
+
+    public function test_onglets_et_statut_affiche(): void
+    {
+        $this->inscrire(['entreprise_nom' => 'Boulangerie Retard', 'email' => 'r@example.com']);
+        $retard = Entreprise::where('nom', 'Boulangerie Retard')->first();
+        $retard->abonnementCourant()->update(['statut' => 'en_retard']);
+        Entreprise::where('id', $this->entreprise->id)->update(['statut' => 'suspendue']);
+        $this->enAdmin();
+
+        Livewire::test(ManageEntreprises::class)
+            ->assertTableColumnStateSet('statut_affiche', 'En retard', $retard)
+            ->assertTableColumnStateSet('statut_affiche', 'Suspendu', $this->entreprise)
+            ->set('activeTab', 'suspendues')
+            ->assertCanSeeTableRecords(Entreprise::where('id', $this->entreprise->id)->get())
+            ->assertCanNotSeeTableRecords(Entreprise::where('id', $retard->id)->get())
+            ->set('activeTab', 'essai')
+            ->assertCanNotSeeTableRecords(Entreprise::where('id', $retard->id)->get());
+    }
+
+    public function test_plans_et_statistiques_s_affichent_pour_l_administrateur(): void
+    {
+        $this->enAdmin()->get('/admin/plans')->assertOk()->assertSee('Plans et abonnements')->assertSee('Modifier le plan');
+        $this->enAdmin()->get('/admin/statistiques')->assertOk()->assertSee('Fonctions les plus utilisées');
+    }
+
+    public function test_modifier_un_plan_depuis_l_ecran_plans(): void
+    {
+        $this->enAdmin();
+        $plan = PlanAbonnement::where('code', 'pro')->firstOrFail();
+        Livewire::test(\App\Filament\Pages\PlansEtAbonnements::class)
+            ->callAction('modifierPlan', ['prix_mensuel' => 25000, 'nom' => 'Pro', 'max_utilisateurs' => 5, 'max_produits' => 2000, 'actif' => true], ['plan' => $plan->id])
+            ->assertHasNoActionErrors();
+        $this->assertSame(25000, (int) $plan->fresh()->prix_mensuel);
     }
 }

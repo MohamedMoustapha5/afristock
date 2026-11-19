@@ -29,14 +29,14 @@ void main() {
     testWidgets('affiche le total à recevoir et les soldes', (tester) async {
       await ouvrirClients(tester);
       expect(find.byKey(const Key('carte-a-recevoir')), findsOneWidget);
-      expect(sans(tester.widget<Text>(find.byKey(const Key('total-a-recevoir'))).data!), contains('22 000'));
+      expect(sans(texteDeCle(tester, const Key('total-a-recevoir'))), contains('22 000'));
       expect(find.text('Chantier Bonabéri'), findsOneWidget);
       expect(find.text('Mme Ngono'), findsOneWidget);
     });
 
-    testWidgets('le filtre « Qui doivent » ne garde que les débiteurs', (tester) async {
+    testWidgets('le filtre « Avec dette » ne garde que les débiteurs', (tester) async {
       final depot = await ouvrirClients(tester);
-      await tester.tap(find.text('Qui doivent'));
+      await tester.tap(find.text('Avec dette'));
       await tester.pumpAndSettle();
       expect(find.text('Chantier Bonabéri'), findsOneWidget);
       expect(find.text('Mme Ngono'), findsNothing);
@@ -56,7 +56,7 @@ void main() {
     testWidgets('personne ne doit rien : message rassurant', (tester) async {
       final depot = FakeClientsRepository(clients: [const Client(id: 8, nom: 'Mme Ngono')], dettes: {});
       await ouvrirClients(tester, clients: depot);
-      await tester.tap(find.text('Qui doivent'));
+      await tester.tap(find.text('Avec dette'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Aucun client ne vous doit'), findsOneWidget);
     });
@@ -66,9 +66,11 @@ void main() {
     testWidgets('solde, dettes et historique des achats', (tester) async {
       await ouvrirClients(tester);
       await ouvrirFiche(tester, 7);
-      expect(sans(tester.widget<Text>(find.byKey(const Key('solde-client'))).data!), contains('22 000'));
-      expect(find.byKey(const Key('dette-1')), findsOneWidget);
+      expect(sans(texteDeCle(tester, const Key('solde-client'))), contains('22 000'));
       expect(find.byKey(const Key('achat-3')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('onglet-client-1')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('dette-1')), findsOneWidget);
     });
 
     testWidgets('un client à jour affiche « À jour » et pas de bouton', (tester) async {
@@ -103,8 +105,10 @@ void main() {
       await tester.tap(find.byKey(const Key('valider-remboursement')));
       await tester.pumpAndSettle();
       expect(depot.appels, contains('rembourser 7 10000 especes'));
-      expect(sans(tester.widget<Text>(find.byKey(const Key('solde-client'))).data!), contains('12 000'));
-      expect(find.text('REMBOURSEMENTS REÇUS'), findsOneWidget);
+      expect(sans(texteDeCle(tester, const Key('solde-client'))), contains('12 000'));
+      await tester.tap(find.byKey(const Key('onglet-client-2')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('+ 10'), findsOneWidget);
     });
 
     testWidgets('solde total : le client est à jour', (tester) async {

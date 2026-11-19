@@ -123,15 +123,17 @@ class ResultatRemboursement {
 
 /// Total à recevoir de tous les clients.
 class ResumeDettes {
-  const ResumeDettes({required this.totalDu, required this.nombreDebiteurs, required this.nombreDettes});
+  const ResumeDettes({required this.totalDu, required this.nombreDebiteurs, required this.nombreDettes, this.nombreEchues = 0});
 
   final int totalDu;
   final int nombreDebiteurs;
   final int nombreDettes;
+  final int nombreEchues;
 
   factory ResumeDettes.fromJson(Map<String, dynamic> j) => ResumeDettes(
         totalDu: j['total_du'] as int,
         nombreDebiteurs: j['nombre_debiteurs'] as int,
         nombreDettes: j['nombre_dettes'] as int,
+        nombreEchues: (j['nombre_echues'] as int?) ?? 0,
       );
 }

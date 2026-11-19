@@ -5,14 +5,17 @@ import '../../../core/widgets.dart';
 import '../../../core/langue.dart';
 import '../../../core/selecteur_langue.dart';
 
-/// Cadre commun aux écrans de connexion et d'inscription : en-tête dégradé avec le logo,
-/// puis le formulaire dans une carte qui chevauche l'en-tête.
+/// Cadre commun aux écrans de connexion et d'identifiants : logo empilé et slogan sur le fond bleuté,
+/// puis le formulaire dans une carte blanche arrondie (maquette AfriStock).
 class AuthScaffold extends StatelessWidget {
-  const AuthScaffold({super.key, required this.titre, this.sousTitre, required this.enfants});
+  const AuthScaffold({super.key, required this.titre, this.sousTitre, required this.enfants, this.pied});
 
   final String titre;
   final String? sousTitre;
   final List<Widget> enfants;
+
+  /// Contenu sous la carte (lien vers l'inscription, par exemple).
+  final List<Widget>? pied;
 
   @override
   Widget build(BuildContext context) {
@@ -20,73 +23,43 @@ class AuthScaffold extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Couleurs.fond,
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            Stack(children: [
-            Container(
-              width: double.infinity,
-              decoration: const BoxDecoration(
-                gradient: Couleurs.degrade,
-                borderRadius: BorderRadius.vertical(bottom: Radius.circular(36)),
-              ),
-              child: SafeArea(
-                bottom: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(Espace.xl, 40, Espace.xl, 84),
-                  child: Column(
-                    children: [
-                      const LogoAfriStock(taille: 30, surFondSombre: true),
-                      const SizedBox(height: Espace.m),
-                      Text(
-                        context.t.authSlogan,
-                        textAlign: TextAlign.center,
-                        style: texte.bodySmall?.copyWith(color: Colors.white.withValues(alpha: 0.78)),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            const Positioned(top: 0, right: 4, child: SafeArea(child: SelecteurLangue(surFondSombre: true))),
-            ]),
-            Transform.translate(
-              offset: const Offset(0, -56),
-              child: ContenuCentre(
-                largeur: 460,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Espace.l),
-                  child: Container(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: ContenuCentre(
+            largeur: 460,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(Espace.xl, Espace.s, Espace.xl, Espace.xxl),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Align(alignment: Alignment.centerRight, child: SelecteurLangue()),
+                  LogoAfriStock(taille: 34, empile: true, slogan: context.t.authSlogan),
+                  const SizedBox(height: Espace.xxl),
+                  Container(
                     padding: const EdgeInsets.all(Espace.xl),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(Rayon.grand + 4),
-                      border: Border.all(color: Couleurs.bordure),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Couleurs.nuit.withValues(alpha: 0.10),
-                          blurRadius: 30,
-                          offset: const Offset(0, 12),
-                        ),
-                      ],
+                      borderRadius: BorderRadius.circular(Rayon.grand + 2),
+                      boxShadow: const [BoxShadow(color: Color(0x140B2A5B), blurRadius: 18, offset: Offset(0, 6))],
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(titre, style: texte.headlineSmall),
+                        Text(titre, style: texte.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
                         if (sousTitre != null) ...[
                           const SizedBox(height: Espace.xs),
                           Text(sousTitre!, style: texte.bodyMedium?.copyWith(color: Couleurs.texteSecondaire)),
                         ],
-                        const SizedBox(height: Espace.xl),
+                        const SizedBox(height: Espace.l),
                         ...enfants,
                       ],
                     ),
                   ),
-                ),
+                  if (pied != null) ...[const SizedBox(height: Espace.l), ...pied!],
+                ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

@@ -9,7 +9,7 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get ajusterCasse => 'Casse / perte';
+  String get ajusterCasse => 'Casse';
 
   @override
   String get ajusterEnregistrer => 'Enregistrer l\'ajustement';
@@ -69,8 +69,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aucunMouvement => 'Aucun mouvement.';
 
   @override
-  String get authSlogan =>
-      'Gagnez du temps · Gérez mieux · Développez votre commerce';
+  String get authSlogan => 'Gérez votre commerce, simplement.';
 
   @override
   String get boutonCreerEntreprise => 'Créer mon entreprise';
@@ -110,7 +109,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get caisseQuantite => 'Quantité';
 
   @override
-  String get caisseRecherche => 'Rechercher un produit à vendre';
+  String get caisseRecherche => 'Rechercher un produit';
 
   @override
   String caisseResteSeulement(String stock) {
@@ -251,7 +250,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get clientsDettesReglees => 'Toutes les dettes sont réglées.';
 
   @override
-  String get clientsFiltreDebiteurs => 'Qui doivent';
+  String get clientsFiltreDebiteurs => 'Avec dette';
 
   @override
   String get clientsPersonneNeDoit => 'Aucun client ne vous doit d\'argent.';
@@ -649,10 +648,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ficheTotalAchete => 'Total acheté';
 
   @override
-  String get filtreASurveiller => 'À surveiller';
+  String get filtreASurveiller => 'Stock bas';
 
   @override
-  String get filtreEnRupture => 'En rupture';
+  String get filtreEnRupture => 'Rupture';
 
   @override
   String get filtreTous => 'Tous';
@@ -715,11 +714,25 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get inscriptionSousTitre =>
-      'Démarrez avec un essai gratuit, en quelques secondes.';
+  String get inscriptionSousTitre => 'Essai gratuit, sans carte bancaire.';
 
   @override
   String get langueTitre => 'Langue';
+
+  @override
+  String get logoAide => 'Affiché sur vos factures PDF (JPEG ou PNG).';
+
+  @override
+  String get logoChanger => 'Changer le logo';
+
+  @override
+  String get logoChoisir => 'Choisir un logo';
+
+  @override
+  String get logoRetirer => 'Retirer';
+
+  @override
+  String get logoTitre => 'Logo de l\'entreprise';
 
   @override
   String get mdpOublieChampCode => 'Code à 6 chiffres';
@@ -808,10 +821,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navClients => 'Clients';
 
   @override
-  String get navProduits => 'Produits';
+  String get navProduits => 'Stock';
 
   @override
-  String get navReglages => 'Réglages';
+  String get navReglages => 'Plus';
 
   @override
   String get navVentes => 'Ventes';
@@ -878,7 +891,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get notifToutLu => 'Tout marquer comme lu';
 
   @override
+  String get parametresDelaiAide =>
+      'Au-delà, vous êtes prévenu par une notification.';
+
+  @override
+  String get parametresDelaiDette => 'Délai avant qu\'une dette soit échue';
+
+  @override
+  String get parametresDelaiEntre => 'Un nombre de jours entre 1 et 365';
+
+  @override
   String get parametresEnregistres => 'Paramètres enregistrés.';
+
+  @override
+  String get parametresJours => 'jours';
 
   @override
   String get parametresMentions => 'Mentions légales de la facture';
@@ -938,6 +964,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get periodeToutes => 'Toutes';
 
   @override
+  String get photoChanger => 'Changer la photo';
+
+  @override
+  String get photoChoisir => 'Choisir une photo';
+
+  @override
+  String photoNonEnvoyee(String message) {
+    return 'Produit enregistré, mais la photo n\'a pas pu être envoyée : $message';
+  }
+
+  @override
+  String get photoRetirer => 'Retirer la photo';
+
+  @override
   String produitAlerteA(String niveau) {
     return 'Alerte à $niveau';
   }
@@ -968,10 +1008,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get produitChampNom => 'Nom du produit';
 
   @override
-  String get produitChampReference => 'Référence (facultatif)';
+  String get produitChampReference => 'Référence';
 
   @override
-  String get produitChampUnite => 'Unité de vente';
+  String get produitChampUnite => 'Unité';
 
   @override
   String get produitCreer => 'Créer le produit';
@@ -1014,7 +1054,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Alerte quand le stock descend à ce niveau. Vide = réglage par défaut.';
 
   @override
-  String get produitSeuilChamp => 'Seuil d\'alerte (facultatif)';
+  String get produitSeuilChamp => 'Seuil d\'alerte';
 
   @override
   String get produitSeuilDefaut => 'Seuil d\'alerte par défaut';
@@ -1028,14 +1068,14 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get produitStockDepart => 'Stock de départ (facultatif)';
+  String get produitStockDepart => 'Stock initial';
 
   @override
   String get produitStockSuffisant => 'Stock suffisant';
 
   @override
   String get produitsAjouterPremier =>
-      'Appuyez sur « Produit » pour ajouter le premier.';
+      'Appuyez sur « + » pour ajouter votre premier produit.';
 
   @override
   String get produitsAucunCorrespond => 'Aucun produit ne correspond.';
@@ -1494,7 +1534,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get venteAnnulerTitre => 'Annuler cette vente ?';
 
   @override
-  String get venteEnregistree => 'Vente enregistrée.';
+  String get venteEnregistree => 'Vente enregistrée';
 
   @override
   String get venteGarder => 'Garder la vente';
@@ -1551,4 +1591,454 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ventesVendre => 'Vendre';
+
+  @override
+  String get connexionExemple => 'exemple@mail.com';
+
+  @override
+  String get connexionPasDeCompte => 'Pas encore de compte ?';
+
+  @override
+  String get homeTableauDeBord => 'Tableau de bord';
+
+  @override
+  String get homeVentesDuJour => 'Ventes du jour';
+
+  @override
+  String get homeProduits => 'Produits';
+
+  @override
+  String homeStockTotal(String n) {
+    return 'Stock total : $n';
+  }
+
+  @override
+  String get homeClients => 'Clients';
+
+  @override
+  String homeDettesARelancer(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n dettes à relancer',
+      one: '1 dette à relancer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeDettesEnCours => 'Dettes en cours';
+
+  @override
+  String homeNClients(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n clients',
+      one: '1 client',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String alertesSousSeuil(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n produits sous le seuil d\'alerte',
+      one: '1 produit sous le seuil d\'alerte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reglagesProfil => 'Profil de l\'entreprise';
+
+  @override
+  String get reglagesProfilSous => 'Nom, logo, NIU, adresse';
+
+  @override
+  String get reglagesEquipeRoles => 'Employés et rôles';
+
+  @override
+  String get reglagesEquipeRolesSous => 'Vendeur, magasinier, comptable';
+
+  @override
+  String get reglagesTaxes => 'Taxes et factures';
+
+  @override
+  String get reglagesTaxesSous => 'TVA, numérotation, modèle';
+
+  @override
+  String get reglagesLangue => 'Devise et langue';
+
+  @override
+  String get reglagesAlertes => 'Alertes de stock';
+
+  @override
+  String get reglagesAlertesSous => 'Seuil par défaut, délai des dettes';
+
+  @override
+  String get reglagesAbonnement => 'Mon abonnement';
+
+  @override
+  String get reglagesAbonnementSous => 'Plan, échéance, paiement';
+
+  @override
+  String get reglagesSauvegarde => 'Sauvegarde et export';
+
+  @override
+  String get reglagesSauvegardeSous => 'Télécharger mes données';
+
+  @override
+  String get communFermer => 'Fermer';
+
+  @override
+  String get reglagesTitre => 'Paramètres';
+
+  @override
+  String caisseClient(String nom) {
+    return 'Client : $nom';
+  }
+
+  @override
+  String get caisseComptoir => 'comptoir';
+
+  @override
+  String caisseNArticles(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n articles',
+      one: '1 article',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String caisseRemiseMontant(String montant) {
+    return 'Remise : $montant';
+  }
+
+  @override
+  String get caisseTotal => 'Total';
+
+  @override
+  String get caisseMobileMoney => 'Mobile Money';
+
+  @override
+  String get caisseCredit => 'Crédit';
+
+  @override
+  String get caisseEncaisser => 'Encaisser';
+
+  @override
+  String get produitsEntreeStock => 'Entrée de stock';
+
+  @override
+  String produitsValeur(String v) {
+    return 'Valeur : $v';
+  }
+
+  @override
+  String produitRef(String ref) {
+    return 'Réf. $ref';
+  }
+
+  @override
+  String get etatEnStock => 'En stock';
+
+  @override
+  String get clientsTitre => 'Clients et dettes';
+
+  @override
+  String clientsResumeEcheances(int n, int m) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n clients',
+      one: '1 client',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      m,
+      locale: localeName,
+      other: '$m échéances dépassées',
+      one: '1 échéance dépassée',
+      zero: 'aucune échéance dépassée',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String clientDernierAchat(String quand) {
+    return 'Dernier achat : $quand';
+  }
+
+  @override
+  String get clientAucunAchat => 'Aucun achat';
+
+  @override
+  String get quandAujourdhui => 'aujourd\'hui';
+
+  @override
+  String get quandHier => 'hier';
+
+  @override
+  String quandJours(int n) {
+    return '$n j';
+  }
+
+  @override
+  String quandSemaines(int n) {
+    return '$n sem.';
+  }
+
+  @override
+  String quandMois(int n) {
+    return '$n mois';
+  }
+
+  @override
+  String get statutEnRetard => 'En retard';
+
+  @override
+  String get statutEcheanceProche => 'Échéance proche';
+
+  @override
+  String get statutEnCours => 'En cours';
+
+  @override
+  String get statutAJour => 'À jour';
+
+  @override
+  String get communRetour => 'Retour';
+
+  @override
+  String get ficheSoldeDette => 'Solde dette';
+
+  @override
+  String ficheDejaRembourse(String paye, String total) {
+    return '$paye déjà remboursés sur $total';
+  }
+
+  @override
+  String get ficheRelancer => 'Relancer';
+
+  @override
+  String get ficheRembourser => 'Rembourser';
+
+  @override
+  String get ficheOngletAchats => 'Achats';
+
+  @override
+  String get ficheOngletDettes => 'Dettes';
+
+  @override
+  String get ficheOngletPaiements => 'Paiements';
+
+  @override
+  String get ficheAchatCredit => 'Achat à crédit';
+
+  @override
+  String get ficheAchat => 'Achat';
+
+  @override
+  String get ficheSoldee => 'Soldée';
+
+  @override
+  String get ficheAucunPaiement => 'Aucun paiement enregistré.';
+
+  @override
+  String ficheRelanceMessage(String nom, String montant, String entreprise) {
+    return 'Bonjour $nom, il vous reste $montant à régler chez $entreprise. Merci !';
+  }
+
+  @override
+  String get rapportsOngletMarges => 'Marges';
+
+  @override
+  String get rapportsOngletCaisse => 'Caisse';
+
+  @override
+  String get rapportsExcel => 'Excel';
+
+  @override
+  String get rapportsExporterPdf => 'Exporter en PDF';
+
+  @override
+  String get rapportsVentesDuJour => 'Ventes du jour';
+
+  @override
+  String rapportsVentesSur(int n) {
+    return 'Ventes sur $n jours';
+  }
+
+  @override
+  String get rapportsMeilleursProduits => 'Meilleurs produits';
+
+  @override
+  String get rapportsCoutAchat => 'Coût d\'achat';
+
+  @override
+  String get rapportsTauxMarge => 'Taux de marge';
+
+  @override
+  String rapportsTauxLigne(String t) {
+    return 'Taux de marge : $t %';
+  }
+
+  @override
+  String get clotureTotalEncaisse => 'Total encaissé';
+
+  @override
+  String get clotureEspecesAttendues => 'Espèces attendues';
+
+  @override
+  String get clotureACredit => 'Ventes à crédit';
+
+  @override
+  String get clotureEspecesComptees => 'Espèces comptées';
+
+  @override
+  String clotureEcart(String v) {
+    return 'Écart : $v';
+  }
+
+  @override
+  String get clotureEcartNul => 'Caisse juste';
+
+  @override
+  String get reglagesCloture => 'Clôture de caisse';
+
+  @override
+  String get reglagesClotureSous => 'Ce qui est entré en caisse aujourd\'hui';
+
+  @override
+  String get produitNomExemple => 'Ex. nom du produit';
+
+  @override
+  String get produitReferenceAuto => 'Auto';
+
+  @override
+  String get produitChoisirCategorie => 'Choisir une catégorie';
+
+  @override
+  String get produitEnregistrerBouton => 'Enregistrer le produit';
+
+  @override
+  String get photoAjouter => 'Ajouter une photo';
+
+  @override
+  String get photoFacultatif => 'Facultatif';
+
+  @override
+  String recuFactureDate(String numero, String date) {
+    return 'Facture $numero · $date';
+  }
+
+  @override
+  String recuDateHeure(String jour, String heure) {
+    return '$jour à $heure';
+  }
+
+  @override
+  String get recuVendeur => 'Vendeur';
+
+  @override
+  String get recuModePaiement => 'Mode de paiement';
+
+  @override
+  String recuTvaIncluseLigne(String taux) {
+    return 'TVA incluse ($taux %)';
+  }
+
+  @override
+  String recuPaiementLigne(String mode) {
+    return 'Paiement : $mode';
+  }
+
+  @override
+  String recuEcheance(String date) {
+    return 'Échéance : $date';
+  }
+
+  @override
+  String get recuPartagerWhatsapp => 'Partager sur WhatsApp';
+
+  @override
+  String get recuImprimer => 'Imprimer / PDF';
+
+  @override
+  String get recuEncaisserReste => 'Encaisser le reste';
+
+  @override
+  String get recuPartager => 'Partager';
+
+  @override
+  String get recuAnnulationInfo =>
+      'L\'annulation exige un motif et réintègre le stock.';
+
+  @override
+  String get ajusterPerte => 'Perte';
+
+  @override
+  String get ajusterCorrection => 'Correction';
+
+  @override
+  String get ajusterTypeTitre => 'Type d\'ajustement';
+
+  @override
+  String get ajusterQuantiteConstatee => 'Quantité constatée';
+
+  @override
+  String ajusterEcart(String v) {
+    return 'Écart : $v';
+  }
+
+  @override
+  String get ajusterStockActuel => 'Stock actuel';
+
+  @override
+  String get ajusterMotifExemple => 'Ex. produit abîmé, erreur de comptage';
+
+  @override
+  String get ajusterTraceInfo =>
+      'Enregistré avec votre nom, la date et l\'heure. Le mouvement ne peut pas être modifié.';
+
+  @override
+  String get inscriptionNomExemple => 'Ex. nom de votre commerce';
+
+  @override
+  String get inscriptionTypeActivite => 'Type d\'activité';
+
+  @override
+  String get inscriptionTelephone => 'Téléphone ou e-mail';
+
+  @override
+  String get inscriptionNomPrenom => 'Prénom et nom';
+
+  @override
+  String get inscriptionMotDePasseAide => '8 caractères minimum';
+
+  @override
+  String get inscriptionConditions =>
+      'J\'accepte les conditions d\'utilisation';
+
+  @override
+  String get activiteBoutique => 'Boutique';
+
+  @override
+  String get activiteBoulangerie => 'Boulangerie';
+
+  @override
+  String get activiteQuincaillerie => 'Quincaillerie';
+
+  @override
+  String get activiteAutre => 'Autre';
+
+  @override
+  String get inscriptionTitre => 'Créez votre entreprise';
+
+  @override
+  String get reglagesEssaiGratuit => 'Essai gratuit';
 }

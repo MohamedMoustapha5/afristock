@@ -15,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Sans connexion : l'API répond 401 (JSON), même si le client n'a pas envoyé « Accept: application/json » (image, navigateur) ;
+        // le reste du site (console) renvoie vers sa page de connexion.
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : '/admin/login');
         $middleware->append(\App\Http\Middleware\EnTetesDeSecurite::class);
         $middleware->api(append: [\App\Http\Middleware\SetLocale::class]);
         $middleware->alias([

@@ -14,6 +14,10 @@ abstract class RapportsRepository {
 
   Future<RapportDettes> dettes(PeriodeRapport p);
 
+  Future<RapportMarges> marges(PeriodeRapport p);
+
+  Future<RapportCloture> cloture(PeriodeRapport p);
+
   /// Fichier du rapport (RAP-04) : octets du PDF ou du classeur Excel.
   Future<Uint8List> exporter(TypeRapport type, FormatExport format, PeriodeRapport p);
 }
@@ -44,6 +48,18 @@ class ApiRapportsRepository implements RapportsRepository {
   Future<RapportDettes> dettes(PeriodeRapport p) => appelApi(() async {
         final r = await _dio.get('/rapports/dettes', queryParameters: _periode(p));
         return RapportDettes.fromJson((r.data as Map<String, dynamic>)['data'] as Map<String, dynamic>);
+      });
+
+  @override
+  Future<RapportMarges> marges(PeriodeRapport p) => appelApi(() async {
+        final r = await _dio.get('/rapports/marges', queryParameters: _periode(p));
+        return RapportMarges.fromJson((r.data as Map<String, dynamic>)['data'] as Map<String, dynamic>);
+      });
+
+  @override
+  Future<RapportCloture> cloture(PeriodeRapport p) => appelApi(() async {
+        final r = await _dio.get('/rapports/cloture', queryParameters: _periode(p));
+        return RapportCloture.fromJson((r.data as Map<String, dynamic>)['data'] as Map<String, dynamic>);
       });
 
   @override
@@ -81,4 +97,12 @@ final rapportStockProvider = FutureProvider.autoDispose<RapportStock>(
 
 final rapportDettesProvider = FutureProvider.autoDispose<RapportDettes>(
   (ref) => ref.watch(rapportsRepositoryProvider).dettes(ref.watch(periodeRapportProvider)),
+);
+
+final rapportMargesProvider = FutureProvider.autoDispose<RapportMarges>(
+  (ref) => ref.watch(rapportsRepositoryProvider).marges(ref.watch(periodeRapportProvider)),
+);
+
+final rapportClotureProvider = FutureProvider.autoDispose<RapportCloture>(
+  (ref) => ref.watch(rapportsRepositoryProvider).cloture(ref.watch(periodeRapportProvider)),
 );

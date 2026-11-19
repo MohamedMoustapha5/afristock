@@ -6,10 +6,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api_client.dart';
 import '../../core/format.dart';
+import '../../core/images.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../auth/auth_controller.dart';
 import 'models.dart';
+import '../dashboard/dashboard_repository.dart';
+import 'stock_dialogs.dart';
 import 'stock_providers.dart';
 import 'widgets/etat_badge.dart';
 import '../../core/langue.dart';
@@ -64,75 +67,82 @@ class _ProduitsPageState extends ConsumerState<ProduitsPage> {
     final categories = ref.watch(categoriesProvider).valueOrNull ?? const <Categorie>[];
     final categorieActive = categories.where((c) => c.id == filtre.categorieId).firstOrNull;
 
+    final valeur = ref.watch(dashboardProvider).valueOrNull?.valeurStock;
+    final texte = Theme.of(context).textTheme;
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text(filtre.archives ? context.t.produitsTitreArchives : context.t.navProduits),
-        actions: [
-          if (peutGerer)
-            IconButton(
-              key: const Key('bouton-categories'),
-              tooltip: context.t.produitsCategories,
-              icon: const Icon(Icons.category_outlined),
-              onPressed: () => context.push('/categories'),
-            ),
-          if (peutGerer)
-            IconButton(
-              tooltip: filtre.archives ? context.t.produitsVoirActifs : context.t.produitsVoirArchives,
-              icon: Icon(filtre.archives ? Icons.inventory_2_outlined : Icons.archive_outlined),
-              onPressed: () => _modifierFiltre((f) => f.copie(archives: !f.archives)),
-            ),
-          const SizedBox(width: Espace.xs),
-        ],
-      ),
-      floatingActionButton: peutGerer && !filtre.archives
+      floatingActionButton: (session?.peut('stock.gerer') ?? false) && !filtre.archives
           ? FloatingActionButton.extended(
-              key: const Key('bouton-nouveau-produit'),
-              onPressed: () => context.push('/produits/nouveau'),
-              icon: const Icon(Icons.add_rounded),
-              label: Text(context.t.produitsBoutonProduit),
+              key: const Key('bouton-entree-stock'),
+              onPressed: () => _entreeDeStock(context),
+              label: Text('+ ${context.t.produitsEntreeStock}'),
+              elevation: 6,
             )
           : null,
-      body: ContenuCentre(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Espace.l, Espace.xs, Espace.l, Espace.s),
-              child: Row(
-                children: [
+      body: SafeArea(
+        bottom: false,
+        child: ContenuCentre(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Espace.l, Espace.m, Espace.s, Espace.m),
+                child: Row(children: [
                   Expanded(
-                    child: TextField(
-                      key: const Key('recherche-produit'),
-                      controller: _recherche,
-                      onChanged: _surRecherche,
-                      textInputAction: TextInputAction.search,
-                      decoration: InputDecoration(
-                        hintText: context.t.produitsRecherche,
-                        prefixIcon: const Icon(Icons.search_rounded),
-                        isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: const BorderSide(color: Couleurs.bordure),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: const BorderSide(color: Couleurs.bordure),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide(color: Couleurs.bleu, width: 2),
-                        ),
+                    child: Text(filtre.archives ? context.t.produitsTitreArchives : context.t.navProduits,
+                        style: texte.headlineSmall?.copyWith(fontSize: 24, color: Couleurs.nuit)),
+                  ),
+                  if (valeur != null)
+                    Text(context.t.produitsValeur(formatFcfa(valeur)), style: texte.bodyMedium?.copyWith(color: Couleurs.texteSecondaire)),
+                  if (peutGerer)
+                    PopupMenuButton<String>(
+                      key: const Key('menu-stock'),
+                      icon: const Icon(Icons.more_vert_rounded, color: Couleurs.texteSecondaire),
+                      onSelected: (v) {
+                        if (v == 'categories') context.push('/categories');
+                        if (v == 'archives') _modifierFiltre((f) => f.copie(archives: !f.archives));
+                      },
+                      itemBuilder: (_) => [
+                        PopupMenuItem(value: 'categories', key: const Key('bouton-categories'), child: Text(context.t.produitsCategories)),
+                        PopupMenuItem(value: 'archives', child: Text(filtre.archives ? context.t.produitsVoirActifs : context.t.produitsVoirArchives)),
+                      ],
+                    ),
+                ]),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Espace.l, 0, Espace.l, Espace.m),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        key: const Key('recherche-produit'),
+                        controller: _recherche,
+                        onChanged: _surRecherche,
+                        textInputAction: TextInputAction.search,
+                        decoration: InputDecoration(hintText: context.t.produitsRecherche),
                       ),
                     ),
-                  ),
-                  _FiltreCategorie(
-                    choisie: filtre.categorieId,
-                    onChoix: (id) => _modifierFiltre((f) => f.copie(categorieId: id)),
-                  ),
-                ],
+                    _FiltreCategorie(
+                      choisie: filtre.categorieId,
+                      onChoix: (id) => _modifierFiltre((f) => f.copie(categorieId: id)),
+                    ),
+                    if (peutGerer && !filtre.archives) ...[
+                      const SizedBox(width: Espace.s),
+                      SizedBox(
+                        width: 52,
+                        height: 52,
+                        child: IconButton.filled(
+                          key: const Key('bouton-nouveau-produit'),
+                          tooltip: context.t.produitNouveau,
+                          onPressed: () => context.push('/produits/nouveau'),
+                          icon: const Icon(Icons.add_rounded),
+                          style: IconButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Rayon.moyen))),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
-            ),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               padding: EdgeInsets.symmetric(horizontal: Espace.m),
@@ -201,6 +211,67 @@ class _ProduitsPageState extends ConsumerState<ProduitsPage> {
             ),
           ],
         ),
+        ),
+      ),
+    );
+  }
+
+  /// Choix d'un produit puis feuille d'entrée de stock (maquette : bouton « + Entrée de stock »).
+  Future<void> _entreeDeStock(BuildContext context) async {
+    final produit = await showModalBottomSheet<Produit>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => const _ChoixProduit(),
+    );
+    if (produit == null || !context.mounted) return;
+    if (await ouvrirEntreeStock(context, produit)) actualiserStock(ref, produitId: produit.id);
+  }
+}
+
+/// Feuille de recherche d'un produit.
+class _ChoixProduit extends ConsumerStatefulWidget {
+  const _ChoixProduit();
+
+  @override
+  ConsumerState<_ChoixProduit> createState() => _ChoixProduitState();
+}
+
+class _ChoixProduitState extends ConsumerState<_ChoixProduit> {
+  String _q = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final resultats = ref.watch(produitsRechercheProvider(_q));
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(Espace.l, 0, Espace.l, MediaQuery.viewInsetsOf(context).bottom + Espace.l),
+        child: SizedBox(
+          height: MediaQuery.sizeOf(context).height * 0.6,
+          child: Column(children: [
+            TextField(
+              key: const Key('recherche-entree-produit'),
+              autofocus: true,
+              onChanged: (v) => setState(() => _q = v.trim()),
+              decoration: InputDecoration(hintText: context.t.produitsRecherche),
+            ),
+            const SizedBox(height: Espace.s),
+            Expanded(
+              child: resultats.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (_, _) => Center(child: Text(context.t.communChargementImpossible)),
+                data: (r) => ListView(children: [
+                  for (final p in r.items)
+                    ListTile(
+                      key: Key('entree-produit-${p.id}'),
+                      title: Text(p.nom),
+                      subtitle: Text('${formatQuantite(p.stockActuel)} ${libelleUnite(context, p.unite)}'),
+                      onTap: () => Navigator.pop(context, p),
+                    ),
+                ]),
+              ),
+            ),
+          ]),
+        ),
       ),
     );
   }
@@ -257,42 +328,38 @@ class _CarteProduit extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texte = Theme.of(context).textTheme;
-    final c = EtatBadge.couleur(produit.etat);
-    final alerte = produit.etat != EtatStock.ok;
+    const tuile = SizedBox(
+      width: 56,
+      height: 56,
+      child: DecoratedBox(decoration: BoxDecoration(color: Color(0xFFEAF1FD), borderRadius: BorderRadius.all(Radius.circular(14)))),
+    );
 
     return Card(
       key: Key('produit-${produit.id}'),
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Rayon.grand),
-        side: BorderSide(color: alerte ? c.withValues(alpha: 0.35) : Couleurs.bordure),
-      ),
       child: InkWell(
         onTap: () => context.push('/produits/${produit.id}'),
         child: Padding(
           padding: const EdgeInsets.all(Espace.m),
           child: Row(
             children: [
-              _Initiale(produit.nom, alerte ? c : Couleurs.bleu),
+              ImageApi(adresse: produit.photoUrl, taille: 56, rayon: 14, repli: tuile),
               const SizedBox(width: Espace.m),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(produit.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: texte.titleSmall),
+                    Text(produit.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: texte.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 2),
                     Text(
                       [
-                        if (produit.reference != null) produit.reference!,
+                        if (produit.reference != null) context.t.produitRef(produit.reference!),
                         if (produit.categorieNom != null) produit.categorieNom!,
                       ].join(' · '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: texte.bodySmall?.copyWith(color: Couleurs.texteDiscret),
+                      style: texte.bodySmall?.copyWith(color: Couleurs.texteSecondaire),
                     ),
-                    const SizedBox(height: 4),
-                    Text(formatFcfa(produit.prixVente),
-                        style: texte.bodyMedium?.copyWith(color: Couleurs.bleuProfond, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),
@@ -301,8 +368,8 @@ class _CarteProduit extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    '${formatQuantite(produit.stockActuel)} ${libelleUnite(context, produit.unite)}',
-                    style: texte.titleSmall?.copyWith(color: alerte ? c : Couleurs.texte),
+                    formatQuantite(produit.stockActuel),
+                    style: texte.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 4),
                   EtatBadge(produit.etat),
@@ -315,27 +382,6 @@ class _CarteProduit extends StatelessWidget {
     );
   }
 }
-
-/// Pastille avec la première lettre du produit, teintée selon son état.
-class _Initiale extends StatelessWidget {
-  const _Initiale(this.nom, this.couleur);
-
-  final String nom;
-  final Color couleur;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        width: 46,
-        height: 46,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(color: couleur.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(14)),
-        child: Text(
-          nom.isEmpty ? '?' : nom.characters.first.toUpperCase(),
-          style: TextStyle(color: couleur, fontSize: 19, fontWeight: FontWeight.w700),
-        ),
-      );
-}
-
 class _Vide extends StatelessWidget {
   const _Vide({required this.filtre, required this.peutGerer});
 

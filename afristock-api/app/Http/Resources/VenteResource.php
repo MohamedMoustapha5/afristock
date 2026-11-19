@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Paiement;
+use App\Models\Parametre;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -25,6 +26,11 @@ class VenteResource extends JsonResource
             'total_ht' => $this->totalHt(),
             'montant_paye' => $this->montant_paye,
             'reste_a_payer' => $this->resteAPayer(),
+            // Échéance de la dette : date de la vente + délai des Paramètres (détail d'une vente seulement).
+            'date_echeance' => $this->when(
+                $this->relationLoaded('lignes') && $this->resteAPayer() > 0 && $this->statut !== 'annulee',
+                fn () => $this->date->copy()->addDays(Parametre::delaiDette())->toDateString(),
+            ),
             'motif_annulation' => $this->motif_annulation,
             'annulee_le' => $this->annulee_le?->toIso8601String(),
             'client' => $this->whenLoaded('client', fn () => $this->client
