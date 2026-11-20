@@ -194,7 +194,7 @@ Aujourd'hui l'identifiant est `com.example.afristock` : Google Play **refuse** `
 cd afristock\android
 keytool -genkey -v -keystore afristock-cle.jks -keyalg RSA -keysize 2048 -validity 10000 -alias afristock
 ```
-**Gardez ce fichier et son mot de passe en lieu sûr (et sauvegardé)** : perdre la clé empêche de publier des mises à jour. Créez `android/key.properties` (non versionné) avec `storePassword`, `keyPassword`, `keyAlias=afristock`, `storeFile=../afristock-cle.jks`, puis déclarez cette signature dans `build.gradle.kts` (actuellement la version « release » utilise la clé de debug).
+**Gardez ce fichier et son mot de passe en lieu sûr (et sauvegardé)** : perdre la clé empêche de publier des mises à jour. Créez `android/key.properties` (non versionné) avec `storePassword`, `keyPassword`, `keyAlias=afristock`, `storeFile=afristock-cle.jks`, puis déclarez cette signature dans `build.gradle.kts` (actuellement la version « release » utilise la clé de debug).
 
 ### Construire
 ```powershell
@@ -218,7 +218,7 @@ Fiche du magasin (nom, description, captures d'écran, icône), politique de con
 - [ ] `schedule:run` dans le cron
 - [ ] Sauvegarde nocturne **hors serveur** (base **et** `storage/app/private`), restauration testée
 - [ ] Inscription → vente → facture PDF → photo de produit testés **depuis un vrai téléphone** sur l'API de production
-- [ ] Identifiant d'application définitif et signature de l'APK
+- [ ] Identifiant d'application définitif et signature de l'APK (voir [BUILD.md](BUILD.md))
 - [ ] Politique de confidentialité publiée
 
 ## 10. Ce qui n'existe pas encore (à connaître)

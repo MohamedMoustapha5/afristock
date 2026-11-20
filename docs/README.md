@@ -9,6 +9,7 @@
 - **[RECETTE.md](RECETTE.md)** — plan de recette : tests automatiques de bout en bout (faits) et liste à cocher pour la recette manuelle
 - **[SECURITE-SAUVEGARDE-PERFORMANCE.md](SECURITE-SAUVEGARDE-PERFORMANCE.md)** — audit de sécurité, liste de mise en production, sauvegardes, mesures de performance
 - **[DEPLOIEMENT.md](DEPLOIEMENT.md)** — mettre l'API en ligne (serveur Linux, HTTPS, cron, sauvegardes) et publier l'application Android
+- **[BUILD.md](BUILD.md)** — construire l'application pour Web, Windows, Android, Linux et iOS (script local et GitHub Actions)
 
 ## Comprendre le projet
 - **[ANALYSE.md](ANALYSE.md)** — synthèse du cahier des charges : architecture, base de données, fonctionnalités

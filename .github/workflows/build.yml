@@ -1,0 +1,153 @@
+# Construit l'application AfriStock pour toutes les plateformes sur des machines GitHub propres.
+# Linux et iOS ne peuvent pas se construire sous Windows : c'est ici qu'ils le sont.
+#
+# Déclenchement : à chaque envoi sur main, sur les demandes de fusion, et à la main
+# (onglet Actions → « Build » → Run workflow). Les fichiers produits sont téléchargeables
+# dans le résumé de chaque exécution (« Artifacts », conservés 14 jours).
+#
+# Réglage requis (une fois) : Settings → Secrets and variables → Actions → Variables →
+#   API_URL = https://api.votre-domaine.com/api/v1
+# Sans cette variable, les builds visent 127.0.0.1 et ne servent qu'à vérifier que ça compile.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: afristock
+
+env:
+  FLUTTER_VERSION: '3.41.9'
+  API_URL: ${{ vars.API_URL }}
+
+jobs:
+  verifier:
+    name: Analyse et tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  web:
+    name: Web
+    needs: verifier
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: '${{ env.FLUTTER_VERSION }}', channel: stable, cache: true }
+      - run: flutter pub get
+      - run: flutter build web --release --dart-define=API_URL=${{ env.API_URL }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: afristock-web
+          path: afristock/build/web
+          retention-days: 14
+
+  android:
+    name: Android (APK et AAB)
+    needs: verifier
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: '${{ env.FLUTTER_VERSION }}', channel: stable, cache: true }
+      - run: flutter pub get
+      # Signature de production : seulement si les 4 secrets existent (sinon clé de test).
+      - name: Préparer la clé de signature
+        env:
+          CLE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          CLE_MDP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          CLE_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          CLE_ALIAS_MDP: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$CLE_BASE64" ]; then
+            echo "$CLE_BASE64" | base64 -d > android/afristock-cle.jks
+            {
+              echo "storeFile=afristock-cle.jks"
+              echo "storePassword=$CLE_MDP"
+              echo "keyAlias=$CLE_ALIAS"
+              echo "keyPassword=$CLE_ALIAS_MDP"
+            } > android/key.properties
+            echo "Signature de production activée."
+          else
+            echo "::warning::Pas de clé de signature : APK/AAB signés avec la clé de TEST (refusés par Google Play)."
+          fi
+      - run: flutter build apk --release --dart-define=API_URL=${{ env.API_URL }}
+      - run: flutter build appbundle --release --dart-define=API_URL=${{ env.API_URL }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: afristock-android
+          path: |
+            afristock/build/app/outputs/flutter-apk/app-release.apk
+            afristock/build/app/outputs/bundle/release/app-release.aab
+          retention-days: 14
+
+  windows:
+    name: Windows
+    needs: verifier
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: '${{ env.FLUTTER_VERSION }}', channel: stable, cache: true }
+      - run: flutter pub get
+      - run: flutter build windows --release --dart-define=API_URL=${{ env.API_URL }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: afristock-windows
+          path: afristock/build/windows/x64/runner/Release
+          retention-days: 14
+
+  linux:
+    name: Linux
+    needs: verifier
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dépendances de compilation Linux
+        run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: '${{ env.FLUTTER_VERSION }}', channel: stable, cache: true }
+      - run: flutter pub get
+      - run: flutter build linux --release --dart-define=API_URL=${{ env.API_URL }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: afristock-linux
+          path: afristock/build/linux/x64/release/bundle
+          retention-days: 14
+
+  ios:
+    name: iOS (sans signature)
+    needs: verifier
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: '${{ env.FLUTTER_VERSION }}', channel: stable, cache: true }
+      - run: flutter pub get
+      # Sans compte Apple Developer : vérifie que l'application compile pour iOS. Pour publier sur
+      # l'App Store, il faudra ajouter la signature (certificat + profil) : voir docs/BUILD.md.
+      - run: flutter build ios --release --no-codesign --dart-define=API_URL=${{ env.API_URL }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: afristock-ios-non-signe
+          path: afristock/build/ios/iphoneos/Runner.app
+          retention-days: 14
