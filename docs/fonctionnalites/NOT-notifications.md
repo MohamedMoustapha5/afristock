@@ -30,7 +30,7 @@ Règles :
 Recevoir une alerte application fermée demande un projet **Firebase Cloud Messaging** (compte Google, fichiers de configuration Android et iOS) que je ne peux pas créer à votre place. Tout est prêt pour l'ajouter : même événements, même destinataires ; il restera à enregistrer le jeton de l'appareil à la connexion et à envoyer le message au moment où la notification est créée. Dites-moi quand le projet Firebase existe.
 
 ## Pas encore fait
-Délai d'échéance réglable par entreprise (30 jours fixes pour l'instant) ; choix des types de notification par utilisateur ; notification d'abonnement qui expire (Sprint 6).
+Le délai d'échéance est réglable (voir [CLI-delai-de-dette.md](CLI-delai-de-dette.md)). Reste : choix des types de notification par utilisateur ; notification d'abonnement qui expire (Sprint 6).
 
 ## Tests
 API : `NotificationsTest` (14 tests : franchissement des seuils, pas de doublon, réapprovisionnement, seuil 0, destinataires par rôle, dettes échues, idempotence, dette soldée, lecture et compteur, confidentialité entre utilisateurs, isolation entre entreprises, purge). Application : `notifications_test.dart`. Intégration : `live_notifications_test.dart`.

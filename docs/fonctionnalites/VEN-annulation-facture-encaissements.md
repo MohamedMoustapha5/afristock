@@ -1,6 +1,6 @@
 # VEN-04, VEN-05, VEN-06 — Annulation, facture PDF, encaissements
 
-**Priorité** : M · **Sprint** : 3 · **Statut** : implémenté (sans logo) · **Code** : `VenteService::annuler`, `FactureService`, `resources/views/factures/vente.blade.php`, `VenteController`
+**Priorité** : M · **Sprint** : 3 · **Statut** : implémenté · **Code** : `VenteService::annuler`, `FactureService`, `resources/views/factures/vente.blade.php`, `VenteController`
 
 ## Annulation (VEN-05)
 `POST /ventes/{id}/annuler` avec un **motif obligatoire** (3 caractères minimum). Permission `ventes.annuler` (propriétaire et vendeur, ce dernier uniquement sur ses ventes).
@@ -32,7 +32,7 @@ Application : carte « Encaissé aujourd'hui » en tête de l'onglet Ventes, ave
 L'API travaille à l'heure du Cameroun (Africa/Douala, UTC+1) : « aujourd'hui » et les dates des factures suivent la journée locale.
 
 ## Pas encore fait
-Logo de l'entreprise sur la facture (avec l'envoi du logo, reliquat PAR-01) ; envoi automatique de la facture au client ; remboursement tracé d'une vente annulée ; encaissements par période choisie dans l'application (l'API le permet) ; export Excel (Sprint 5).
+Le logo figure sur la facture ([MED-photos-et-logo.md](MED-photos-et-logo.md)). Reste : envoi automatique de la facture au client ; remboursement tracé d'une vente annulée ; encaissements par période choisie dans l'application (l'API le permet) ; export Excel (Sprint 5).
 
 ## Tests
 API : annulation (stock, dette, solde, double annulation, droits, vente d'un collègue), PDF (en-tête `%PDF`, nom de fichier, vente annulée, isolation), encaissements (par mode, par vendeur, ventes annulées exclues, filtre vendeur). Application : annulation avec motif, partage du PDF (octets et nom de fichier). Intégration : `live_ventes_test.dart`.

@@ -1302,5 +1302,58 @@
     "activiteQuincaillerie": "Quincaillerie",
     "activiteAutre": "Autre",
     "inscriptionTitre": "Créez votre entreprise",
-    "reglagesEssaiGratuit": "Essai gratuit"
+    "reglagesEssaiGratuit": "Essai gratuit",
+    "reglagesJournal": "Journal d'activité",
+    "reglagesJournalSous": "Qui a fait quoi, et quand",
+    "journalTitre": "Journal d'activité",
+    "journalVide": "Aucune activité enregistrée pour l'instant.",
+    "journalChargerPlus": "Voir plus",
+    "journalSysteme": "AfriStock",
+    "journalParAdmin": "Équipe AfriStock",
+    "journalVenteDetail": "{numero} · {montant}",
+    "@journalVenteDetail": {
+        "placeholders": {
+            "numero": {
+                "type": "String"
+            },
+            "montant": {
+                "type": "String"
+            }
+        }
+    },
+    "journalMotif": "Motif : {motif}",
+    "@journalMotif": {
+        "placeholders": {
+            "motif": {
+                "type": "String"
+            }
+        }
+    },
+    "journalAction_inscription": "A créé le compte entreprise",
+    "journalAction_connexion": "Connexion",
+    "journalAction_mot_de_passe_reinitialise": "Mot de passe réinitialisé",
+    "journalAction_vente_creee": "Vente enregistrée",
+    "journalAction_vente_annulee": "Vente annulée",
+    "journalAction_remboursement_enregistre": "Remboursement de dette enregistré",
+    "journalAction_client_cree": "Client ajouté",
+    "journalAction_client_modifie": "Client modifié",
+    "journalAction_produit_cree": "Produit ajouté",
+    "journalAction_produit_modifie": "Produit modifié",
+    "journalAction_produit_archive": "Produit archivé",
+    "journalAction_produit_photo": "Photo de produit modifiée",
+    "journalAction_logo_modifie": "Logo de l'entreprise modifié",
+    "journalAction_parametres_modifies": "Paramètres de l'entreprise modifiés",
+    "journalAction_employe_cree": "Employé ajouté",
+    "journalAction_employe_modifie": "Employé modifié",
+    "journalAction_entreprise_suspendue": "Compte suspendu",
+    "journalAction_entreprise_reactivee": "Compte réactivé",
+    "journalAction_abonnement_modifie": "Abonnement modifié",
+    "journalAction_autre": "Action : {code}",
+    "@journalAction_autre": {
+        "placeholders": {
+            "code": {
+                "type": "String"
+            }
+        }
+    }
 }

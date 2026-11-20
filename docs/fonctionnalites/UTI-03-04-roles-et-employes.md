@@ -31,7 +31,7 @@ Règles :
 - Un employé d'une autre entreprise est introuvable (`404`) : isolation multi-tenant (NF-04).
 
 ## Journal d'activité (UTI-05)
-Table `journal_activite` (qui, quoi, quand, détails). Actions enregistrées au Sprint 1 : `inscription`, `connexion`, `employe_cree`, `employe_modifie`, `parametres_modifies`. Chaque sprint ajoutera ses actions via `JournalActivite::enregistrer(...)`. Pas encore d'endpoint de consultation.
+Table `journal_activite` (qui, quoi, quand, détails). Actions enregistrées au Sprint 1 : `inscription`, `connexion`, `employe_cree`, `employe_modifie`, `parametres_modifies`. Chaque sprint ajoutera ses actions via `JournalActivite::enregistrer(...)`. Consultation : `GET /journal` et écran Plus → Journal d'activité, voir [JOU-journal-activite.md](JOU-journal-activite.md).
 
 ## Tests
 `EmployesEtParametresTest` : création/liste, refus d'un vendeur, rôles interdits, limite du plan, désactivation + jetons révoqués, protection du propriétaire, isolation entre entreprises, journal.

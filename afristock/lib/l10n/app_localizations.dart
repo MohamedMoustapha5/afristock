@@ -3474,6 +3474,180 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Essai gratuit'**
   String get reglagesEssaiGratuit;
+
+  /// No description provided for @reglagesJournal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Journal d\'activité'**
+  String get reglagesJournal;
+
+  /// No description provided for @reglagesJournalSous.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui a fait quoi, et quand'**
+  String get reglagesJournalSous;
+
+  /// No description provided for @journalTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Journal d\'activité'**
+  String get journalTitre;
+
+  /// No description provided for @journalVide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune activité enregistrée pour l\'instant.'**
+  String get journalVide;
+
+  /// No description provided for @journalChargerPlus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir plus'**
+  String get journalChargerPlus;
+
+  /// No description provided for @journalSysteme.
+  ///
+  /// In fr, this message translates to:
+  /// **'AfriStock'**
+  String get journalSysteme;
+
+  /// No description provided for @journalParAdmin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Équipe AfriStock'**
+  String get journalParAdmin;
+
+  /// No description provided for @journalVenteDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'{numero} · {montant}'**
+  String journalVenteDetail(String numero, String montant);
+
+  /// No description provided for @journalMotif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif : {motif}'**
+  String journalMotif(String motif);
+
+  /// No description provided for @journalAction_inscription.
+  ///
+  /// In fr, this message translates to:
+  /// **'A créé le compte entreprise'**
+  String get journalAction_inscription;
+
+  /// No description provided for @journalAction_connexion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion'**
+  String get journalAction_connexion;
+
+  /// No description provided for @journalAction_mot_de_passe_reinitialise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe réinitialisé'**
+  String get journalAction_mot_de_passe_reinitialise;
+
+  /// No description provided for @journalAction_vente_creee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vente enregistrée'**
+  String get journalAction_vente_creee;
+
+  /// No description provided for @journalAction_vente_annulee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vente annulée'**
+  String get journalAction_vente_annulee;
+
+  /// No description provided for @journalAction_remboursement_enregistre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remboursement de dette enregistré'**
+  String get journalAction_remboursement_enregistre;
+
+  /// No description provided for @journalAction_client_cree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client ajouté'**
+  String get journalAction_client_cree;
+
+  /// No description provided for @journalAction_client_modifie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client modifié'**
+  String get journalAction_client_modifie;
+
+  /// No description provided for @journalAction_produit_cree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produit ajouté'**
+  String get journalAction_produit_cree;
+
+  /// No description provided for @journalAction_produit_modifie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produit modifié'**
+  String get journalAction_produit_modifie;
+
+  /// No description provided for @journalAction_produit_archive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produit archivé'**
+  String get journalAction_produit_archive;
+
+  /// No description provided for @journalAction_produit_photo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo de produit modifiée'**
+  String get journalAction_produit_photo;
+
+  /// No description provided for @journalAction_logo_modifie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Logo de l\'entreprise modifié'**
+  String get journalAction_logo_modifie;
+
+  /// No description provided for @journalAction_parametres_modifies.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paramètres de l\'entreprise modifiés'**
+  String get journalAction_parametres_modifies;
+
+  /// No description provided for @journalAction_employe_cree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Employé ajouté'**
+  String get journalAction_employe_cree;
+
+  /// No description provided for @journalAction_employe_modifie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Employé modifié'**
+  String get journalAction_employe_modifie;
+
+  /// No description provided for @journalAction_entreprise_suspendue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte suspendu'**
+  String get journalAction_entreprise_suspendue;
+
+  /// No description provided for @journalAction_entreprise_reactivee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte réactivé'**
+  String get journalAction_entreprise_reactivee;
+
+  /// No description provided for @journalAction_abonnement_modifie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abonnement modifié'**
+  String get journalAction_abonnement_modifie;
+
+  /// No description provided for @journalAction_autre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Action : {code}'**
+  String journalAction_autre(String code);
 }
 
 class _AppLocalizationsDelegate

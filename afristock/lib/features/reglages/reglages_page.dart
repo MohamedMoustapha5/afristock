@@ -116,6 +116,13 @@ class ReglagesPage extends ConsumerWidget {
         sousTitre: context.t.reglagesAbonnementSous,
         onTap: () => _voirAbonnement(context, session),
       ),
+      if (peut('utilisateurs.gerer'))
+        _Entree(
+          key: const Key('reglage-journal'),
+          titre: context.t.reglagesJournal,
+          sousTitre: context.t.reglagesJournalSous,
+          onTap: () => context.push('/journal'),
+        ),
       if (peut('rapports.voir'))
         _Entree(
           key: const Key('reglage-export'),

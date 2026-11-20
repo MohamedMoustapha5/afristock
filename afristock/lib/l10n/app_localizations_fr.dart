@@ -2041,4 +2041,100 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get reglagesEssaiGratuit => 'Essai gratuit';
+
+  @override
+  String get reglagesJournal => 'Journal d\'activité';
+
+  @override
+  String get reglagesJournalSous => 'Qui a fait quoi, et quand';
+
+  @override
+  String get journalTitre => 'Journal d\'activité';
+
+  @override
+  String get journalVide => 'Aucune activité enregistrée pour l\'instant.';
+
+  @override
+  String get journalChargerPlus => 'Voir plus';
+
+  @override
+  String get journalSysteme => 'AfriStock';
+
+  @override
+  String get journalParAdmin => 'Équipe AfriStock';
+
+  @override
+  String journalVenteDetail(String numero, String montant) {
+    return '$numero · $montant';
+  }
+
+  @override
+  String journalMotif(String motif) {
+    return 'Motif : $motif';
+  }
+
+  @override
+  String get journalAction_inscription => 'A créé le compte entreprise';
+
+  @override
+  String get journalAction_connexion => 'Connexion';
+
+  @override
+  String get journalAction_mot_de_passe_reinitialise =>
+      'Mot de passe réinitialisé';
+
+  @override
+  String get journalAction_vente_creee => 'Vente enregistrée';
+
+  @override
+  String get journalAction_vente_annulee => 'Vente annulée';
+
+  @override
+  String get journalAction_remboursement_enregistre =>
+      'Remboursement de dette enregistré';
+
+  @override
+  String get journalAction_client_cree => 'Client ajouté';
+
+  @override
+  String get journalAction_client_modifie => 'Client modifié';
+
+  @override
+  String get journalAction_produit_cree => 'Produit ajouté';
+
+  @override
+  String get journalAction_produit_modifie => 'Produit modifié';
+
+  @override
+  String get journalAction_produit_archive => 'Produit archivé';
+
+  @override
+  String get journalAction_produit_photo => 'Photo de produit modifiée';
+
+  @override
+  String get journalAction_logo_modifie => 'Logo de l\'entreprise modifié';
+
+  @override
+  String get journalAction_parametres_modifies =>
+      'Paramètres de l\'entreprise modifiés';
+
+  @override
+  String get journalAction_employe_cree => 'Employé ajouté';
+
+  @override
+  String get journalAction_employe_modifie => 'Employé modifié';
+
+  @override
+  String get journalAction_entreprise_suspendue => 'Compte suspendu';
+
+  @override
+  String get journalAction_entreprise_reactivee => 'Compte réactivé';
+
+  @override
+  String get journalAction_abonnement_modifie => 'Abonnement modifié';
+
+  @override
+  String journalAction_autre(String code) {
+    return 'Action : $code';
+  }
 }

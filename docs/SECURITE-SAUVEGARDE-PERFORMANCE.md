@@ -22,7 +22,7 @@
 2. HTTPS obligatoire (certificat Let's Encrypt) ; pare-feu qui n'ouvre que 80/443 ; PostgreSQL non exposé sur Internet.
 3. Définir `CORS_ALLOWED_ORIGINS`, `MAIL_*` (SMTP réel), un mot de passe de base de données fort, `APP_KEY` propre à la production.
 4. Créer les administrateurs avec `php artisan afristock:creer-admin` ; **ne jamais lancer le jeu de démonstration** (il refuse en production) ; supprimer le compte `admin@afristock.test`.
-5. **Activer l'authentification à deux facteurs** de la console (Filament la propose).
+5. **Authentification à deux facteurs de la console** : activée (application d'authentification + codes de secours) et **obligatoire en production** ; chaque administrateur la configure à sa première connexion (profil → double authentification). Notez les codes de secours hors du serveur.
 6. Exécuter le planificateur Laravel chaque minute (dettes échues, purge) et planifier la sauvegarde nocturne.
 7. Rotation des journaux (`storage/logs`) et surveillance des erreurs.
 8. Relancer `composer audit` et `flutter pub outdated` avant chaque version.

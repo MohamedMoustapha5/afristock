@@ -43,7 +43,7 @@ Corps de `POST /ventes` : `{ uuid?, client_id?, remise?, date?, lignes: [{produi
 - Après validation : reçu avec confirmation. Si le serveur est injoignable ou refuse (stock changé entre-temps), le panier est conservé et un nouvel essai ne crée pas de doublon.
 
 ## Pas encore fait
-Remise **par ligne** à l'écran (l'API la gère) ; paiement en plusieurs modes à l'écran ; vente hors-ligne (Sprint 6) ; devis / proforma (VEN-09) ; impression thermique (VEN-11) ; mode caisse rapide (VEN-07) ; produits au-delà des 30 premiers sans recherche.
+Remise par ligne et paiement en plusieurs modes : faits, voir [VEN-remise-et-paiement-mixte.md](VEN-remise-et-paiement-mixte.md) ; mode caisse rapide fait (bascule dans l'écran de vente). Reste : devis / proforma (VEN-09) ; impression thermique (VEN-11) ; produits au-delà des 30 premiers sans recherche.
 
 ## Tests
 API : `VentesTest` (26 scénarios : TVA, numérotation, crédit, dettes, retour en arrière, rejeu, droits, visibilité, isolation, filtres). Application : `ventes_test.dart` (panier, caisse, encaissement, reçu). Intégration : `live_ventes_test.dart` contre la vraie API.

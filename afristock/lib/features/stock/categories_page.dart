@@ -66,6 +66,7 @@ class CategoriesPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(context.t.produitsCategories)),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: null, // plusieurs boutons dans les onglets : pas d'étiquette d'animation commune
         key: const Key('bouton-nouvelle-categorie'),
         onPressed: () => _saisir(context, ref),
         icon: const Icon(Icons.add),

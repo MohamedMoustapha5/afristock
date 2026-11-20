@@ -57,6 +57,7 @@ class _ClientsPageState extends ConsumerState<ClientsPage> {
     return Scaffold(
       floatingActionButton: peutGerer
           ? FloatingActionButton.extended(
+            heroTag: null, // plusieurs boutons dans les onglets : pas d'étiquette d'animation commune
               key: const Key('bouton-nouveau-client'),
               onPressed: () async {
                 final c = await Navigator.of(context).push<Client>(MaterialPageRoute(builder: (_) => const ClientFormPage()));

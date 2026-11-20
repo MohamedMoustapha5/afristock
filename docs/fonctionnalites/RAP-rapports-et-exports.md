@@ -26,7 +26,7 @@ Ajouter `&format=pdf` ou `&format=xlsx` à la même route. Permission **distinct
 Carte « Rapports » sur l'accueil (propriétaire, comptable). Trois onglets Ventes / Stock / Dettes ; choix de période (Aujourd'hui, 7 jours, Ce mois, ou calendrier « Choisir », en français) pour Ventes et Dettes ; bouton d'export (PDF ou Excel) dans la barre du haut, pour le rapport affiché, remis via la feuille de partage (téléphone) ou en téléchargement (navigateur). Toucher un client débiteur ouvre sa fiche. Tirer pour rafraîchir ; en cas d'erreur, « Réessayer ».
 
 ## Pas encore fait
-RAP-05 marges par produit et RAP-06 clôture de caisse (exigences « S ») ; envoi automatique d'un rapport par e-mail ; courbes dans les rapports.
+Marges par produit (RAP-05) et clôture de caisse (RAP-06) : voir [RAP-05-06-marges-et-cloture.md](RAP-05-06-marges-et-cloture.md). Reste : envoi automatique d'un rapport par e-mail ; courbes dans les rapports.
 
 ## Tests
 API : `RapportsTest` (10 tests : ventes, période et validation, stock, dettes et encaissements, droits, contenu du fichier Excel relu, injection de formule, PDF des trois rapports, droit d'export distinct, isolation entre entreprises) — passent sur SQLite **et** PostgreSQL. Application : `rapports_test.dart`. Intégration : `live_rapports_test.dart`.

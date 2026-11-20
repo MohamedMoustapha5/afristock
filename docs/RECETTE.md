@@ -45,6 +45,7 @@ Matériel : API lancée (`.\serve.ps1`), application `flutter run -d chrome`, je
 - [ ] **VEN-01..06** Vente en espèces avec rendu de monnaie ; Mobile Money avec référence ; remise ; vente à crédit avec acompte ; facture PDF (partage/téléchargement) ; annulation avec motif
 - [ ] **CLI-01..04** Créer/modifier un client, historique d'achats, dettes, remboursement partiel puis total (le solde et le total « À recevoir » de l'accueil suivent)
 - [ ] **DAS-01/02, RAP-01..04** Tableau de bord (7 et 30 jours) ; trois rapports ; export PDF et Excel de chacun ; **comparer** le chiffre d'affaires du tableau de bord, du rapport des ventes et de la liste des ventes du jour
+- [ ] **Après le Sprint 6** Photos et logo, remise par ligne, paiement mixte, délai de dette, rapports Marges et Caisse, journal d'activité, double authentification : voir [TEST-AMELIORATIONS](tests/TEST-AMELIORATIONS.md)
 - [ ] **Langues** Basculer en anglais : parcourir tous les écrans, vérifier une facture PDF et un export Excel en anglais ; revenir en français
 
 ### B. Vendeur (`vendeur@demo.afristock.test`)

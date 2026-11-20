@@ -28,6 +28,7 @@ class VentesPage extends ConsumerWidget {
       appBar: AppBar(title: Text(context.t.navVentes)),
       floatingActionButton: peutVendre
           ? FloatingActionButton.extended(
+            heroTag: null, // plusieurs boutons dans les onglets : pas d'étiquette d'animation commune
               key: const Key('bouton-nouvelle-vente'),
               onPressed: () => context.push('/ventes/nouvelle'),
               icon: const Icon(Icons.point_of_sale_rounded),

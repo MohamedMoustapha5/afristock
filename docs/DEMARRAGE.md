@@ -39,6 +39,7 @@ cd afristock-api ; php artisan test                 # API, sur SQLite en mémoir
 cd afristock     ; flutter test ; flutter analyze   # application
 ```
 - API sur PostgreSQL (comme en production) : définir `DB_CONNECTION=pgsql` et `DB_DATABASE=afristock_test` avant `php artisan test`.
+- Écran du journal d'activité : `test/journal_test.dart` (tourne avec `flutter test`, sans API).
 - Tests contre une vraie API en marche (créent une entreprise de démonstration) :
   `flutter test test/live_api_test.dart test/live_stock_test.dart test/live_equipe_test.dart test/live_ventes_test.dart test/live_clients_test.dart test/live_dashboard_test.dart test/live_rapports_test.dart test/live_notifications_test.dart --dart-define=API_LIVE=http://127.0.0.1:8080/api/v1`
 
@@ -66,3 +67,5 @@ Points d'attention :
 - Android refuse par défaut le HTTP simple dans une application publiée : pour un test local, le plus simple est de faire passer l'API par HTTPS (hébergement) ; sinon ajouter `android:usesCleartextTraffic="true"` à `<application>` dans `android/app/src/main/AndroidManifest.xml` **pour le test uniquement**.
 - La permission Internet est déjà déclarée dans le manifeste.
 - Pour publier sur Google Play il faudra en plus un identifiant d'application définitif, une signature (keystore) et les visuels du magasin : à traiter avec la mise en production.
+## 6. Mise en production
+Voir **[DEPLOIEMENT.md](DEPLOIEMENT.md)** (serveur, HTTPS, tâches planifiées, sauvegardes, signature de l'application).

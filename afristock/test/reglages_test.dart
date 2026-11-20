@@ -213,6 +213,24 @@ void main() {
       expect(params.enregistrements, 0);
     });
 
+    testWidgets('délai de dette : 30 jours par défaut, refus hors de 1 à 365, valeur envoyée à l\'enregistrement', (tester) async {
+      final params = FakeParametresRepository();
+      await ouvrir(tester, params: params);
+
+      expect(find.widgetWithText(TextFormField, '30'), findsOneWidget);
+
+      for (final invalide in ['0', '366']) {
+        await _saisir(tester, 'champ-delai-dette', invalide);
+        await _toucher(tester, 'bouton-enregistrer-parametres');
+        expect(params.enregistrements, 0, reason: invalide);
+      }
+
+      await _saisir(tester, 'champ-delai-dette', '10');
+      await _toucher(tester, 'bouton-enregistrer-parametres');
+      expect(params.enregistrements, 1);
+      expect(params.courant.delaiDetteJours, 10);
+    });
+
     testWidgets('enregistrement : confirmation, TVA décimale et nom mis à jour sur l\'accueil', (tester) async {
       final auth = FakeAuthRepository(sessionRole('proprietaire'));
       final params = FakeParametresRepository(

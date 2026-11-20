@@ -1,6 +1,6 @@
 # Plan de développement AfriStock — suivi d'avancement
 
-*Dernière mise à jour : 6 novembre 2026.*
+*Dernière mise à jour : 20 novembre 2026.*
 
 **Légende** : `[x]` fait, testé et documenté · `[ ]` à faire.
 Une exigence est **complète** quand elle existe dans l'API **et** dans l'application, avec tests automatiques et documentation. Quand il ne manque qu'une partie, la partie faite est cochée et le reste est listé à part, sur sa propre ligne.
@@ -104,6 +104,8 @@ Méthode à chaque sprint : migrations + API + écrans → tests automatiques (j
 - [ ] **Test manuel 6a par vous** → [TEST-SPRINT-6A](tests/TEST-SPRINT-6A.md)
 - [x] Durcissement : audit de sécurité, sauvegardes testées, performance → [détails](SECURITE-SAUVEGARDE-PERFORMANCE.md)
 - [ ] **Test manuel 6b par vous** → [TEST-SPRINT-6B](tests/TEST-SPRINT-6B.md)
+- [x] **Améliorations** : interface des maquettes, photos/logo, remise par ligne et paiement mixte, délai de dette, marges et caisse, journal d'activité, double authentification de la console, guide de déploiement
+- [ ] **Test manuel des améliorations par vous** → [TEST-AMELIORATIONS](tests/TEST-AMELIORATIONS.md)
 
 ---
 
@@ -112,12 +114,12 @@ Méthode à chaque sprint : migrations + API + écrans → tests automatiques (j
 
 | Élément | Exigence | Proposition |
 |---|---|---|
-| Photo du produit et logo de l'entreprise (même chantier : envoi et stockage de fichiers) | STK-01, PAR-01, VEN-04 | début du Sprint 4 ou du Sprint 5 |
-| Encaissements par période et par vendeur dans l'application | VEN-06 | Sprint 5 (rapports) |
-| Remise par ligne et paiement en plusieurs modes dans l'écran de vente (l'API les gère) | VEN-01, VEN-02 | à décider selon vos retours de test |
+| ~~Photo du produit et logo de l'entreprise~~ | STK-01, PAR-01, VEN-04 | **fait** → [fiche](fonctionnalites/MED-photos-et-logo.md) |
+| ~~Encaissements par période et par vendeur~~ | VEN-06 | **fait** (onglet Caisse) → [fiche](fonctionnalites/RAP-05-06-marges-et-cloture.md) |
+| ~~Remise par ligne et paiement en plusieurs modes~~ | VEN-01, VEN-02 | **fait** → [fiche](fonctionnalites/VEN-remise-et-paiement-mixte.md) |
 | Notifications push du téléphone (Firebase) | NOT-01 | dès que le projet Firebase existe |
 | Hors ligne : stock, clients, remboursements ; base Drift chiffrée | VEN-12 | après le pilote, selon les besoins constatés |
-| Journal d'activité consultable | UTI-05 (S) | Sprint 5 ou 6 |
+| ~~Journal d'activité consultable~~ | UTI-05 (S) | **fait** (écran Plus → Journal) → [fiche](fonctionnalites/JOU-journal-activite.md) |
 
 *Réglés le 7 novembre 2026 : mot de passe oublié (par e-mail), application en français et anglais. Réglés le 6 novembre 2026 : écran Équipe (UTI-04), écran Paramètres (PAR-01 à 03), filtre par catégorie (STK-06).*
 
@@ -129,7 +131,7 @@ Méthode à chaque sprint : migrations + API + écrans → tests automatiques (j
 ## Phases du projet (cahier des charges §9.1)
 - [x] 1. Analyse et cahier des charges
 - [x] 2. Modélisation UML *(diagrammes fournis ; ceux de séquence/déploiement datent de la v1, voir [ANALYSE](ANALYSE.md))*
-- [ ] 3. Maquettes *(non reçues : l'interface suit la charte du cahier des charges)*
+- [x] 3. Maquettes *(reçues après le Sprint 6 : l'interface reproduit vos maquettes, voir [DESIGN](DESIGN.md))*
 - [x] 4. Implémentation *(6 sprints terminés, en attente de vos validations 5c, 6a, 6b, 6c)*
 - [ ] 5. Tests de recette complets *(partie automatique faite : [RECETTE](RECETTE.md) ; reste votre recette manuelle)*
-- [ ] 6. Déploiement : API en production, publication Google Play / App Store, pilote avec les premières PME
+- [ ] 6. Déploiement : API en production, publication Google Play / App Store, pilote avec les premières PME *(guide écrit : [DEPLOIEMENT](DEPLOIEMENT.md) ; reste l'hébergement, le domaine, le compte Google Play, Firebase)*

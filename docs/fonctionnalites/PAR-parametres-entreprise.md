@@ -1,6 +1,6 @@
 # PAR-01 / PAR-02 / PAR-03 — Paramètres de l'entreprise
 
-**Priorité** : M · **Sprint** : 1 · **Statut** : implémenté (sans logo) · **Code** : `ParametreController`
+**Priorité** : M · **Sprint** : 1 · **Statut** : implémenté · **Code** : `ParametreController`
 
 ## Endpoints (permission `parametres.gerer`, donc propriétaire)
 - `GET /api/v1/parametres` → `{ entreprise{nom, adresse, telephone, niu, devise, logo}, parametres{taux_tva, prefixe_facture, modele_facture, mentions_legales, seuil_alerte_defaut} }`
@@ -14,7 +14,7 @@
 - `seuil_alerte_defaut` : valeur proposée à la création d'un produit (Sprint 2).
 
 ## Pas encore fait
-**Logo** (PAR-01) : l'upload sera ajouté avec la génération PDF au Sprint 3 (stockage fichiers nécessaire). Le champ `logo` existe déjà en base.
+**Logo** (PAR-01) : fait, voir [MED-photos-et-logo.md](MED-photos-et-logo.md).
 
 ## Tests
 `EmployesEtParametresTest` : modification, bornes de TVA, devise refusée, accès refusé à un vendeur, isolation entre entreprises.

@@ -24,6 +24,7 @@ class EquipePage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(context.t.reglagesEquipe)),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: null, // plusieurs boutons dans les onglets : pas d'étiquette d'animation commune
         key: const Key('bouton-nouvel-employe'),
         onPressed: () => _ouvrir(context),
         icon: const Icon(Icons.person_add_alt_1_rounded),

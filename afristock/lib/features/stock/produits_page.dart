@@ -73,6 +73,7 @@ class _ProduitsPageState extends ConsumerState<ProduitsPage> {
     return Scaffold(
       floatingActionButton: (session?.peut('stock.gerer') ?? false) && !filtre.archives
           ? FloatingActionButton.extended(
+            heroTag: null, // plusieurs boutons dans les onglets : pas d'étiquette d'animation commune
               key: const Key('bouton-entree-stock'),
               onPressed: () => _entreeDeStock(context),
               label: Text('+ ${context.t.produitsEntreeStock}'),

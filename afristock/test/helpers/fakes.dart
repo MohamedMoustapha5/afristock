@@ -15,6 +15,8 @@ import 'package:afristock/features/clients/clients_models.dart';
 import 'package:afristock/features/clients/clients_repository.dart';
 import 'package:afristock/features/equipe/equipe_models.dart';
 import 'package:afristock/features/equipe/equipe_repository.dart';
+import 'package:afristock/features/journal/journal_models.dart';
+import 'package:afristock/features/journal/journal_repository.dart';
 import 'package:afristock/features/parametres/parametres_repository.dart';
 import 'package:afristock/features/stock/models.dart';
 import 'package:afristock/features/stock/stock_repository.dart';
@@ -947,6 +949,7 @@ Future<void> lancerApp(
   required Session session,
   required FakeStockRepository stock,
   FakeEquipeRepository? equipe,
+  FakeJournalRepository? journal,
   FakeParametresRepository? parametres,
   FakeAuthRepository? auth,
   double largeur = 600,
@@ -984,6 +987,7 @@ Future<void> lancerApp(
       authRepositoryProvider.overrideWithValue(auth ?? FakeAuthRepository(session)),
       if (!depotsHorsLigne) stockRepositoryProvider.overrideWithValue(stock),
       equipeRepositoryProvider.overrideWithValue(equipe ?? FakeEquipeRepository()),
+      journalRepositoryProvider.overrideWithValue(journal ?? FakeJournalRepository(const [])),
       parametresRepositoryProvider.overrideWithValue(parametres ?? FakeParametresRepository()),
       if (!depotsHorsLigne) ventesRepositoryProvider.overrideWithValue(depotVentes),
       if (!depotsHorsLigne) clientsRepositoryProvider.overrideWithValue(depotClients),
@@ -1031,4 +1035,22 @@ Future<void> allerEncaisser(WidgetTester tester) async {
   await tester.pump();
   await tester.tap(find.byKey(const Key('bouton-voir-panier')));
   await tester.pumpAndSettle();
+}
+
+/// Journal d'activité factice : sert les entrées par pages de [parPage], comme l'API.
+class FakeJournalRepository implements JournalRepository {
+  FakeJournalRepository(this.entrees, {this.parPage = 30});
+
+  final List<EntreeJournal> entrees;
+  final int parPage;
+  final List<int> pagesDemandees = [];
+
+  @override
+  Future<PageJournal> page(int numero) async {
+    pagesDemandees.add(numero);
+    final derniere = entrees.isEmpty ? 1 : (entrees.length / parPage).ceil();
+    final debut = (numero - 1) * parPage;
+    final fin = (debut + parPage).clamp(0, entrees.length);
+    return PageJournal(entrees.sublist(debut.clamp(0, entrees.length), fin), page: numero, derniere: derniere);
+  }
 }

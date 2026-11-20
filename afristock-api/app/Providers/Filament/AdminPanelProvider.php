@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -29,6 +30,13 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->profile()
+            // Double authentification par application (Google Authenticator, Authy…) avec codes de secours.
+            // Facultative en développement ; obligatoire en production : sans elle, un mot de passe volé ouvre la console.
+            ->multiFactorAuthentication(
+                [AppAuthentication::make()->recoverable()],
+                isRequired: fn () => app()->isProduction(),
+            )
             ->brandName('AfriStock — Administration')
             ->brandLogo(fn () => view('filament.components.logo'))
             ->brandLogoHeight('2rem')

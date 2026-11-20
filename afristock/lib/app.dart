@@ -12,6 +12,7 @@ import 'features/auth/register_page.dart';
 import 'features/clients/client_fiche_page.dart';
 import 'features/clients/clients_page.dart';
 import 'features/equipe/equipe_page.dart';
+import 'features/journal/journal_page.dart';
 import 'features/home/app_shell.dart';
 import 'features/parametres/parametres_page.dart';
 import 'features/reglages/reglages_page.dart';
@@ -106,6 +107,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/notifications', builder: (_, _) => const NotificationsPage()),
       GoRoute(path: '/synchronisation', builder: (_, _) => const SynchronisationPage()),
       GoRoute(path: '/equipe', builder: (_, _) => const EquipePage()),
+      GoRoute(path: '/journal', builder: (_, _) => const JournalPage()),
       GoRoute(path: '/parametres', builder: (_, _) => const ParametresPage()),
       // Écrans plein écran (au-dessus de la barre de navigation). `nouveau` avant `:id`.
       GoRoute(path: '/produits/nouveau', builder: (_, _) => const ProduitFormPage()),
