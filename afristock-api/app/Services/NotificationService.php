@@ -2,16 +2,20 @@
 
 namespace App\Services;
 
+use App\Mail\RappelAbonnement;
+use App\Models\Abonnement;
 use App\Models\Dette;
+use App\Models\Entreprise;
 use App\Models\NotificationApp;
 use App\Models\Parametre;
 use App\Models\Produit;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 /**
- * Crée les notifications (NOT-01) : stock bas, rupture, dette échue.
+ * Crée les notifications (NOT-01) : stock bas, rupture, dette échue, fin d'abonnement proche.
  * Chaque destinataire reçoit sa propre ligne ; le texte est écrit par l'application dans sa langue.
  */
 class NotificationService
@@ -60,6 +64,61 @@ class NotificationService
 
         return $creees;
     }
+    /** Rappels avant la fin de l'abonnement : 7, 3 et 1 jour(s) avant, puis le dernier jour. */
+    public const PALIERS_ABONNEMENT = [7, 3, 1, 0];
+
+    /**
+     * Prévient le gérant de chaque entreprise dont l'abonnement (ou l'essai) se termine bientôt (tâche quotidienne) :
+     * une notification dans l'application et un e-mail s'il en a un. Chaque palier n'est envoyé qu'une fois par échéance,
+     * et une tâche manquée un jour est rattrapée le lendemain (on regarde le palier atteint, pas le jour exact).
+     * Retourne le nombre de notifications créées.
+     */
+    public function abonnementsBientotFinis(): int
+    {
+        $creees = 0;
+
+        Entreprise::query()->where('statut', '!=', 'suspendue')->orderBy('id')->each(function (Entreprise $entreprise) use (&$creees) {
+            $abonnement = $entreprise->abonnementCourant()?->load('plan');
+            if (! $abonnement || ! in_array($abonnement->statut, ['essai', 'actif', 'en_retard'], true)) {
+                return;
+            }
+
+            $jours = AbonnementService::joursRestants($abonnement);
+            if ($jours < 0 || $jours > max(self::PALIERS_ABONNEMENT)) {
+                return;
+            }
+            $palier = collect(self::PALIERS_ABONNEMENT)->filter(fn (int $p) => $p >= $jours)->min();
+
+            // La date de fin fait partie de la clé : après un renouvellement, la prochaine échéance a ses propres rappels.
+            $cle = 'abonnement:'.$abonnement->id.':'.$abonnement->date_fin->toDateString().':'.$palier;
+            $donnees = [
+                'plan' => $abonnement->plan->nom,
+                'statut' => $abonnement->statut,
+                'date_fin' => $abonnement->date_fin->toDateString(),
+                'jours' => $jours,
+            ];
+
+            $prevenus = $this->notifier($entreprise->id, ['parametres.gerer'], NotificationApp::ABONNEMENT_FIN, $cle, $donnees);
+            $creees += $prevenus->count();
+            $this->envoyerRappelParEmail($prevenus, $entreprise, $abonnement, $jours);
+        });
+
+        return $creees;
+    }
+
+    /** @param  Collection<int, User>  $destinataires */
+    private function envoyerRappelParEmail(Collection $destinataires, Entreprise $entreprise, Abonnement $abonnement, int $jours): void
+    {
+        foreach ($destinataires->filter(fn (User $u) => filled($u->email)) as $user) {
+            try {
+                Mail::to($user->email)->send(new RappelAbonnement($user->nom, $entreprise, $abonnement, $jours));
+            } catch (\Throwable $e) {
+                // Un serveur d'e-mail en panne ne doit pas priver les autres entreprises de leur rappel : la notification est déjà créée.
+                report($e);
+            }
+        }
+    }
+
     /** Supprime les notifications de plus de 90 jours. */
     public function purger(): int
     {
@@ -74,17 +133,23 @@ class NotificationService
      */
     private function envoyer(int $entrepriseId, array $permissions, string $type, string $cle, array $donnees): int
     {
-        $creees = 0;
+        return $this->notifier($entrepriseId, $permissions, $type, $cle, $donnees)->count();
+    }
 
-        foreach ($this->destinataires($entrepriseId, $permissions) as $user) {
-            $nouvelle = NotificationApp::query()->withoutGlobalScopes()->firstOrCreate(
+    /**
+     * Comme {@see envoyer()}, mais retourne les utilisateurs réellement notifiés cette fois-ci.
+     *
+     * @param  list<string>  $permissions
+     * @return Collection<int, User>
+     */
+    private function notifier(int $entrepriseId, array $permissions, string $type, string $cle, array $donnees): Collection
+    {
+        return $this->destinataires($entrepriseId, $permissions)
+            ->filter(fn (User $user) => NotificationApp::query()->withoutGlobalScopes()->firstOrCreate(
                 ['user_id' => $user->id, 'cle' => $cle],
                 ['entreprise_id' => $entrepriseId, 'type' => $type, 'donnees' => $donnees],
-            );
-            $creees += $nouvelle->wasRecentlyCreated ? 1 : 0;
-        }
-
-        return $creees;
+            )->wasRecentlyCreated)
+            ->values();
     }
 
     /** @return Collection<int, User> */

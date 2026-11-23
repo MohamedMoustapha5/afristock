@@ -7,7 +7,7 @@ import 'token_storage.dart';
 
 /// Erreur renvoyée par l'API, déjà traduite en message affichable.
 class ApiException implements Exception {
-  ApiException(this.message, {this.status, this.code, this.fieldErrors = const {}, this.reseau = false});
+  ApiException(this.message, {this.status, this.code, this.fieldErrors = const {}, this.reseau = false, this.donnees});
 
   final String message;
   final int? status;
@@ -22,8 +22,15 @@ class ApiException implements Exception {
   /// et peut être rejouée plus tard. C'est ce qui déclenche le mode hors-ligne.
   final bool reseau;
 
+  /// Corps complet de la réponse d'erreur, pour les refus qui apportent plus qu'un message
+  /// (abonnement expiré : plans et façon de payer).
+  final Map<String, dynamic>? donnees;
+
   /// Le jeton n'est plus valable ou le compte n'a plus accès : il faut se reconnecter.
   bool get sessionInvalide => status == 401 || code == 'compte_inactif';
+
+  /// Accès refusé parce que l'abonnement a expiré : seul refus que l'entreprise peut lever elle-même, en payant.
+  bool get abonnementExpire => donnees?['motif'] == 'abonnement_expire' && donnees?['abonnement'] is Map;
 
   factory ApiException.fromDio(DioException e) {
     final data = e.response?.data;
@@ -47,6 +54,7 @@ class ApiException implements Exception {
       status: e.response?.statusCode,
       code: data is Map ? data['code'] as String? : null,
       fieldErrors: champs,
+      donnees: data is Map ? Map<String, dynamic>.from(data) : null,
     );
   }
 

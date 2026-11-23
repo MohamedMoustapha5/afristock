@@ -39,4 +39,16 @@ class Entreprise extends Model
     {
         return $this->statut === 'suspendue';
     }
+
+    /** Référence que l'entreprise indique en payant son abonnement : elle permet de retrouver qui a payé. */
+    public function referencePaiement(): string
+    {
+        return sprintf('AFS-%05d', $this->id);
+    }
+
+    /** Inverse de {@see referencePaiement()} : « AFS-00042 », « afs42 » ou « 42 » donnent 42. */
+    public static function idDepuisReference(string $saisie): ?int
+    {
+        return preg_match('/^\s*(?:afs[\s-]*)?0*(\d{1,9})\s*$/i', $saisie, $m) ? (int) $m[1] : null;
+    }
 }

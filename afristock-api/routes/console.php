@@ -8,6 +8,7 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-// Notifications : dettes échues chaque matin (heure du Cameroun), purge des anciennes notifications chaque nuit.
+// Notifications : dettes échues et fins d'abonnement chaque matin (heure du Cameroun), purge des anciennes notifications chaque nuit.
 Schedule::command('afristock:dettes-echues')->dailyAt('08:00')->timezone('Africa/Douala');
+Schedule::command('afristock:rappels-abonnement')->dailyAt('08:05')->timezone('Africa/Douala');
 Schedule::command('afristock:purger-notifications')->dailyAt('03:00')->timezone('Africa/Douala');

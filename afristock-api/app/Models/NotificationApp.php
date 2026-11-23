@@ -15,6 +15,7 @@ class NotificationApp extends Model
     public const RUPTURE = 'rupture';
     public const STOCK_BAS = 'stock_bas';
     public const DETTE_ECHUE = 'dette_echue';
+    public const ABONNEMENT_FIN = 'abonnement_fin';
 
     protected $table = 'notifications_app';
 

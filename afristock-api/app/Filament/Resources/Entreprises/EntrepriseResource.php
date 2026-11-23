@@ -69,7 +69,12 @@ class EntrepriseResource extends Resource
             ->defaultSort('created_at', 'desc')
             ->searchPlaceholder('Rechercher une entreprise')
             ->columns([
-                TextColumn::make('nom')->label('Entreprise')->searchable()->sortable()->weight('bold'),
+                // Sous le nom : la référence que l'entreprise indique en payant (AFS-00042). La recherche accepte l'un ou l'autre.
+                TextColumn::make('nom')->label('Entreprise')->sortable()->weight('bold')
+                    ->description(fn (Entreprise $e) => $e->referencePaiement())
+                    ->searchable(query: fn (Builder $query, string $search) => $query->where(fn (Builder $q) => $q
+                        ->whereRaw('LOWER(nom) LIKE ?', ['%'.mb_strtolower($search).'%'])
+                        ->when(Entreprise::idDepuisReference($search), fn (Builder $q, int $id) => $q->orWhere('id', $id)))),
                 TextColumn::make('adresse')->label('Ville')->placeholder('—')->limit(24),
                 TextColumn::make('plan')->label('Plan')
                     ->state(fn (Entreprise $e) => $e->abonnementCourant()?->plan?->nom ?? '—'),

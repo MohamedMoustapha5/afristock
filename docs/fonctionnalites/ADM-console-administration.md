@@ -29,7 +29,8 @@ Menu **Plans d'abonnement** : créer et modifier les plans : nom, prix mensuel, 
 Entreprises actives et suspendues, abonnements payants et essais en cours, abonnements qui expirent sous 7 jours, nombre et montant des ventes des 30 derniers jours (toutes entreprises).
 
 ## Pas encore fait
-Facturation et encaissement des abonnements (les paiements se notent à la main) ; envoi d'e-mails de relance avant expiration ; consultation du détail des utilisateurs d'une entreprise ; authentification à deux facteurs de la console (à activer avant la mise en production : Filament la propose).
+Encaissement automatique des abonnements : les numéros MoMo/Orange Money, la référence `AFS-…` et les rappels existent, mais la vérification du paiement et la prolongation restent manuelles ([fiche](ABO-paiement-abonnement.md)). Facture d'abonnement ; consultation du détail des utilisateurs d'une entreprise.
+*(Fait depuis : rappels par e-mail et notification avant expiration ; double authentification de la console, obligatoire en production.)*
 
 ## Tests
 `ConsoleAdminTest` (23 tests) : accès (connexion, compte d'entreprise refusé, administrateur désactivé, administrateur sans accès à l'API), liste et recherche, suspension et réactivation avec effet immédiat sur l'API, journal, absence de suppression, changement de plan et limites appliquées, abonnement expiré, validation, plans (création, code unique et non modifiable, suppression interdite), durée de l'essai, tableau de bord, commande de création d'administrateur.

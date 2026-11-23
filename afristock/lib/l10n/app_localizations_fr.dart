@@ -9,6 +9,153 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String abonnementCopie(String valeur) {
+    return '$valeur copié';
+  }
+
+  @override
+  String get abonnementCopier => 'Copier';
+
+  @override
+  String get abonnementEnvoyerWhatsapp => 'Envoyer sur WhatsApp';
+
+  @override
+  String get abonnementEtape1 =>
+      'Envoyez le montant du plan choisi à l\'un de ces numéros :';
+
+  @override
+  String abonnementEtape1Montant(String montant, String plan) {
+    return 'Envoyez $montant (plan $plan) à l\'un de ces numéros :';
+  }
+
+  @override
+  String get abonnementEtape2 =>
+      'Indiquez cette référence dans le message du transfert :';
+
+  @override
+  String get abonnementEtape3 => 'Envoyez la capture du paiement par WhatsApp.';
+
+  @override
+  String get abonnementEtape3SansWhatsapp =>
+      'Gardez la capture du paiement : elle sert de preuve.';
+
+  @override
+  String get abonnementEtape4 =>
+      'Votre abonnement est prolongé dès que le paiement est vérifié.';
+
+  @override
+  String get abonnementExpireMessage =>
+      'Vos données sont conservées. Payez votre abonnement ci-dessous : l\'accès revient dès que le paiement est vérifié.';
+
+  @override
+  String get abonnementExpireTitre => 'Abonnement expiré';
+
+  @override
+  String abonnementMessageWhatsapp(
+    String entreprise,
+    String reference,
+    String plan,
+  ) {
+    return 'Bonjour, voici mon paiement d\'abonnement AfriStock.\nEntreprise : $entreprise\nRéférence : $reference\nPlan : $plan';
+  }
+
+  @override
+  String abonnementParMois(String montant) {
+    return '$montant / mois';
+  }
+
+  @override
+  String get abonnementPasDeMoyen =>
+      'Les numéros de paiement ne sont pas encore renseignés. Contactez l\'équipe AfriStock pour renouveler votre abonnement.';
+
+  @override
+  String get abonnementPasDeMoyenTitre => 'Paiement bientôt disponible';
+
+  @override
+  String get abonnementPayerTitre => 'Comment payer';
+
+  @override
+  String get abonnementPlanActuel => 'Actuel';
+
+  @override
+  String get abonnementPlansTitre => 'Choisissez votre plan';
+
+  @override
+  String get abonnementPrixSurDemande => 'Prix sur demande';
+
+  @override
+  String abonnementProduits(String n) {
+    return '$n produits';
+  }
+
+  @override
+  String get abonnementProduitsIllimites => 'Produits illimités';
+
+  @override
+  String get abonnementReference => 'Votre référence';
+
+  @override
+  String get abonnementRetourConnexion => 'Retour à la connexion';
+
+  @override
+  String get abonnementStatutEnRetard => 'En retard de paiement';
+
+  @override
+  String get abonnementStatutExpire => 'Expiré';
+
+  @override
+  String abonnementTermineLe(String date) {
+    return 'Terminé le $date';
+  }
+
+  @override
+  String get abonnementTitre => 'Mon abonnement';
+
+  @override
+  String abonnementTitulaire(String nom) {
+    return 'Au nom de $nom';
+  }
+
+  @override
+  String abonnementUtilisateurs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n utilisateurs',
+      one: '1 utilisateur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get abonnementUtilisateursIllimites => 'Utilisateurs illimités';
+
+  @override
+  String abonnementValableJusquau(String date) {
+    return 'Valable jusqu\'au $date';
+  }
+
+  @override
+  String abonnementWhatsappImpossible(String numero) {
+    return 'WhatsApp n\'a pas pu s\'ouvrir. Écrivez au $numero.';
+  }
+
+  @override
+  String accueilAbonnementFin(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Votre abonnement se termine dans $n jours.',
+      one: 'Votre abonnement se termine demain.',
+      zero: 'Votre abonnement se termine aujourd\'hui.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accueilRenouveler => 'Renouveler';
+
+  @override
   String get ajusterCasse => 'Casse';
 
   @override
@@ -79,6 +226,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get boutonEssaiGratuit => 'Démarrer l\'essai gratuit';
+
+  @override
+  String get boutonRenouveler => 'Renouveler mon abonnement';
 
   @override
   String get boutonSeConnecter => 'Se connecter';
@@ -833,6 +983,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get notifALinstant => 'À l\'instant';
 
   @override
+  String notifAbonnementFin(int jours, String plan, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      jours,
+      locale: localeName,
+      other: 'Votre abonnement $plan se termine dans $jours jours, le $date.',
+      one: 'Votre abonnement $plan se termine demain.',
+      zero: 'Votre abonnement $plan se termine aujourd\'hui.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get notifAucune => 'Aucune notification';
 
   @override
@@ -877,6 +1039,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notifTitre => 'Notifications';
+
+  @override
+  String get notifTitreAbonnement => 'Fin d\'abonnement';
 
   @override
   String get notifTitreDette => 'Dette échue';

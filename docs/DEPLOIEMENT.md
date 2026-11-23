@@ -213,7 +213,7 @@ Fiche du magasin (nom, description, captures d'écran, icône), politique de con
 - [ ] HTTPS actif, `ping` répond, HTTP redirigé vers HTTPS
 - [ ] Mot de passe PostgreSQL fort, base non exposée (`ufw status`)
 - [ ] Administrateur créé, **2FA activée**, aucun compte `@afristock.test`
-- [ ] Plans d'abonnement présents (console → Plans et abonnements)
+- [ ] Plans d'abonnement présents **avec leurs prix**, et **moyens de paiement** renseignés (console → Plans et abonnements → Moyens de paiement)
 - [ ] Un e-mail « mot de passe oublié » arrive réellement
 - [ ] `schedule:run` dans le cron
 - [ ] Sauvegarde nocturne **hors serveur** (base **et** `storage/app/private`), restauration testée
@@ -224,6 +224,5 @@ Fiche du magasin (nom, description, captures d'écran, icône), politique de con
 ## 10. Ce qui n'existe pas encore (à connaître)
 
 - **Notifications push** (Firebase) : les notifications sont visibles dans l'application mais ne s'affichent pas téléphone verrouillé.
-- **Rappel d'abonnement** : le bouton « Relancer » de la console ouvre la modification d'abonnement ; il n'envoie pas de message au client.
-- **Paiement en ligne de l'abonnement** (MTN MoMo / Orange Money) : les abonnements se gèrent à la main depuis la console.
+- **Paiement automatique de l'abonnement** : l'entreprise paie par MoMo / Orange Money aux numéros affichés dans l'application et reçoit des rappels avant l'échéance, mais c'est vous qui vérifiez le paiement et prolongez l'abonnement dans la console ([fiche](fonctionnalites/ABO-paiement-abonnement.md)). Le bouton « Relancer » de la console ouvre la modification d'abonnement ; il n'envoie pas de message.
 - **Version iOS / App Store** : non préparée (nécessite un Mac et un compte Apple Developer).

@@ -55,8 +55,9 @@ class AuthController extends Controller
             return response()->json(['message' => __('Identifiants invalides.'), 'code' => 'identifiants_invalides'], 401);
         }
 
-        if ($motif = EnsureCompteActif::motifRefus($user)) {
-            return response()->json(['message' => $motif, 'code' => 'compte_inactif'], 403);
+        // Mot de passe juste mais accès refusé : si c'est l'abonnement, la réponse explique comment le renouveler.
+        if ($refus = EnsureCompteActif::reponseRefus($user)) {
+            return $refus;
         }
 
         $user->forceFill(['derniere_connexion' => now()])->save();

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
+import '../abonnement/abonnement_page.dart' show BandeauFinAbonnement;
 import '../auth/session.dart';
 import '../clients/clients_repository.dart';
 import '../dashboard/dashboard_repository.dart';
@@ -27,6 +28,9 @@ class HomePage extends ConsumerWidget {
     final voitStock = session.peut('produits.voir') || session.peut('produits.gerer');
     final peutVendre = session.peut('ventes.creer');
     final voitVentes = session.peut('ventes.voir') || session.peut('rapports.voir');
+    // Le gérant (celui qui paie) est prévenu les 7 derniers jours de l'abonnement ou de l'essai.
+    final jours = session.joursRestants();
+    final finAbonnement = session.peut('parametres.gerer') && jours != null && jours >= 0 && jours <= 7 ? jours : null;
 
     void ouvrirProduits({String? etat}) {
       ref.read(filtreProduitsProvider.notifier).definir(FiltreProduits(etat: etat));
@@ -64,6 +68,7 @@ class HomePage extends ConsumerWidget {
                     children: [
                       _EnTete(session: session),
                       const SizedBox(height: Espace.l),
+                      if (finAbonnement != null) ...[BandeauFinAbonnement(jours: finAbonnement), const SizedBox(height: Espace.m)],
                       if (voitVentes)
                         DashboardSection(
                           milieu: milieu,

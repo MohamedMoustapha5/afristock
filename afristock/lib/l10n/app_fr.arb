@@ -1,5 +1,125 @@
 {
     "@@locale": "fr",
+    "abonnementCopie": "{valeur} copié",
+    "@abonnementCopie": {
+        "placeholders": {
+            "valeur": {
+                "type": "String"
+            }
+        }
+    },
+    "abonnementCopier": "Copier",
+    "abonnementEnvoyerWhatsapp": "Envoyer sur WhatsApp",
+    "abonnementEtape1": "Envoyez le montant du plan choisi à l'un de ces numéros :",
+    "abonnementEtape1Montant": "Envoyez {montant} (plan {plan}) à l'un de ces numéros :",
+    "@abonnementEtape1Montant": {
+        "placeholders": {
+            "montant": {
+                "type": "String"
+            },
+            "plan": {
+                "type": "String"
+            }
+        }
+    },
+    "abonnementEtape2": "Indiquez cette référence dans le message du transfert :",
+    "abonnementEtape3": "Envoyez la capture du paiement par WhatsApp.",
+    "abonnementEtape3SansWhatsapp": "Gardez la capture du paiement : elle sert de preuve.",
+    "abonnementEtape4": "Votre abonnement est prolongé dès que le paiement est vérifié.",
+    "abonnementExpireMessage": "Vos données sont conservées. Payez votre abonnement ci-dessous : l'accès revient dès que le paiement est vérifié.",
+    "abonnementExpireTitre": "Abonnement expiré",
+    "abonnementMessageWhatsapp": "Bonjour, voici mon paiement d'abonnement AfriStock.\nEntreprise : {entreprise}\nRéférence : {reference}\nPlan : {plan}",
+    "@abonnementMessageWhatsapp": {
+        "placeholders": {
+            "entreprise": {
+                "type": "String"
+            },
+            "reference": {
+                "type": "String"
+            },
+            "plan": {
+                "type": "String"
+            }
+        }
+    },
+    "abonnementParMois": "{montant} / mois",
+    "@abonnementParMois": {
+        "placeholders": {
+            "montant": {
+                "type": "String"
+            }
+        }
+    },
+    "abonnementPasDeMoyen": "Les numéros de paiement ne sont pas encore renseignés. Contactez l'équipe AfriStock pour renouveler votre abonnement.",
+    "abonnementPasDeMoyenTitre": "Paiement bientôt disponible",
+    "abonnementPayerTitre": "Comment payer",
+    "abonnementPlanActuel": "Actuel",
+    "abonnementPlansTitre": "Choisissez votre plan",
+    "abonnementPrixSurDemande": "Prix sur demande",
+    "abonnementProduits": "{n} produits",
+    "@abonnementProduits": {
+        "placeholders": {
+            "n": {
+                "type": "String"
+            }
+        }
+    },
+    "abonnementProduitsIllimites": "Produits illimités",
+    "abonnementReference": "Votre référence",
+    "abonnementRetourConnexion": "Retour à la connexion",
+    "abonnementStatutEnRetard": "En retard de paiement",
+    "abonnementStatutExpire": "Expiré",
+    "abonnementTermineLe": "Terminé le {date}",
+    "@abonnementTermineLe": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "abonnementTitre": "Mon abonnement",
+    "abonnementTitulaire": "Au nom de {nom}",
+    "@abonnementTitulaire": {
+        "placeholders": {
+            "nom": {
+                "type": "String"
+            }
+        }
+    },
+    "abonnementUtilisateurs": "{n, plural, =1{1 utilisateur} other{{n} utilisateurs}}",
+    "@abonnementUtilisateurs": {
+        "placeholders": {
+            "n": {
+                "type": "int"
+            }
+        }
+    },
+    "abonnementUtilisateursIllimites": "Utilisateurs illimités",
+    "abonnementValableJusquau": "Valable jusqu'au {date}",
+    "@abonnementValableJusquau": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "abonnementWhatsappImpossible": "WhatsApp n'a pas pu s'ouvrir. Écrivez au {numero}.",
+    "@abonnementWhatsappImpossible": {
+        "placeholders": {
+            "numero": {
+                "type": "String"
+            }
+        }
+    },
+    "accueilAbonnementFin": "{n, plural, =0{Votre abonnement se termine aujourd'hui.} =1{Votre abonnement se termine demain.} other{Votre abonnement se termine dans {n} jours.}}",
+    "@accueilAbonnementFin": {
+        "placeholders": {
+            "n": {
+                "type": "int"
+            }
+        }
+    },
+    "accueilRenouveler": "Renouveler",
     "ajusterCasse": "Casse",
     "ajusterEnregistrer": "Enregistrer l'ajustement",
     "ajusterInventaire": "Inventaire",
@@ -41,6 +161,7 @@
     "boutonCreerEntreprise": "Créer mon entreprise",
     "boutonDejaUnCompte": "J'ai déjà un compte",
     "boutonEssaiGratuit": "Démarrer l'essai gratuit",
+    "boutonRenouveler": "Renouveler mon abonnement",
     "boutonSeConnecter": "Se connecter",
     "caisseAjouterPanier": "Ajouter au panier",
     "caisseAucunProduit": "Aucun produit à vendre.",
@@ -491,6 +612,20 @@
     "navReglages": "Plus",
     "navVentes": "Ventes",
     "notifALinstant": "À l'instant",
+    "notifAbonnementFin": "{jours, plural, =0{Votre abonnement {plan} se termine aujourd'hui.} =1{Votre abonnement {plan} se termine demain.} other{Votre abonnement {plan} se termine dans {jours} jours, le {date}.}}",
+    "@notifAbonnementFin": {
+        "placeholders": {
+            "jours": {
+                "type": "int"
+            },
+            "plan": {
+                "type": "String"
+            },
+            "date": {
+                "type": "String"
+            }
+        }
+    },
     "notifAucune": "Aucune notification",
     "notifAucuneAide": "Les ruptures, les stocks bas et les dettes échues apparaîtront ici.",
     "notifDetteEchue": "{client} doit encore {montant} (facture {numero}) depuis {jours, plural, =1{1 jour} other{{jours} jours}}.",
@@ -546,6 +681,7 @@
         }
     },
     "notifTitre": "Notifications",
+    "notifTitreAbonnement": "Fin d'abonnement",
     "notifTitreDette": "Dette échue",
     "notifTitreRupture": "Rupture de stock",
     "notifTitreStockBas": "Stock bas",

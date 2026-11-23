@@ -120,5 +120,15 @@
     "Valeur": "Value",
     "Ventes à crédit (reste à payer)": "Credit sales (balance due)",
     "Ventes annulées": "Cancelled sales",
-    "Encaissements par mode de paiement": "Collections by payment method"
+    "Encaissements par mode de paiement": "Collections by payment method",
+    "Votre abonnement AfriStock se termine aujourd'hui": "Your AfriStock subscription ends today",
+    "{1} Votre abonnement AfriStock se termine demain|[2,*] Votre abonnement AfriStock se termine dans :jours jours": "{1} Your AfriStock subscription ends tomorrow|[2,*] Your AfriStock subscription ends in :jours days",
+    "L'abonnement « :plan » de :entreprise se termine aujourd'hui (:date).": "The \":plan\" subscription of :entreprise ends today (:date).",
+    "L'abonnement « :plan » de :entreprise se termine le :date, dans :jours jour(s).": "The \":plan\" subscription of :entreprise ends on :date, in :jours day(s).",
+    "Après cette date, votre équipe ne pourra plus se connecter. Vos données restent conservées.": "After this date, your team will no longer be able to sign in. Your data is kept.",
+    "Pour renouveler": "To renew",
+    "Envoyez le montant de votre plan :": "Send the amount of your plan:",
+    "Indiquez votre référence :": "Include your reference:",
+    "Envoyez la capture du paiement par WhatsApp au :numero.": "Send the payment screenshot by WhatsApp to :numero.",
+    "Les plans et les numéros sont aussi dans l'application : Réglages → Abonnement.": "Plans and numbers are also in the app: Settings → Subscription."
 }

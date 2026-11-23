@@ -42,6 +42,12 @@ int? parseMontant(String texte) {
   return int.tryParse(propre);
 }
 
+/// « 05/11/2026 »
+String formatDate(DateTime d) {
+  String deux(int n) => n.toString().padLeft(2, '0');
+  return '${deux(d.day)}/${deux(d.month)}/${d.year}';
+}
+
 /// « 05/11/2026 14:30 »
 String formatDateHeure(DateTime d) {
   String deux(int n) => n.toString().padLeft(2, '0');

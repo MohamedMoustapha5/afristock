@@ -57,6 +57,7 @@ class NotificationsPage extends ConsumerWidget {
     final destination = switch (n.type) {
       TypeNotification.rupture || TypeNotification.stockBas => n.produitId == null ? null : '/produits/${n.produitId}',
       TypeNotification.detteEchue => n.clientId == null ? null : '/clients/${n.clientId}',
+      TypeNotification.abonnementFin => '/abonnement',
       TypeNotification.inconnu => null,
     };
     if (!n.lue) {
@@ -149,6 +150,12 @@ class _Carte extends StatelessWidget {
           Couleurs.attention,
           t.notifTitreDette,
           t.notifDetteEchue(n.client, formatFcfa(n.montant), n.numero, n.jours)
+        ),
+      TypeNotification.abonnementFin => (
+          Icons.workspace_premium_outlined,
+          Couleurs.attention,
+          t.notifTitreAbonnement,
+          t.notifAbonnementFin(n.jours, n.plan, n.dateFin == null ? '' : formatDate(n.dateFin!))
         ),
       TypeNotification.inconnu => (Icons.notifications_none_rounded, Couleurs.texteSecondaire, t.notifTitre, ''),
     };

@@ -114,7 +114,7 @@ class ReglagesPage extends ConsumerWidget {
         key: const Key('reglage-abonnement'),
         titre: context.t.reglagesAbonnement,
         sousTitre: context.t.reglagesAbonnementSous,
-        onTap: () => _voirAbonnement(context, session),
+        onTap: () => context.push('/abonnement'),
       ),
       if (peut('utilisateurs.gerer'))
         _Entree(
@@ -186,23 +186,6 @@ class ReglagesPage extends ConsumerWidget {
     );
   }
 
-  void _voirAbonnement(BuildContext context, Session? session) {
-    final jours = session?.joursRestants();
-    showDialog<void>(
-      context: context,
-      builder: (dialogue) => AlertDialog(
-        title: Text(session?.abonnementPlan ?? context.t.homeAucunAbonnement),
-        content: Text(
-          jours == null
-              ? context.t.homeStatut(session?.abonnementStatut ?? '—')
-              : jours <= 0
-                  ? context.t.homeSeTermineAujourdhui
-                  : context.t.homeEncoreJours(jours),
-        ),
-        actions: [TextButton(onPressed: () => Navigator.pop(dialogue), child: Text(context.t.communFermer))],
-      ),
-    );
-  }
 }
 
 /// Carte du haut : logo, nom, adresse et statut de l'abonnement.

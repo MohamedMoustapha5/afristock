@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/api_client.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
+import '../abonnement/abonnement_models.dart';
 import 'auth_controller.dart';
 import 'widgets/auth_scaffold.dart';
 import '../../core/langue.dart';
@@ -24,6 +25,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   bool _enCours = false;
   String? _erreur;
 
+  /// Abonnement expiré : de quoi payer, joint au refus de connexion.
+  InfosAbonnement? _renouvellement;
+
   @override
   void dispose() {
     _identifiant.dispose();
@@ -36,6 +40,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     setState(() {
       _enCours = true;
       _erreur = null;
+      _renouvellement = null;
     });
 
     try {
@@ -44,7 +49,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           .login(_identifiant.text, _password.text);
       // Le routeur redirige vers l'accueil dès que la session est ouverte.
     } on ApiException catch (e) {
-      if (mounted) setState(() => _erreur = e.message);
+      if (mounted) {
+        setState(() {
+          _erreur = e.message;
+          _renouvellement = e.abonnementExpire ? InfosAbonnement.fromJson(e.donnees!['abonnement'] as Map<String, dynamic>) : null;
+        });
+      }
     } finally {
       if (mounted) setState(() => _enCours = false);
     }
@@ -116,6 +126,15 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               ),
               const SizedBox(height: 4),
               if (_erreur != null) MessageErreur(_erreur!),
+              if (_renouvellement != null) ...[
+                FilledButton.icon(
+                  key: const Key('bouton-renouveler'),
+                  onPressed: () => context.push('/abonnement-expire', extra: _renouvellement),
+                  icon: const Icon(Icons.workspace_premium_outlined),
+                  label: Text(context.t.boutonRenouveler),
+                ),
+                const SizedBox(height: Espace.s),
+              ],
               FilledButton(
                 key: const Key('bouton-connexion'),
                 onPressed: _enCours ? null : _valider,

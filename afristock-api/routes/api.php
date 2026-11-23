@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AbonnementController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategorieController;
 use App\Http\Controllers\Api\V1\ClientController;
@@ -31,6 +32,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::get('/entreprise/logo', [ImageController::class, 'logo']);   // tous les rôles : le logo figure sur les écrans
+        Route::get('/abonnement', [AbonnementController::class, 'show']);  // tous les rôles : un employé peut prévenir le gérant
 
         Route::middleware('permission:parametres.gerer')->group(function () {
             Route::get('/parametres', [ParametreController::class, 'show']);

@@ -98,6 +98,214 @@ abstract class AppLocalizations {
     Locale('fr'),
   ];
 
+  /// No description provided for @abonnementCopie.
+  ///
+  /// In fr, this message translates to:
+  /// **'{valeur} copié'**
+  String abonnementCopie(String valeur);
+
+  /// No description provided for @abonnementCopier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier'**
+  String get abonnementCopier;
+
+  /// No description provided for @abonnementEnvoyerWhatsapp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer sur WhatsApp'**
+  String get abonnementEnvoyerWhatsapp;
+
+  /// No description provided for @abonnementEtape1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyez le montant du plan choisi à l\'un de ces numéros :'**
+  String get abonnementEtape1;
+
+  /// No description provided for @abonnementEtape1Montant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyez {montant} (plan {plan}) à l\'un de ces numéros :'**
+  String abonnementEtape1Montant(String montant, String plan);
+
+  /// No description provided for @abonnementEtape2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez cette référence dans le message du transfert :'**
+  String get abonnementEtape2;
+
+  /// No description provided for @abonnementEtape3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyez la capture du paiement par WhatsApp.'**
+  String get abonnementEtape3;
+
+  /// No description provided for @abonnementEtape3SansWhatsapp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gardez la capture du paiement : elle sert de preuve.'**
+  String get abonnementEtape3SansWhatsapp;
+
+  /// No description provided for @abonnementEtape4.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre abonnement est prolongé dès que le paiement est vérifié.'**
+  String get abonnementEtape4;
+
+  /// No description provided for @abonnementExpireMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos données sont conservées. Payez votre abonnement ci-dessous : l\'accès revient dès que le paiement est vérifié.'**
+  String get abonnementExpireMessage;
+
+  /// No description provided for @abonnementExpireTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abonnement expiré'**
+  String get abonnementExpireTitre;
+
+  /// No description provided for @abonnementMessageWhatsapp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour, voici mon paiement d\'abonnement AfriStock.\nEntreprise : {entreprise}\nRéférence : {reference}\nPlan : {plan}'**
+  String abonnementMessageWhatsapp(
+    String entreprise,
+    String reference,
+    String plan,
+  );
+
+  /// No description provided for @abonnementParMois.
+  ///
+  /// In fr, this message translates to:
+  /// **'{montant} / mois'**
+  String abonnementParMois(String montant);
+
+  /// No description provided for @abonnementPasDeMoyen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les numéros de paiement ne sont pas encore renseignés. Contactez l\'équipe AfriStock pour renouveler votre abonnement.'**
+  String get abonnementPasDeMoyen;
+
+  /// No description provided for @abonnementPasDeMoyenTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement bientôt disponible'**
+  String get abonnementPasDeMoyenTitre;
+
+  /// No description provided for @abonnementPayerTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment payer'**
+  String get abonnementPayerTitre;
+
+  /// No description provided for @abonnementPlanActuel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actuel'**
+  String get abonnementPlanActuel;
+
+  /// No description provided for @abonnementPlansTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez votre plan'**
+  String get abonnementPlansTitre;
+
+  /// No description provided for @abonnementPrixSurDemande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix sur demande'**
+  String get abonnementPrixSurDemande;
+
+  /// No description provided for @abonnementProduits.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} produits'**
+  String abonnementProduits(String n);
+
+  /// No description provided for @abonnementProduitsIllimites.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produits illimités'**
+  String get abonnementProduitsIllimites;
+
+  /// No description provided for @abonnementReference.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre référence'**
+  String get abonnementReference;
+
+  /// No description provided for @abonnementRetourConnexion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour à la connexion'**
+  String get abonnementRetourConnexion;
+
+  /// No description provided for @abonnementStatutEnRetard.
+  ///
+  /// In fr, this message translates to:
+  /// **'En retard de paiement'**
+  String get abonnementStatutEnRetard;
+
+  /// No description provided for @abonnementStatutExpire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expiré'**
+  String get abonnementStatutExpire;
+
+  /// No description provided for @abonnementTermineLe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé le {date}'**
+  String abonnementTermineLe(String date);
+
+  /// No description provided for @abonnementTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon abonnement'**
+  String get abonnementTitre;
+
+  /// No description provided for @abonnementTitulaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au nom de {nom}'**
+  String abonnementTitulaire(String nom);
+
+  /// No description provided for @abonnementUtilisateurs.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{1 utilisateur} other{{n} utilisateurs}}'**
+  String abonnementUtilisateurs(int n);
+
+  /// No description provided for @abonnementUtilisateursIllimites.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisateurs illimités'**
+  String get abonnementUtilisateursIllimites;
+
+  /// No description provided for @abonnementValableJusquau.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valable jusqu\'au {date}'**
+  String abonnementValableJusquau(String date);
+
+  /// No description provided for @abonnementWhatsappImpossible.
+  ///
+  /// In fr, this message translates to:
+  /// **'WhatsApp n\'a pas pu s\'ouvrir. Écrivez au {numero}.'**
+  String abonnementWhatsappImpossible(String numero);
+
+  /// No description provided for @accueilAbonnementFin.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =0{Votre abonnement se termine aujourd\'hui.} =1{Votre abonnement se termine demain.} other{Votre abonnement se termine dans {n} jours.}}'**
+  String accueilAbonnementFin(int n);
+
+  /// No description provided for @accueilRenouveler.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renouveler'**
+  String get accueilRenouveler;
+
   /// No description provided for @ajusterCasse.
   ///
   /// In fr, this message translates to:
@@ -217,6 +425,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Démarrer l\'essai gratuit'**
   String get boutonEssaiGratuit;
+
+  /// No description provided for @boutonRenouveler.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renouveler mon abonnement'**
+  String get boutonRenouveler;
 
   /// No description provided for @boutonSeConnecter.
   ///
@@ -1508,6 +1722,12 @@ abstract class AppLocalizations {
   /// **'À l\'instant'**
   String get notifALinstant;
 
+  /// No description provided for @notifAbonnementFin.
+  ///
+  /// In fr, this message translates to:
+  /// **'{jours, plural, =0{Votre abonnement {plan} se termine aujourd\'hui.} =1{Votre abonnement {plan} se termine demain.} other{Votre abonnement {plan} se termine dans {jours} jours, le {date}.}}'**
+  String notifAbonnementFin(int jours, String plan, String date);
+
   /// No description provided for @notifAucune.
   ///
   /// In fr, this message translates to:
@@ -1560,6 +1780,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Notifications'**
   String get notifTitre;
+
+  /// No description provided for @notifTitreAbonnement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fin d\'abonnement'**
+  String get notifTitreAbonnement;
 
   /// No description provided for @notifTitreDette.
   ///

@@ -4,6 +4,7 @@ enum TypeNotification {
   rupture('rupture'),
   stockBas('stock_bas'),
   detteEchue('dette_echue'),
+  abonnementFin('abonnement_fin'),
   inconnu('');
 
   const TypeNotification(this.code);
@@ -42,6 +43,8 @@ class NotificationItem {
   int get montant => (donnees['montant'] as num? ?? 0).toInt();
   int get jours => (donnees['jours'] as num? ?? 0).toInt();
   String get numero => '${donnees['numero'] ?? ''}';
+  String get plan => '${donnees['plan'] ?? ''}';
+  DateTime? get dateFin => DateTime.tryParse('${donnees['date_fin'] ?? ''}');
 }
 
 class PageNotifications {

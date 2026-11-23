@@ -1,4 +1,20 @@
 <x-filament-panels::page>
+    @if (! $paiement->momo_numero && ! $paiement->orange_numero)
+        <div class="af-carte" style="border-left:4px solid #f59e0b;">
+            <strong>Aucun numéro de paiement n'est renseigné.</strong>
+            Les entreprises ne savent pas où payer leur abonnement : cliquez sur « Moyens de paiement » en haut à droite.
+        </div>
+    @else
+        <div class="af-carte">
+            <strong>Paiement des abonnements :</strong>
+            @if ($paiement->momo_numero) MTN MoMo {{ $paiement->momo_numero }} @endif
+            @if ($paiement->momo_numero && $paiement->orange_numero) · @endif
+            @if ($paiement->orange_numero) Orange Money {{ $paiement->orange_numero }} @endif
+            @if ($paiement->whatsapp) · preuves par WhatsApp au {{ $paiement->whatsapp }} @endif
+            <br><span style="color:#5a6b82;">Chaque entreprise indique sa référence (AFS-00042…) : recherchez-la dans « Entreprises », puis « Abonnement » pour prolonger.</span>
+        </div>
+    @endif
+
     <div class="af-grille-3">
         @foreach ($plans as $plan)
             <div class="af-carte af-plan {{ $plan->id === $populaire ? 'af-plan-populaire' : '' }}">

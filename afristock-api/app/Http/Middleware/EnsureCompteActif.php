@@ -2,7 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
+use App\Services\AbonnementService;
 use Closure;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -12,19 +15,37 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class EnsureCompteActif
 {
+    public const ABONNEMENT_EXPIRE = 'abonnement_expire';
+
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
-        $motif = $user ? self::motifRefus($user) : null;
+        $refus = $user ? self::reponseRefus($user) : null;
 
-        if ($motif !== null) {
-            return response()->json(['message' => $motif, 'code' => 'compte_inactif'], 403);
-        }
-
-        return $next($request);
+        return $refus ?? $next($request);
     }
 
-    public static function motifRefus(\App\Models\User $user): ?string
+    /**
+     * Réponse 403 à renvoyer quand l'utilisateur n'a plus accès, sinon null.
+     * Abonnement expiré : la réponse contient aussi de quoi payer (plans, numéros, référence),
+     * pour que l'application affiche l'écran de renouvellement sans avoir accès au reste de l'API.
+     */
+    public static function reponseRefus(User $user): ?JsonResponse
+    {
+        $motif = self::motifRefus($user);
+        if ($motif === null) {
+            return null;
+        }
+
+        $corps = ['message' => $motif, 'code' => 'compte_inactif'];
+        if (self::abonnementExpire($user)) {
+            $corps += ['motif' => self::ABONNEMENT_EXPIRE, 'abonnement' => app(AbonnementService::class)->infos($user->entreprise)];
+        }
+
+        return response()->json($corps, 403);
+    }
+
+    public static function motifRefus(User $user): ?string
     {
         if (! $user->estActif()) {
             return __("Votre compte a été désactivé. Contactez le propriétaire de l'entreprise.");
@@ -38,11 +59,21 @@ class EnsureCompteActif
             return __("Le compte de l'entreprise est suspendu. Contactez AfriStock.");
         }
 
-        $abonnement = $user->entreprise->abonnementCourant();
-        if (! $abonnement || ! $abonnement->donneAcces()) {
+        if (self::abonnementExpire($user)) {
             return __("L'abonnement de l'entreprise a expiré. Veuillez le renouveler.");
         }
 
         return null;
+    }
+
+    /** Seul motif de refus que l'entreprise peut lever elle-même, en payant. */
+    private static function abonnementExpire(User $user): bool
+    {
+        if (! $user->estActif() || $user->is_platform_admin || ! $user->entreprise || $user->entreprise->estSuspendue()) {
+            return false;
+        }
+        $abonnement = $user->entreprise->abonnementCourant();
+
+        return ! $abonnement || ! $abonnement->donneAcces();
     }
 }

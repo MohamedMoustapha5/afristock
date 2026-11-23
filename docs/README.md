@@ -30,7 +30,7 @@ Une fiche par fonctionnalité (rôle, API, règles, écrans, limites, tests), mi
 | Rapports | [Rapports et exports PDF / Excel](fonctionnalites/RAP-rapports-et-exports.md) · [Marges et clôture de caisse](fonctionnalites/RAP-05-06-marges-et-cloture.md) |
 | Langues | [Français et anglais](fonctionnalites/I18N-langues.md) |
 | Notifications | [Stock bas, rupture, dette échue](fonctionnalites/NOT-notifications.md) |
-| Administration | [Console d'administration](fonctionnalites/ADM-console-administration.md) · [Journal d'activité](fonctionnalites/JOU-journal-activite.md) |
+| Administration | [Console d'administration](fonctionnalites/ADM-console-administration.md) · [Journal d'activité](fonctionnalites/JOU-journal-activite.md) · [Payer et renouveler son abonnement](fonctionnalites/ABO-paiement-abonnement.md) |
 | Hors ligne | [Ventes sans connexion et synchronisation](fonctionnalites/HOR-mode-hors-ligne.md) |
 | Transverse | [Isolation des entreprises et session](fonctionnalites/TRANSVERSE-isolation-et-session.md) |
 

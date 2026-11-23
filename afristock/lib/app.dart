@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'core/api_client.dart';
 import 'core/langue.dart';
 import 'core/theme.dart';
+import 'features/abonnement/abonnement_models.dart';
+import 'features/abonnement/abonnement_page.dart';
 import 'features/auth/auth_controller.dart';
 import 'features/auth/login_page.dart';
 import 'features/auth/mot_de_passe_oublie_page.dart';
@@ -52,6 +54,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (auth.hasError && !auth.hasValue) return chemin == '/erreur' ? null : '/erreur';
 
       final connecte = auth.valueOrNull != null;
+      // Abonnement expiré : la page de paiement s'ouvre sans session, avec les informations jointes au refus de connexion.
+      // Sans elles (page rechargée dans le navigateur), on repart de la connexion.
+      if (chemin == '/abonnement-expire') {
+        if (connecte) return '/abonnement';
+        return state.extra is InfosAbonnement ? null : '/connexion';
+      }
       final publique = chemin == '/connexion' || chemin == '/inscription' || chemin == '/mot-de-passe-oublie';
 
       if (!connecte) return publique ? null : '/connexion';
@@ -109,6 +117,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/equipe', builder: (_, _) => const EquipePage()),
       GoRoute(path: '/journal', builder: (_, _) => const JournalPage()),
       GoRoute(path: '/parametres', builder: (_, _) => const ParametresPage()),
+      GoRoute(path: '/abonnement', builder: (_, _) => const AbonnementPage()),
+      GoRoute(path: '/abonnement-expire', builder: (_, state) => AbonnementPage(infosExpire: state.extra as InfosAbonnement?)),
       // Écrans plein écran (au-dessus de la barre de navigation). `nouveau` avant `:id`.
       GoRoute(path: '/produits/nouveau', builder: (_, _) => const ProduitFormPage()),
       GoRoute(

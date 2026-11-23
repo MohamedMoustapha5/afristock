@@ -8,6 +8,7 @@
 | **Rupture** | un mouvement de stock (vente, casse, ajustement) fait passer le stock à 0 | utilisateurs avec droit sur les produits ou le stock (propriétaire, vendeur, magasinier) |
 | **Stock bas** | le stock franchit le seuil d'alerte du produit (seuil 0 = pas d'alerte) | idem |
 | **Dette échue** | une dette ouverte dont la vente date de plus de **30 jours** ; vérification chaque matin à 8 h (heure du Cameroun) | utilisateurs qui gèrent les dettes ou voient les clients (propriétaire, vendeur, comptable) |
+| **Fin d'abonnement** | l'abonnement ou l'essai se termine dans 7, 3, 1 ou 0 jour(s) ; chaque matin à 8 h 05, avec un e-mail → [fiche](ABO-paiement-abonnement.md) | le propriétaire (`parametres.gerer`) |
 
 Règles :
 - On notifie **au franchissement** du seuil, pas à chaque vente : un stock qui reste bas ne répète pas l'alerte. Après un réapprovisionnement puis une nouvelle baisse, une nouvelle alerte est créée.

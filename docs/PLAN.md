@@ -120,6 +120,7 @@ Méthode à chaque sprint : migrations + API + écrans → tests automatiques (j
 | Notifications push du téléphone (Firebase) | NOT-01 | dès que le projet Firebase existe |
 | Hors ligne : stock, clients, remboursements ; base Drift chiffrée | VEN-12 | après le pilote, selon les besoins constatés |
 | ~~Journal d'activité consultable~~ | UTI-05 (S) | **fait** (écran Plus → Journal) → [fiche](fonctionnalites/JOU-journal-activite.md) |
+| ~~Payer l'abonnement, rappels avant expiration~~ | ADM-02 | **fait** (paiement MoMo/OM manuel, écran Abonnement, rappels 7/3/1/0 j) → [fiche](fonctionnalites/ABO-paiement-abonnement.md) ; paiement automatique : V2 |
 
 *Réglés le 7 novembre 2026 : mot de passe oublié (par e-mail), application en français et anglais. Réglés le 6 novembre 2026 : écran Équipe (UTI-04), écran Paramètres (PAR-01 à 03), filtre par catégorie (STK-06).*
 

@@ -13,6 +13,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'dart:convert';
 
 import 'package:afristock/core/api_client.dart';
+import 'package:afristock/features/abonnement/abonnement_models.dart';
+import 'package:afristock/features/abonnement/abonnement_repository.dart';
+import 'package:afristock/features/auth/session.dart';
+import 'package:go_router/go_router.dart';
 import 'package:afristock/core/stockage_local.dart';
 import 'package:afristock/features/clients/clients_repository.dart';
 import 'package:afristock/features/hors_ligne/hors_ligne_models.dart';
@@ -59,6 +63,15 @@ Future<FakeStockRepository> _depotAvecHistorique() async {
   return d;
 }
 
+class _AbonnementCapture implements AbonnementRepository {
+  _AbonnementCapture(this.reponse);
+
+  final InfosAbonnement reponse;
+
+  @override
+  Future<InfosAbonnement> infos() async => reponse;
+}
+
 Future<void> _onglet(WidgetTester t, String nom) async {
   await t.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(nom)));
   await t.pumpAndSettle();
@@ -96,6 +109,70 @@ void main() {
     await _taille(t, 390, 844);
     await lancerApp(t, session: sessionRole('proprietaire'), stock: _depot(), largeur: 390, connecte: false, configurerVue: false);
     await _photo(t, '01-connexion');
+  });
+
+  // Écran Abonnement : en cours (Réglages), expiré (depuis la connexion) et bandeau de l'accueil.
+  final infosAbonnement = {
+    'abonnement': {'statut': 'actif', 'plan': 'Pro', 'plan_code': 'pro', 'date_fin': '2026-12-01', 'jours_restants': 9, 'actif': true},
+    'plans': [
+      {'code': 'starter', 'nom': 'Starter', 'prix_mensuel': 5000, 'max_utilisateurs': 1, 'max_produits': 200},
+      {'code': 'pro', 'nom': 'Pro', 'prix_mensuel': 15000, 'max_utilisateurs': 5, 'max_produits': 2000},
+      {'code': 'business', 'nom': 'Business', 'prix_mensuel': 30000, 'max_utilisateurs': null, 'max_produits': null},
+    ],
+    'paiement': {
+      'entreprise': 'Boutique Mama',
+      'reference': 'AFS-00007',
+      'momo': {'numero': '677 00 01 11', 'titulaire': 'AfriStock SARL'},
+      'orange': {'numero': '699 00 02 22', 'titulaire': 'AfriStock SARL'},
+      'whatsapp': '237677000111',
+      'instructions': 'Abonnement prolongé sous 24 h après réception du paiement.',
+    },
+  };
+
+  testWidgets('60 abonnement', (t) async {
+    await _taille(t, 390, 1500);
+    await lancerApp(t, session: sessionRole('proprietaire'), stock: _depot(), largeur: 390, configurerVue: false, surcharges: [
+      abonnementRepositoryProvider.overrideWithValue(_AbonnementCapture(InfosAbonnement.fromJson(infosAbonnement))),
+    ]);
+    await versPlus(t);
+    await t.scrollUntilVisible(find.byKey(const Key('reglage-abonnement')), 200);
+    await t.tap(find.byKey(const Key('reglage-abonnement')));
+    await t.pumpAndSettle();
+    await _photo(t, '60-abonnement');
+  });
+
+  testWidgets('61 abonnement expire', (t) async {
+    await _taille(t, 390, 1600);
+    final expire = {
+      ...infosAbonnement,
+      'abonnement': {'statut': 'actif', 'plan': 'Pro', 'plan_code': 'pro', 'date_fin': '2026-11-18', 'jours_restants': -2, 'actif': false},
+    };
+    await lancerApp(t, session: sessionRole('proprietaire'), stock: _depot(), largeur: 390, configurerVue: false, connecte: false);
+    final contexte = t.element(find.byKey(const Key('bouton-connexion')));
+    GoRouter.of(contexte).push('/abonnement-expire', extra: InfosAbonnement.fromJson(expire));
+    await t.pumpAndSettle();
+    await _photo(t, '61-abonnement-expire');
+  });
+
+  testWidgets('62 accueil fin abonnement', (t) async {
+    await _taille(t, 390, 844);
+    final base = sessionRole('proprietaire', entreprise: 'Boutique Démo Mama Ngo');
+    final now = DateTime.now();
+    await lancerApp(t,
+        session: Session(
+          userNom: base.userNom,
+          roleCode: base.roleCode,
+          roleNom: base.roleNom,
+          permissions: base.permissions,
+          entrepriseNom: base.entrepriseNom,
+          abonnementStatut: 'essai',
+          abonnementPlan: 'Essai gratuit',
+          abonnementFin: DateTime(now.year, now.month, now.day + 3),
+        ),
+        stock: _depot(),
+        largeur: 390,
+        configurerVue: false);
+    await _photo(t, '62-accueil-fin-abonnement');
   });
 
   testWidgets('02 inscription', (t) async {
