@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "afristock" "\0"
+            VALUE "CompanyName", "AfriStock" "\0"
+            VALUE "FileDescription", "AfriStock - Gestion commerciale" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "afristock" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.example. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 AfriStock. Tous droits réservés." "\0"
             VALUE "OriginalFilename", "afristock.exe" "\0"
-            VALUE "ProductName", "afristock" "\0"
+            VALUE "ProductName", "AfriStock" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

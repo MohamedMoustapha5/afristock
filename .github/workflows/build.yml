@@ -3,7 +3,13 @@
 #
 # Déclenchement : à chaque envoi sur main, sur les demandes de fusion, et à la main
 # (onglet Actions → « Build » → Run workflow). Les fichiers produits sont téléchargeables
-# dans le résumé de chaque exécution (« Artifacts », conservés 14 jours).
+# dans le résumé de chaque exécution (« Artifacts », conservés 14 jours) :
+#   AfriStock-Setup-<version>.exe (Windows), AfriStock-<version>.apk / .aab (Android),
+#   AfriStock-<version>-amd64.deb (Linux), site web, application iOS non signée.
+#
+# Publier une version : mettre la version dans afristock/pubspec.yaml, puis envoyer une étiquette
+#   git tag v1.0.0 && git push origin v1.0.0
+# Les installateurs sont alors joints à une « Release » GitHub (page Releases du dépôt), sans limite de durée.
 #
 # Réglage requis (une fois) : Settings → Secrets and variables → Actions → Variables →
 #   API_URL = https://api.votre-domaine.com/api/v1
@@ -13,6 +19,7 @@ name: Build
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -92,12 +99,16 @@ jobs:
           fi
       - run: flutter build apk --release --dart-define=API_URL=${{ env.API_URL }}
       - run: flutter build appbundle --release --dart-define=API_URL=${{ env.API_URL }}
+      - name: Nommer les fichiers avec la version
+        run: |
+          version="$(grep -oP '^version:\s*\K[0-9]+\.[0-9]+\.[0-9]+' pubspec.yaml)"
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/AfriStock-$version.apk"
+          cp build/app/outputs/bundle/release/app-release.aab "dist/AfriStock-$version.aab"
       - uses: actions/upload-artifact@v4
         with:
           name: afristock-android
-          path: |
-            afristock/build/app/outputs/flutter-apk/app-release.apk
-            afristock/build/app/outputs/bundle/release/app-release.aab
+          path: afristock/dist/*
           retention-days: 14
 
   windows:
@@ -110,10 +121,14 @@ jobs:
         with: { flutter-version: '${{ env.FLUTTER_VERSION }}', channel: stable, cache: true }
       - run: flutter pub get
       - run: flutter build windows --release --dart-define=API_URL=${{ env.API_URL }}
+      - name: Installer Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Fabriquer l'installateur
+        run: ./scripts/installateur-windows.ps1 -Source build/windows/x64/runner/Release -Sortie dist
       - uses: actions/upload-artifact@v4
         with:
           name: afristock-windows
-          path: afristock/build/windows/x64/runner/Release
+          path: afristock/dist/AfriStock-Setup-*.exe
           retention-days: 14
 
   linux:
@@ -128,10 +143,21 @@ jobs:
         with: { flutter-version: '${{ env.FLUTTER_VERSION }}', channel: stable, cache: true }
       - run: flutter pub get
       - run: flutter build linux --release --dart-define=API_URL=${{ env.API_URL }}
+      - name: Fabriquer le paquet .deb
+        run: bash installer/linux/construire-deb.sh build/linux/x64/release/bundle dist
+      # Le paquet est réellement installé ici : dépendances, commande et entrée du menu vérifiées.
+      - name: Vérifier l'installation du paquet
+        run: |
+          sudo apt-get install -y ./dist/AfriStock-*-amd64.deb
+          test -x /opt/afristock/afristock
+          test -L /usr/bin/afristock
+          desktop-file-validate /usr/share/applications/afristock.desktop || true
+          dpkg -s afristock | grep -E '^(Package|Version|Status):'
+          sudo apt-get remove -y afristock
       - uses: actions/upload-artifact@v4
         with:
           name: afristock-linux
-          path: afristock/build/linux/x64/release/bundle
+          path: afristock/dist/AfriStock-*-amd64.deb
           retention-days: 14
 
   ios:
@@ -151,3 +177,37 @@ jobs:
           name: afristock-ios-non-signe
           path: afristock/build/ios/iphoneos/Runner.app
           retention-days: 14
+
+  # Étiquette v* (ex. v1.0.0) : crée la Release GitHub avec les installateurs.
+  publier:
+    name: Publier la version
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [web, android, windows, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: L'étiquette doit correspondre à la version de pubspec.yaml
+        run: |
+          version="$(grep -oP '^version:\s*\K[0-9]+\.[0-9]+\.[0-9]+' pubspec.yaml)"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Étiquette $GITHUB_REF_NAME mais pubspec.yaml indique $version"; exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ github.workspace }}/afristock/telechargements
+      - name: Créer la Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p publication
+          cp telechargements/afristock-windows/*.exe telechargements/afristock-android/* telechargements/afristock-linux/*.deb publication/
+          (cd telechargements/afristock-web && zip -qr "../../publication/AfriStock-web-$VERSION.zip" .)
+          avertissement=""
+          if [ -z "$API_URL" ]; then
+            avertissement=$'\n\n> **Version d\'essai** : la variable API_URL n\'est pas définie, ces fichiers visent 127.0.0.1 et ne fonctionnent pas chez un client.'
+          fi
+          gh release create "$GITHUB_REF_NAME" publication/* --title "AfriStock $VERSION" --generate-notes \
+            --notes "Windows : AfriStock-Setup-$VERSION.exe · Android : AfriStock-$VERSION.apk (Google Play : .aab) · Linux : AfriStock-$VERSION-amd64.deb · Web : AfriStock-web-$VERSION.zip$avertissement"

@@ -1,16 +1,21 @@
 <#
 .SYNOPSIS
-  Construit AfriStock pour une ou plusieurs plateformes, depuis Windows.
+  Construit AfriStock pour une ou plusieurs plateformes, depuis Windows, et prépare les fichiers à distribuer.
 
 .EXAMPLE
-  .\scripts\build.ps1 -Cible apk -ApiUrl https://api.votre-domaine.com/api/v1
+  .\scripts\build.ps1 -Cible windows -ApiUrl https://api.votre-domaine.com/api/v1   # installateur AfriStock-Setup-x.y.z.exe
   .\scripts\build.ps1 -Cible all -ApiUrl https://api.votre-domaine.com/api/v1
   .\scripts\build.ps1 -Cible web -Essai          # essai local : vise l'API du PC (127.0.0.1:8080)
 
 .NOTES
   Cibles possibles depuis Windows : web, windows, apk, aab, all (= web + windows + apk + aab).
-  Linux et iOS ne se construisent PAS sous Windows : voir .github/workflows/build.yml et docs/BUILD.md.
-  Les fichiers produits sont recopiés dans le dossier « dist » (non versionné).
+  Linux (.deb) et iOS ne se construisent PAS sous Windows : voir .github/workflows/build.yml et docs/BUILD.md.
+  Résultats dans le dossier « dist » (non versionné) :
+    AfriStock-Setup-<version>.exe   installateur Windows (Inno Setup requis : winget install JRSoftware.InnoSetup)
+    AfriStock-<version>.apk         Android, à installer directement sur un téléphone
+    AfriStock-<version>.aab         Android, pour Google Play
+    web\                            site à déposer sur un serveur HTTPS
+    windows\                        application Windows sans installation (dossier complet à copier)
 #>
 param(
     [Parameter(Mandatory)][ValidateSet('web', 'windows', 'apk', 'aab', 'all')][string]$Cible,
@@ -34,6 +39,8 @@ if ($ApiUrl -and $ApiUrl -notmatch '^https://' -and -not $Essai) {
 
 $defines = @()
 if ($ApiUrl) { $defines += "--dart-define=API_URL=$ApiUrl" }
+
+$version = (Select-String -Path pubspec.yaml -Pattern '^version:\s*(\d+\.\d+\.\d+)').Matches[0].Groups[1].Value
 
 function Executer([string]$Titre, [scriptblock]$Commande) {
     Write-Host "`n=== $Titre ===" -ForegroundColor Cyan
@@ -64,19 +71,25 @@ foreach ($c in $cibles) {
             $sortie = Join-Path $dist 'windows'
             if (Test-Path $sortie) { Remove-Item $sortie -Recurse -Force }
             Copy-Item 'build\windows\x64\runner\Release' $sortie -Recurse
+            Write-Host "`n=== Installateur Windows ===" -ForegroundColor Cyan
+            & (Join-Path $PSScriptRoot 'installateur-windows.ps1') -Source $sortie -Sortie $dist
         }
         'apk' {
             Executer 'APK Android' { flutter build apk --release @defines }
-            Copy-Item 'build\app\outputs\flutter-apk\app-release.apk' (Join-Path $dist 'afristock.apk') -Force
+            Copy-Item 'build\app\outputs\flutter-apk\app-release.apk' (Join-Path $dist "AfriStock-$version.apk") -Force
         }
         'aab' {
             Executer 'Bundle Android (Google Play)' { flutter build appbundle --release @defines }
-            Copy-Item 'build\app\outputs\bundle\release\app-release.aab' (Join-Path $dist 'afristock.aab') -Force
+            Copy-Item 'build\app\outputs\bundle\release\app-release.aab' (Join-Path $dist "AfriStock-$version.aab") -Force
         }
     }
 }
 
 Write-Host "`nTerminé. Fichiers dans : $dist" -ForegroundColor Green
+Get-ChildItem $dist -File | ForEach-Object { Write-Host ("  {0}  ({1} Mo)" -f $_.Name, [math]::Round($_.Length / 1MB, 1)) }
+if (-not $ApiUrl) {
+    Write-Host "Attention : build d'ESSAI, l'application vise l'API de ce PC (127.0.0.1:8080). Ne pas distribuer." -ForegroundColor Yellow
+}
 if (-not (Test-Path 'android\key.properties') -and ($cibles -contains 'apk' -or $cibles -contains 'aab')) {
     Write-Host "Attention : android\key.properties est absent, l'APK/AAB est signé avec la clé de TEST (refusé par Google Play). Voir docs\BUILD.md." -ForegroundColor Yellow
 }
