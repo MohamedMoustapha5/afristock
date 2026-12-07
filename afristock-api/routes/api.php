@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\ImageController;
 use App\Http\Controllers\Api\V1\JournalController;
 use App\Http\Controllers\Api\V1\MotDePasseController;
 use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\PaiementAbonnementController;
 use App\Http\Controllers\Api\V1\ParametreController;
 use App\Http\Controllers\Api\V1\ProduitController;
 use App\Http\Controllers\Api\V1\RapportController;
@@ -28,12 +29,20 @@ Route::prefix('v1')->group(function () {
     Route::post('/auth/mot-de-passe-oublie', [MotDePasseController::class, 'demander'])->middleware('throttle:5,1');
     Route::post('/auth/reinitialiser-mot-de-passe', [MotDePasseController::class, 'reinitialiser'])->middleware('throttle:10,1');
 
-    Route::middleware(['auth:sanctum', 'compte.actif'])->group(function () {
+    // Un jeton de renouvellement (émis après une connexion correcte mais un abonnement expiré)
+    // ne donne accès qu'à ces opérations, jamais aux autres données de l'application.
+    Route::middleware(['auth:sanctum', 'token.limite'])->group(function () {
+        Route::get('/abonnement', [AbonnementController::class, 'show']);
+        Route::post('/abonnement/paiements', [PaiementAbonnementController::class, 'creer'])
+            ->middleware('permission:parametres.gerer')->middleware('throttle:10,1');
+        Route::get('/abonnement/paiements/{id}', [PaiementAbonnementController::class, 'statut'])
+            ->whereUuid('id')->middleware('permission:parametres.gerer')->middleware('throttle:30,1');
+    });
+
+    Route::middleware(['auth:sanctum', 'token.limite', 'compte.actif'])->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::get('/entreprise/logo', [ImageController::class, 'logo']);   // tous les rôles : le logo figure sur les écrans
-        Route::get('/abonnement', [AbonnementController::class, 'show']);  // tous les rôles : un employé peut prévenir le gérant
-
         Route::middleware('permission:parametres.gerer')->group(function () {
             Route::get('/parametres', [ParametreController::class, 'show']);
             Route::put('/parametres', [ParametreController::class, 'update']);

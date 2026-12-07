@@ -91,7 +91,9 @@ final dioProvider = Provider<Dio>((ref) {
     // Les messages d'erreur, factures et rapports du serveur suivent la langue de l'application.
     options.headers['Accept-Language'] = Langue.courante.languageCode;
     final token = await ref.read(tokenStorageProvider).read();
-    if (token != null) options.headers['Authorization'] = 'Bearer $token';
+    if (options.headers['Authorization'] == null && token != null) {
+      options.headers['Authorization'] = 'Bearer $token';
+    }
     handler.next(options);
   }, onResponse: (reponse, handler) {
     if (ref.read(horsLigneProvider)) ref.read(horsLigneProvider.notifier).state = false;

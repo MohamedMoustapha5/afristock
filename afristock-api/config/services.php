@@ -2,6 +2,14 @@
 
 return [
 
+    'saspay' => [
+        'environment' => env('SASPAY_ENV', 'sandbox'),
+        'api_key' => env('SASPAY_API_KEY'),
+        'base_url' => env('SASPAY_ENV', 'sandbox') === 'live'
+            ? 'https://api.saspay.me/api/v1'
+            : 'https://sandbox-api.saspay.me/api/v1',
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services

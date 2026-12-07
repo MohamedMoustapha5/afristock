@@ -1,6 +1,7 @@
 <#
 .SYNOPSIS
-  Fabrique l'icône Windows (windows\runner\resources\app_icon.ico) à partir de l'icône de l'application (web\icons\Icon-512.png).
+  Fabrique l'icône Windows avec des coins arrondis et transparents (windows\runner\resources\app_icon.ico)
+  à partir de l'icône de l'application (web\icons\Icon-512.png).
   À relancer si le logo change. Chaque taille est stockée en PNG dans le .ico (format accepté depuis Windows Vista).
 #>
 $ErrorActionPreference = 'Stop'
@@ -15,7 +16,20 @@ $images = foreach ($t in $tailles) {
     $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
     $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
     $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+    $g.Clear([System.Drawing.Color]::Transparent)
+
+    $rayon = [int][Math]::Round($t * 0.18)
+    $diametre = $rayon * 2
+    $chemin = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $chemin.AddArc(0, 0, $diametre, $diametre, 180, 90)
+    $chemin.AddArc($t - $diametre, 0, $diametre, $diametre, 270, 90)
+    $chemin.AddArc($t - $diametre, $t - $diametre, $diametre, $diametre, 0, 90)
+    $chemin.AddArc(0, $t - $diametre, $diametre, $diametre, 90, 90)
+    $chemin.CloseFigure()
+    $g.SetClip($chemin)
     $g.DrawImage($source, 0, 0, $t, $t)
+    $g.ResetClip()
+    $chemin.Dispose()
     $g.Dispose()
     $flux = New-Object System.IO.MemoryStream
     $bmp.Save($flux, [System.Drawing.Imaging.ImageFormat]::Png)

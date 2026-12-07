@@ -69,7 +69,14 @@ class _AbonnementCapture implements AbonnementRepository {
   final InfosAbonnement reponse;
 
   @override
-  Future<InfosAbonnement> infos() async => reponse;
+  Future<InfosAbonnement> infos({String? jeton}) async => reponse;
+
+  @override
+  Future<CheckoutAbonnement> creerPaiement(String plan, {String? jeton}) async =>
+      CheckoutAbonnement(id: 'capture', url: Uri.https('sandbox-checkout.saspay.me', '/checkout/capture'));
+
+  @override
+  Future<String> verifierPaiement(String id, {String? jeton}) async => 'en_attente';
 }
 
 Future<void> _onglet(WidgetTester t, String nom) async {

@@ -27,6 +27,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   /// Abonnement expiré : de quoi payer, joint au refus de connexion.
   InfosAbonnement? _renouvellement;
+  String? _jetonRenouvellement;
 
   @override
   void dispose() {
@@ -41,6 +42,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       _enCours = true;
       _erreur = null;
       _renouvellement = null;
+      _jetonRenouvellement = null;
     });
 
     try {
@@ -53,6 +55,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         setState(() {
           _erreur = e.message;
           _renouvellement = e.abonnementExpire ? InfosAbonnement.fromJson(e.donnees!['abonnement'] as Map<String, dynamic>) : null;
+          _jetonRenouvellement = e.donnees?['jeton_renouvellement'] as String?;
         });
       }
     } finally {
@@ -129,7 +132,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               if (_renouvellement != null) ...[
                 FilledButton.icon(
                   key: const Key('bouton-renouveler'),
-                  onPressed: () => context.push('/abonnement-expire', extra: _renouvellement),
+                  onPressed: () => context.push(
+                    '/abonnement-expire',
+                    extra: RenouvellementAbonnement(infos: _renouvellement!, jeton: _jetonRenouvellement ?? ''),
+                  ),
                   icon: const Icon(Icons.workspace_premium_outlined),
                   label: Text(context.t.boutonRenouveler),
                 ),

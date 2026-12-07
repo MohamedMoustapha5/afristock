@@ -23,6 +23,8 @@ $racine = Split-Path $PSScriptRoot
 $Source = (Resolve-Path $Source).Path
 New-Item -ItemType Directory -Force $Sortie | Out-Null
 $Sortie = (Resolve-Path $Sortie).Path
+$iconSource = Join-Path $racine 'windows\runner\resources\app_icon.ico'
+if (-not (Test-Path $iconSource)) { throw "Icône Windows introuvable : $iconSource" }
 
 # Version lue dans pubspec.yaml : « 1.0.0+3 » → version 1.0.0, version de fichier 1.0.0.3.
 $ligne = Select-String -Path (Join-Path $racine 'pubspec.yaml') -Pattern '^version:\s*(\d+\.\d+\.\d+)(?:\+(\d+))?' | Select-Object -First 1
@@ -51,7 +53,7 @@ $iscc = @(
 ) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
 if (-not $iscc) { throw "Inno Setup introuvable. Installez-le : winget install JRSoftware.InnoSetup" }
 
-& $iscc /Q "/DVersionApp=$version" "/DVersionFichier=$version.$build" "/DSource=$Source" "/DSortie=$Sortie" (Join-Path $racine 'installer\windows\afristock.iss') | Out-Host
+& $iscc /Q "/DVersionApp=$version" "/DVersionFichier=$version.$build" "/DSource=$Source" "/DIconSource=$iconSource" "/DSortie=$Sortie" (Join-Path $racine 'installer\windows\afristock.iss') | Out-Host
 if ($LASTEXITCODE -ne 0) { throw "Échec d'Inno Setup (code $LASTEXITCODE)" }
 
 $setup = Join-Path $Sortie "AfriStock-Setup-$version.exe"

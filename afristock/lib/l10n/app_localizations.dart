@@ -198,6 +198,132 @@ abstract class AppLocalizations {
   /// **'Comment payer'**
   String get abonnementPayerTitre;
 
+  /// No description provided for @abonnementSaspayTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement sécurisé avec SasPay'**
+  String get abonnementSaspayTitre;
+
+  /// No description provided for @abonnementSaspayDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payez par Mobile Money ou carte. Votre abonnement est activé après confirmation du paiement.'**
+  String get abonnementSaspayDescription;
+
+  /// No description provided for @abonnementSaspayPayer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer {montant} avec SasPay'**
+  String abonnementSaspayPayer(Object montant);
+
+  /// No description provided for @abonnementSaspayVerifier.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai payé — vérifier'**
+  String get abonnementSaspayVerifier;
+
+  /// No description provided for @abonnementSaspayEnAttente.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement en attente. Validez la demande sur votre téléphone puis vérifiez à nouveau.'**
+  String get abonnementSaspayEnAttente;
+
+  /// No description provided for @abonnementSaspayConfirme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement confirmé. Votre abonnement est activé.'**
+  String get abonnementSaspayConfirme;
+
+  /// No description provided for @abonnementSaspayExpire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette session de paiement a expiré. Vous pouvez en démarrer une nouvelle.'**
+  String get abonnementSaspayExpire;
+
+  /// No description provided for @abonnementSaspayEchec.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement n\'a pas abouti. Vous pouvez réessayer.'**
+  String get abonnementSaspayEchec;
+
+  /// No description provided for @abonnementSaspayOuvertureErreur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir la page de paiement SasPay.'**
+  String get abonnementSaspayOuvertureErreur;
+
+  /// No description provided for @abonnementSaspayPrixTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tarif à configurer'**
+  String get abonnementSaspayPrixTitre;
+
+  /// No description provided for @abonnementSaspayPrix.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le prix de ce plan n\'est pas encore défini. Contactez l\'équipe AfriStock.'**
+  String get abonnementSaspayPrix;
+
+  /// No description provided for @abonnementSaspayProprietaireTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement réservé au propriétaire'**
+  String get abonnementSaspayProprietaireTitre;
+
+  /// No description provided for @abonnementSaspayProprietaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandez au propriétaire de l\'entreprise d\'effectuer ou de renouveler le paiement.'**
+  String get abonnementSaspayProprietaire;
+
+  /// No description provided for @abonnementSupportTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Besoin d\'aide ?'**
+  String get abonnementSupportTitre;
+
+  /// No description provided for @abonnementSupportDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un souci avec votre abonnement ou votre paiement ? Contactez-nous.'**
+  String get abonnementSupportDescription;
+
+  /// No description provided for @abonnementSupportWhatsapp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire sur WhatsApp'**
+  String get abonnementSupportWhatsapp;
+
+  /// No description provided for @abonnementSupportEmail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer un e-mail'**
+  String get abonnementSupportEmail;
+
+  /// No description provided for @abonnementSupportOuvertureErreur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir l\'application de messagerie. Utilisez les coordonnées affichées.'**
+  String get abonnementSupportOuvertureErreur;
+
+  /// No description provided for @abonnementSupportMessageWhatsapp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour, j\'ai besoin d\'aide concernant mon abonnement AfriStock.'**
+  String get abonnementSupportMessageWhatsapp;
+
+  /// No description provided for @abonnementSupportEmailSujet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Assistance abonnement AfriStock'**
+  String get abonnementSupportEmailSujet;
+
+  /// No description provided for @abonnementSupportEmailMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour,\n\nJ\'ai besoin d\'aide concernant mon abonnement AfriStock.\n\nMerci.'**
+  String get abonnementSupportEmailMessage;
+
   /// No description provided for @abonnementPlanActuel.
   ///
   /// In fr, this message translates to:

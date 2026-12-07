@@ -1,11 +1,22 @@
 # ABO — Payer et renouveler son abonnement
 
-**Priorité** : M · **Statut** : implémenté (API, console, application) · **Code** : `AbonnementService`, `AbonnementController`, `ParametrePlateforme`, `RappelsAbonnement`, `RappelAbonnement` (e-mail), `features/abonnement/` (Flutter)
+**Priorité** : M · **Statut** : implémenté (paiement manuel et SasPay) · **Code** : `AbonnementService`, `PaiementAbonnementController`, `SasPayService`, `RappelsAbonnement`, `features/abonnement/` (Flutter)
 
 ## Principe
-L'entreprise **paie hors de l'application**, par MTN MoMo ou Orange Money, aux numéros d'AfriStock, en indiquant **sa référence** (`AFS-00042`). Elle envoie ensuite la capture du paiement par WhatsApp. L'équipe AfriStock vérifie le paiement et **prolonge l'abonnement depuis la console** : l'accès revient immédiatement.
+L'entreprise peut payer automatiquement avec la page de checkout hébergée de **SasPay** (Mobile Money ou carte), ou continuer à payer manuellement par MTN MoMo / Orange Money. Les clés SasPay restent exclusivement dans l'environnement du backend.
 
-Le paiement automatique (l'opérateur confirme lui-même et l'abonnement se prolonge seul) demande un contrat avec un agrégateur (CinetPay, NotchPay, Campay, Monetbil…). Il est prévu plus tard (voir « Limites »).
+Pour SasPay, AfriStock crée le checkout depuis Laravel à partir du prix du plan stocké en base, puis vérifie l'état auprès de l'API SasPay avant de prolonger l'abonnement. Le retour visuel de la page de paiement ne suffit jamais à confirmer un paiement. Un propriétaire dont l'abonnement est expiré reçoit après connexion un jeton temporaire (1 heure), strictement limité à l'achat et à la vérification d'un renouvellement.
+
+## Configuration SasPay
+- Dans `afristock-api/.env`, renseigner `SASPAY_ENV=sandbox` et `SASPAY_API_KEY=sk_test_...` depuis le compte **Sandbox** SasPay (distinct du compte Live).
+- Exécuter `php artisan migrate`, puis `php artisan config:clear` (ou redémarrer le service si la configuration est mise en cache).
+- Les prix des plans sont actuellement à `0` dans les données initiales : les fixer dans la console **Plans et abonnements** avant de pouvoir les acheter (aucun tarif commercial n'est inventé par l'intégration).
+- Connecter une entreprise avec un **propriétaire** qui possède une adresse e-mail et choisir un plan payant. SasPay reçoit le montant et la devise du backend, puis l'application ouvre `checkout_url`.
+- Après la validation Mobile Money/carte, revenir dans AfriStock et toucher **J'ai payé — vérifier**. Le serveur lit le statut réel (`GET /checkout-sessions/{id}/status/`) et ne renouvelle qu'une seule fois si la transaction est `SUCCESS`. Une tâche serveur répète cette vérification toutes les cinq minutes si l'application est fermée.
+- Valider en Sandbox avec un numéro de test terminé par `0` (succès), `1` (échec) ou `9` (reste en attente).
+- Quand les essais sont terminés, basculer explicitement sur `SASPAY_ENV=live` et remplacer la clé par `sk_live_...`. La base d'API est sélectionnée par `SASPAY_ENV`; les clés ne déterminent pas l'environnement.
+- **Ne jamais** mettre la clé dans Flutter, dans une variable `--dart-define`, dans Git, ni dans les journaux. Ne pas partager les clés par chat. Régénérer la clé dans SasPay si elle a été exposée.
+- Aucun webhook n'est requis : l'accès est accordé uniquement après vérification serveur du statut SasPay, depuis l'application ou la tâche de réconciliation. Le planificateur Laravel (`schedule:run` chaque minute, voir [DEPLOIEMENT](../DEPLOIEMENT.md)) doit tourner en production pour la réconciliation automatique.
 
 ## Console (équipe AfriStock)
 - **Plans et abonnements → Moyens de paiement** : numéro MTN MoMo et nom du titulaire, numéro Orange Money et nom du titulaire, numéro WhatsApp pour les preuves, précisions libres (par exemple « prolongé sous 24 h »). Tant qu'aucun numéro n'est saisi, la page affiche un avertissement et l'application dit « Paiement bientôt disponible ».
@@ -30,15 +41,19 @@ Chaque matin à 8 h 05 (heure de Douala), la commande `afristock:rappels-abonnem
 - En production, le planificateur doit tourner chaque minute (`schedule:run` dans le cron, voir [DEPLOIEMENT](../DEPLOIEMENT.md)), et l'envoi d'e-mails doit être configuré.
 
 ## API
-- `GET /api/v1/abonnement` (tout utilisateur connecté) : `abonnement` (`statut`, `plan`, `plan_code`, `date_fin`, `jours_restants`, `actif`), `plans` proposés (sans l'essai : `code`, `nom`, `prix_mensuel`, `max_utilisateurs`, `max_produits`), `paiement` (`entreprise`, `reference`, `momo`, `orange`, `whatsapp`, `instructions`).
+- `GET /api/v1/abonnement` (tout utilisateur connecté) : `abonnement` (`statut`, `plan`, `plan_code`, `date_fin`, `jours_restants`, `actif`), `plans` proposés (sans l'essai : `code`, `nom`, `prix_mensuel`, `max_utilisateurs`, `max_produits`), `paiement` (`entreprise`, `reference`, `momo`, `orange`, `whatsapp`, `instructions`, `saspay_disponible`, `saspay_autorise`).
+- `POST /api/v1/abonnement/paiements` (`plan`) : crée une session SasPay avec les tarifs configurés côté serveur. Réservé au propriétaire.
+- `GET /api/v1/abonnement/paiements/{uuid}` : vérifie la session SasPay et active le plan après confirmation réelle; requête idempotente.
+- `afristock:verifier-paiements-abonnement` : réconcilie les paiements en attente toutes les cinq minutes (en production, exécuter `schedule:run` chaque minute).
+- À la connexion d'un propriétaire dont l'abonnement est expiré, le `403` inclut `jeton_renouvellement` (1 h, accès limité à l'abonnement et au renouvellement; aucun jeton de session standard n'est délivré).
 - Abonnement expiré : `POST /auth/login` (mot de passe juste) et toute route protégée répondent **403** `code: compte_inactif` (compris par les anciennes versions de l'application), avec en plus `motif: abonnement_expire` et `abonnement` (même contenu que ci-dessus). Un mauvais mot de passe ne révèle rien.
 
 ## Limites
-- Pas de paiement automatique : la vérification et la prolongation restent manuelles.
+- Les paiements manuels demandent encore une vérification et une prolongation manuelles.
 - Pas de facture d'abonnement générée par AfriStock.
 - **Google Play et App Store** : vendre un abonnement *à l'intérieur* d'une application mobile peut imposer leur propre système de paiement (commission de 15 à 30 %). L'écran actuel donne des numéros et ne vend rien directement. Vérifiez les règles en vigueur au moment de publier, et faites de préférence payer depuis la version web ou par contact direct.
 
 ## Tests
-- API : `AbonnementPaiementTest` (14 tests). Écran et référence, accès employé, refus de connexion avec les informations de paiement (et sans elles pour un mauvais mot de passe ou un compte suspendu), paliers 7/3/1/0 sans doublon, rattrapage d'un jour manqué, renouvellement, aucun rappel pour un abonnement résilié ou une entreprise suspendue, gérant sans e-mail, contenu de l'e-mail en français et en anglais, console (moyens de paiement, recherche par référence), lecture de la référence.
-- Application : `test/abonnement_test.dart` (12 tests). Écran depuis Réglages, plans et prix, message WhatsApp, copie dans le presse-papiers, moyens absents, connexion expirée puis renouvellement, compte suspendu sans bouton, bandeau de l'accueil (paliers, vendeur exclu), notification, version anglaise.
+- API : `AbonnementPaiementTest` et `SasPayAbonnementTest` (17 tests). Écran et référence, rappels, console, checkout au tarif serveur, vérification autoritaire et idempotente, renouvellement depuis un jeton limité, réconciliation planifiée et refus d'une clé SasPay dans le mauvais environnement.
+- Application : `test/abonnement_test.dart` (14 tests). Écran depuis Réglages, plans et prix, paiement SasPay et vérification, jeton de renouvellement temporaire, paiement manuel WhatsApp, copie, compte suspendu, bandeau et notifications, version anglaise.
 - Captures : `tool/capture/capture_test.dart` (60 abonnement, 61 abonnement expiré, 62 accueil fin d'abonnement).

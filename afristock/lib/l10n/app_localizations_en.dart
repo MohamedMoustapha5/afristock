@@ -75,6 +75,83 @@ class AppLocalizationsEn extends AppLocalizations {
   String get abonnementPayerTitre => 'How to pay';
 
   @override
+  String get abonnementSaspayTitre => 'Secure payment with SasPay';
+
+  @override
+  String get abonnementSaspayDescription =>
+      'Pay by Mobile Money or card. Your subscription is activated after payment confirmation.';
+
+  @override
+  String abonnementSaspayPayer(Object montant) {
+    return 'Pay $montant with SasPay';
+  }
+
+  @override
+  String get abonnementSaspayVerifier => 'I\'ve paid — verify';
+
+  @override
+  String get abonnementSaspayEnAttente =>
+      'Payment pending. Approve the request on your phone, then check again.';
+
+  @override
+  String get abonnementSaspayConfirme =>
+      'Payment confirmed. Your subscription is active.';
+
+  @override
+  String get abonnementSaspayExpire =>
+      'This payment session expired. You can start a new one.';
+
+  @override
+  String get abonnementSaspayEchec =>
+      'The payment did not go through. You can try again.';
+
+  @override
+  String get abonnementSaspayOuvertureErreur =>
+      'Could not open the SasPay checkout page.';
+
+  @override
+  String get abonnementSaspayPrixTitre => 'Price not configured';
+
+  @override
+  String get abonnementSaspayPrix =>
+      'This plan does not have a price yet. Contact the AfriStock team.';
+
+  @override
+  String get abonnementSaspayProprietaireTitre => 'Payment requires the owner';
+
+  @override
+  String get abonnementSaspayProprietaire =>
+      'Ask your company owner to make or renew the payment.';
+
+  @override
+  String get abonnementSupportTitre => 'Need help?';
+
+  @override
+  String get abonnementSupportDescription =>
+      'Having trouble with your subscription or payment? Contact us.';
+
+  @override
+  String get abonnementSupportWhatsapp => 'Message us on WhatsApp';
+
+  @override
+  String get abonnementSupportEmail => 'Send an email';
+
+  @override
+  String get abonnementSupportOuvertureErreur =>
+      'Could not open your messaging app. Use the contact details shown.';
+
+  @override
+  String get abonnementSupportMessageWhatsapp =>
+      'Hello, I need help with my AfriStock subscription.';
+
+  @override
+  String get abonnementSupportEmailSujet => 'AfriStock subscription support';
+
+  @override
+  String get abonnementSupportEmailMessage =>
+      'Hello,\n\nI need help with my AfriStock subscription.\n\nThank you.';
+
+  @override
   String get abonnementPlanActuel => 'Current';
 
   @override

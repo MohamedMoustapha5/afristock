@@ -57,6 +57,17 @@ class AuthController extends Controller
 
         // Mot de passe juste mais accès refusé : si c'est l'abonnement, la réponse explique comment le renouveler.
         if ($refus = EnsureCompteActif::reponseRefus($user)) {
+            $corps = $refus->getData(true);
+            if (($corps['motif'] ?? null) === EnsureCompteActif::ABONNEMENT_EXPIRE
+                && $user->role?->code === 'proprietaire') {
+                $corps['jeton_renouvellement'] = $user->createToken(
+                    'renouvellement-abonnement',
+                    ['abonnement:payer'],
+                    now()->addHour(),
+                )->plainTextToken;
+                $refus->setData($corps);
+            }
+
             return $refus;
         }
 

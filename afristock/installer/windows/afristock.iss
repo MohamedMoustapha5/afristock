@@ -5,6 +5,9 @@
 #ifndef VersionApp
   #error Lancer via scripts\installateur-windows.ps1
 #endif
+#ifndef IconSource
+  #error Icône Windows introuvable
+#endif
 
 #define NomApp "AfriStock"
 #define ExeApp "afristock.exe"
@@ -51,10 +54,11 @@ Name: "bureau"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:Ad
 
 [Files]
 Source: "{#Source}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#IconSource}"; DestDir: "{app}"; DestName: "AfriStock-{#VersionApp}.ico"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\{#NomApp}"; Filename: "{app}\{#ExeApp}"
-Name: "{autodesktop}\{#NomApp}"; Filename: "{app}\{#ExeApp}"; Tasks: bureau
+Name: "{autoprograms}\{#NomApp}"; Filename: "{app}\{#ExeApp}"; IconFilename: "{app}\AfriStock-{#VersionApp}.ico"
+Name: "{autodesktop}\{#NomApp}"; Filename: "{app}\{#ExeApp}"; IconFilename: "{app}\AfriStock-{#VersionApp}.ico"; Tasks: bureau
 
 [Run]
 Filename: "{app}\{#ExeApp}"; Description: "{cm:LaunchProgram,{#NomApp}}"; Flags: nowait postinstall skipifsilent

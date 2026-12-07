@@ -39,7 +39,9 @@ class EnsureCompteActif
 
         $corps = ['message' => $motif, 'code' => 'compte_inactif'];
         if (self::abonnementExpire($user)) {
-            $corps += ['motif' => self::ABONNEMENT_EXPIRE, 'abonnement' => app(AbonnementService::class)->infos($user->entreprise)];
+            $infos = app(AbonnementService::class)->infos($user->entreprise);
+            $infos['paiement']['saspay_autorise'] = $user->aPermission('parametres.gerer');
+            $corps += ['motif' => self::ABONNEMENT_EXPIRE, 'abonnement' => $infos];
         }
 
         return response()->json($corps, 403);

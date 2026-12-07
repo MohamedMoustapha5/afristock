@@ -23,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'compte.actif' => \App\Http\Middleware\EnsureCompteActif::class,
             'permission' => \App\Http\Middleware\EnsurePermission::class,
+            'token.limite' => \App\Http\Middleware\EnsureTokenLimite::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

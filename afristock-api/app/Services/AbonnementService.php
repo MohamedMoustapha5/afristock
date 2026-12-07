@@ -44,6 +44,7 @@ class AbonnementService
                 'orange' => $reglages->orange_numero ? ['numero' => $reglages->orange_numero, 'titulaire' => $reglages->orange_titulaire] : null,
                 'whatsapp' => $reglages->whatsapp,
                 'instructions' => $reglages->instructions,
+                'saspay_disponible' => app(SasPayService::class)->disponible(),
             ],
         ];
     }

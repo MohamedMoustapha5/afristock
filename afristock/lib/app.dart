@@ -58,7 +58,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Sans elles (page rechargée dans le navigateur), on repart de la connexion.
       if (chemin == '/abonnement-expire') {
         if (connecte) return '/abonnement';
-        return state.extra is InfosAbonnement ? null : '/connexion';
+        return state.extra is InfosAbonnement || state.extra is RenouvellementAbonnement ? null : '/connexion';
       }
       final publique = chemin == '/connexion' || chemin == '/inscription' || chemin == '/mot-de-passe-oublie';
 
@@ -118,7 +118,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/journal', builder: (_, _) => const JournalPage()),
       GoRoute(path: '/parametres', builder: (_, _) => const ParametresPage()),
       GoRoute(path: '/abonnement', builder: (_, _) => const AbonnementPage()),
-      GoRoute(path: '/abonnement-expire', builder: (_, state) => AbonnementPage(infosExpire: state.extra as InfosAbonnement?)),
+      GoRoute(
+        path: '/abonnement-expire',
+        builder: (_, state) {
+          final extra = state.extra;
+          if (extra is RenouvellementAbonnement) {
+            return AbonnementPage(infosExpire: extra.infos, jetonRenouvellement: extra.jeton);
+          }
+          return AbonnementPage(infosExpire: extra as InfosAbonnement?);
+        },
+      ),
       // Écrans plein écran (au-dessus de la barre de navigation). `nouveau` avant `:id`.
       GoRoute(path: '/produits/nouveau', builder: (_, _) => const ProduitFormPage()),
       GoRoute(

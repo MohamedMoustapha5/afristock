@@ -69,7 +69,16 @@ class CompteMobileMoney {
 }
 
 class InfosPaiement {
-  const InfosPaiement({required this.entreprise, required this.reference, this.momo, this.orange, this.whatsapp, this.instructions});
+  const InfosPaiement({
+    required this.entreprise,
+    required this.reference,
+    this.momo,
+    this.orange,
+    this.whatsapp,
+    this.instructions,
+    this.saspayDisponible = false,
+    this.saspayAutorise = false,
+  });
 
   final String entreprise;
 
@@ -79,6 +88,8 @@ class InfosPaiement {
   final CompteMobileMoney? orange;
   final String? whatsapp;
   final String? instructions;
+  final bool saspayDisponible;
+  final bool saspayAutorise;
 
   /// Au moins un numéro où envoyer l'argent.
   bool get configure => momo != null || orange != null;
@@ -90,6 +101,8 @@ class InfosPaiement {
         orange: CompteMobileMoney.fromJson(j['orange']),
         whatsapp: _texte(j['whatsapp']),
         instructions: _texte(j['instructions']),
+        saspayDisponible: j['saspay_disponible'] as bool? ?? false,
+        saspayAutorise: j['saspay_autorise'] as bool? ?? false,
       );
 }
 
@@ -108,3 +121,22 @@ class InfosAbonnement {
 }
 
 String? _texte(Object? v) => v is String && v.trim().isNotEmpty ? v.trim() : null;
+
+class CheckoutAbonnement {
+  const CheckoutAbonnement({required this.id, required this.url});
+
+  final String id;
+  final Uri url;
+
+  factory CheckoutAbonnement.fromJson(Map<String, dynamic> json) => CheckoutAbonnement(
+        id: json['id'] as String,
+        url: Uri.parse(json['checkout_url'] as String),
+      );
+}
+
+class RenouvellementAbonnement {
+  const RenouvellementAbonnement({required this.infos, required this.jeton});
+
+  final InfosAbonnement infos;
+  final String jeton;
+}
