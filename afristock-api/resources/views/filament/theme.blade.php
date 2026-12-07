@@ -25,7 +25,7 @@
     .fi-sidebar-item.fi-active > .fi-sidebar-item-btn { background: var(--af-marque) !important; }
     .fi-sidebar-item.fi-active .fi-sidebar-item-label { font-weight: 700 !important; }
     .fi-sidebar-footer { border-color: rgba(255, 255, 255, .12) !important; }
-    .fi-sidebar .fi-user-menu-trigger, .fi-sidebar .fi-user-menu * { color: #fff !important; }
+    .fi-sidebar .fi-user-menu-trigger, .fi-sidebar .fi-user-menu-trigger * { color: #fff !important; }
 
     .af-logo { display: flex; align-items: baseline; gap: .5rem; color: #fff; }
     .af-logo svg { align-self: center; }
@@ -75,11 +75,25 @@
     .af-kpi-detail { color: #15803D; font-size: .85rem; }
     .af-titre-carte { color: var(--af-texte); font-weight: 700; font-size: 1.1rem; margin-bottom: 1.2rem; }
     .af-titre-section { color: var(--af-texte); font-weight: 700; font-size: 1.15rem; margin: 1.5rem 0 .8rem; }
-    .af-barres { display: flex; align-items: flex-end; gap: 1rem; height: 14rem; }
-    .af-barre-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
-    .af-barre { background: #BBD6FA; border-radius: .5rem .5rem 0 0; width: 100%; }
-    .af-barre-vive { background: var(--af-marque); }
-    .af-barre-label { color: var(--af-gris); font-size: .85rem; margin-top: .6rem; }
+    .af-chart-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: .5rem; }
+    .af-chart-header .af-titre-carte { margin: 0; }
+    .af-chart-description { color: var(--af-gris); font-size: .85rem; margin: .4rem 0 0; }
+    .af-chart-summary { display: flex; flex-direction: column; align-items: flex-end; background: #F3F7FF; border-radius: .9rem; padding: .5rem .8rem; min-width: 6rem; }
+    .af-chart-summary span, .af-chart-summary small { color: var(--af-gris); font-size: .7rem; line-height: 1.3; }
+    .af-chart-summary strong { color: var(--af-texte); font-size: 1.15rem; line-height: 1.25; }
+    .af-chart-viewport { overflow-x: auto; }
+    .af-chart-svg { display: block; width: 100%; min-width: 520px; height: auto; overflow: visible; }
+    .af-chart-gridline { stroke: #E8EEF8; stroke-width: 1; stroke-dasharray: 4 6; }
+    .af-chart-baseline { stroke: #C9D6EA; stroke-width: 1.5; }
+    .af-chart-axis-label, .af-chart-week-label { fill: var(--af-gris); font-family: inherit; font-size: 12px; }
+    .af-chart-week-label { fill: var(--af-texte); font-size: 13px; font-weight: 500; }
+    .af-chart-value-label { fill: var(--af-texte); font-family: inherit; font-size: 14px; font-weight: 700; }
+    .af-chart-bar { filter: drop-shadow(0 3px 4px rgba(5, 55, 120, .12)); transition: opacity .18s ease, filter .18s ease; }
+    .af-chart-bar:hover { filter: drop-shadow(0 5px 8px rgba(5, 55, 120, .2)); opacity: .88; }
+    .af-chart-legend { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; margin: .2rem 0 0 3.6rem; color: var(--af-gris); font-size: .75rem; }
+    .af-chart-legend span { display: inline-flex; align-items: center; gap: .4rem; }
+    .af-chart-legend-dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; background: #76A9F5; }
+    .af-chart-legend-dot-recent { background: var(--af-marque); }
     .af-prog { margin-bottom: 1rem; }
     .af-prog-ligne { display: flex; justify-content: space-between; color: var(--af-texte); margin-bottom: .35rem; }
     .af-prog-piste { background: #DDE8FA; height: .5rem; border-radius: 999px; }

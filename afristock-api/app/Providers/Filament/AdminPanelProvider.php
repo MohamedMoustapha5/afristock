@@ -40,7 +40,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('AfriStock — Administration')
             ->brandLogo(fn () => view('filament.components.logo'))
             ->brandLogoHeight('2rem')
-            ->favicon(asset('favicon.ico'))
+            ->favicon(asset('favicon.svg'))
             ->topbar(false)
             ->darkMode(false)
             ->globalSearch(false)
